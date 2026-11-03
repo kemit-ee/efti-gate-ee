@@ -107,18 +107,40 @@ services:
       - "127.0.0.1:${EFTI_XML_MAPPER_PORT}:8082"
     mem_limit: 384M
 
-  # Not part of this stack: UI/TIM/TARA (admin login), the mocks, the scheduler and observability.
+  # Login for the admin API (/auth/dev-login, /admin/v1/**): TIM issues and validates the gate JWT.
+  # tara-mock only supplies the CA bundle tim-init builds for TIM; no host port is published, since
+  # the admin API is reached through ruuter. Each gate has its own TIM, keys and user table.
+  tara-mock:
+    container_name: efti-${GATE_SLUG}-tara-mock
+    image: efti-two-gate/tara-mock:local
+
+  tim-database:
+    container_name: efti-${GATE_SLUG}-tim-database
+
+  tim-init:
+    container_name: efti-${GATE_SLUG}-tim-init
+    image: efti-two-gate/tim-init:local
+
+  tim:
+    container_name: efti-${GATE_SLUG}-tim
+    image: efti-two-gate/tim:local
+    mem_limit: 256M
+
+  # The public X-Road developer mock (canned answers, no DB, no core): what authority integrators
+  # code against before they reach a real gate. docs/developer/x_road_developer_mock.md.
+  ruuter-xroad-mock:
+    container_name: efti-${GATE_SLUG}-ruuter-xroad-mock
+    image: efti-two-gate/ruuter-xroad-mock:local
+    ports:
+      - "127.0.0.1:${EFTI_RUUTER_XROAD_MOCK_PORT}:8088"
+
+  # Not part of this stack: the admin UI, the Turvis mocks, the scheduler and observability.
   # CronManager is left out on purpose: its hourly expire-identifiers job would turn the road test
   # data INACTIVE 14 days after its acceptance date.
   turvis-trust: *not-in-two-gate
-  ruuter-xroad-mock: *not-in-two-gate
   turvis-mock: *not-in-two-gate
   cronmanager: *not-in-two-gate
   ui: *not-in-two-gate
-  tara-mock: *not-in-two-gate
-  tim-database: *not-in-two-gate
-  tim-init: *not-in-two-gate
-  tim: *not-in-two-gate
   prometheus: *not-in-two-gate
   alertmanager: *not-in-two-gate
   grafana: *not-in-two-gate

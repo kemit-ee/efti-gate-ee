@@ -1,45 +1,75 @@
 # eFTI Gate (EE)
 
 The Estonian **eFTI Gate** connects freight platforms, competent authorities and the gates of other
-EU member states. It does this under the electronic Freight Transport Information Regulation
-(EU) 2020/1056.
+EU member states, under the electronic Freight Transport Information Regulation (EU) 2020/1056.
 
-- **Platforms** register consignment identifiers at their gate.
-- **Authorities** search those identifiers and request the datasets.
-- **Gates** forward requests to each other over AS4 (eDelivery) when the data lives in another
-  member state.
+- **Platforms** register consignment identifiers at their gate. The data itself stays at the
+  platform.
+- **Authorities** search those identifiers and ask for the datasets, over X-Road.
+- **Gates** forward searches, dataset requests and follow-ups to each other over AS4 (eDelivery)
+  when the data belongs to another member state.
 
-This book shows how to run **two gates on your own machine**, EU-EE and EU-LV, that talk to each
-other over AS4. It then shows how to check every external endpoint with a ready-made Postman
-collection.
+This book is the complete reference for the gate's interfaces:
+- every endpoint, for every audience, with its parameters and every status code it can return;
+- real requests and the responses they produced;
+- end-to-end use cases;
+- the data and message formats.
+
+Every example was run on a local stack of **two gates**, EU-EE and EU-LV, exchanging AS4 messages.
+The same stack and a Postman collection let you run them yourself.
 
 ```bash
 local/two-gate/gate.sh up       # two gates, seeded, talking AS4
-local/two-gate/gate.sh smoke    # 108 requests through Postman's runtime (Newman)
+local/two-gate/gate.sh smoke    # 174 requests through Postman's runtime (Newman)
 ```
 
 ```text
 ┌─────────────────────────┬───────────────────┬──────────────────┐
 │                         │          executed │           failed │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│                requests │               108 │                0 │
+│                requests │               174 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│              assertions │               214 │                0 │
+│              assertions │               307 │                0 │
 └─────────────────────────┴───────────────────┴──────────────────┘
 ```
 
 **Repository:** [kemit-ee/efti-gate-ee](https://github.com/kemit-ee/efti-gate-ee)
+
+## Start here
+
+| You are | You call the gate through | Start with | Then |
+|---|---|---|---|
+| A **competent authority** integrating its information system | X-Road | [Competent authorities (X-Road)](./api/authorities/index.md) | [search](./api/authorities/search.md), [dataset](./api/authorities/dataset.md), [use cases](./use-cases/authority-searches.md), [Developer mock](./api/authorities/developer-mock.md) |
+| A **freight platform** | REST with an API key, or AS4 | [Freight platforms](./api/platforms/index.md) | [Upload (REST)](./api/platforms/upload-rest.md), [What the gate calls on a platform](./api/platforms/platform-side-api.md) |
+| Operator of **another member state's gate** | AS4 | [Peer gates (AS4)](./api/gates/index.md) | [AS4 endpoint](./api/gates/as4-endpoint.md), the message pairs, [certificates](./getting-started/certificates.md) |
+| A **gate administrator** | the admin UI or its API | [Administrators](./api/admin/index.md) | [use case](./use-cases/administrator.md) |
+| **Operating** a gate | probes, scheduled jobs, logs | [Operations](./api/operations/index.md) | [use case](./use-cases/operations.md), [Troubleshooting](./reference/troubleshooting.md) |
+| A **developer of the gate** | everything | [Getting started](./getting-started/prerequisites.md) | [Gate internals](./api/internal/index.md), [Known issues](./reference/known-issues.md) |
+
+Every endpoint on one page: [Endpoint map](./api/index.md). Who may call what:
+[Permissions matrix](./data/permissions.md).
+
+## How the book is organised
+
+| Part | What is in it |
+|---|---|
+| **Getting started** | Run two gates locally, load sample data, create and exchange gate certificates, verify everything with Postman and Newman. |
+| **Use cases** | Eight complete tasks, from a platform upload to a cross-gate search, each run end to end with real requests and answers. |
+| **API reference** | Every endpoint, by audience. One page per endpoint or group, built the same way: request headers, parameters and body; every response status; examples; notes. |
+| **Data and messages** | The UIL, eFTI subsets, search criteria, the dataset content (FTI010), the error catalogue, the permissions matrix. |
+| **Reference** | Ports and credentials, sample data, the Postman collection request by request, troubleshooting, known issues. |
 
 ## What runs where
 
 ```text
                  X-Road provider API                         X-Road provider API
  authority ──►  ruuter-xroad :27087                          ruuter-xroad :28087  ◄── authority
- platform  ──►  ruuter       :27086                          ruuter       :28086  ◄── platform
+ platform  ──►  ruuter       :27086  (+ /admin, /auth, /ops)  ruuter       :28086  ◄── platform
                    │                                             │
                 edelivery :27081  ◄──── AS4 over efti-g2g ────►  edelivery :28081
                    │                                             │
                 resql · postgres · registry · xml-mapper      resql · postgres · registry · xml-mapper
+                TIM · developer mock :27088                   TIM · developer mock :28088
                  ── EU-EE (Compose project efti-ee) ──         ── EU-LV (Compose project efti-lv) ──
 ```
 
@@ -48,30 +78,17 @@ local/two-gate/gate.sh smoke    # 108 requests through Postman's runtime (Newman
 - **The only link is AS4.** The edelivery containers share one Docker network, `efti-g2g`; nothing
   else of one gate can reach the other.
 
-## Read in order
+## How to read the examples
 
-Follow these chapters the first time. When you're done you'll have:
-- two running gates with sample data;
-- your own gate certificates, exchanged between the gates;
-- a Postman collection showing every Gate-to-Gate, Authority-to-Gate and Platform-to-Gate endpoint
-  working.
-
-1. [Prerequisites](./getting-started/prerequisites.md)
-2. [Run two gates locally](./getting-started/run-locally.md)
-3. [Load the sample data](./getting-started/sample-data.md)
-4. [Create and exchange gate certificates](./getting-started/certificates.md)
-5. [Verify with Postman](./getting-started/postman.md)
-6. [Run the checks from the command line](./getting-started/newman.md)
-7. [What to read next](./getting-started/next-steps.md)
-
-The [Reference](./reference/ports-and-credentials.md) part collects ports, credentials, the sample
-datasets, every request of the collection, troubleshooting and known issues.
-
-## Audience
-
-This book is for developers, testers and integrators who need a working gate on localhost. It is
-not for operators of a production gate. Deployment and operations are documented in the
-repository under `docs/specs/deploy/` and `docs/runbooks/`.
+- **Real output.** Every response block is what the local stack answered on 3 November 2026 (branch
+  `dev` at PR #380), shortened with `…` where long. Ids and timestamps differ on your run.
+- **Not run locally.** Some behaviours need a component to fail (a database down, a platform that
+  times out) or something the stack doesn't have (an X-Road Security Server). The pages describe
+  them from the code and say so.
+- **Code over documents.** Where the DSL and an older document in the repository disagree, the book
+  describes what the code does and notes the difference.
+- **Defects are recorded, not hidden.** Behaviour that looks wrong is described as it is, and
+  collected in [Known issues](./reference/known-issues.md).
 
 > **Local only.** Every key, token and password in this book is a development value that is already
 > public in the repository. Never use them in a deployed environment.

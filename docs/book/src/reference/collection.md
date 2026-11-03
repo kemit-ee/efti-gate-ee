@@ -192,11 +192,107 @@ A freight platform registers consignment identifiers at its gate. The `mock` pla
 | LV upload over eDelivery path - consignments-xml (FTI004 -> FTI029) | `POST` | `{{lv_ruuter}}/platforms/v1/consignments-xml` | What edelivery calls after a platform's AS4 FTI004 upload (gate-internal). |
 | LV mock platform - GET dataset | `GET` | `{{lv_ruuter}}/mock-platform/v1/dataset/{{ee_ds_tst001}}` | The mock platform the gate fetches datasets from (dev images only). |
 
-## 9. Known issues (expected to fail)
+## 6. Administrators (EU-EE ruuter :27086)
 
-Requests that show a known defect. Excluded from `gate.sh smoke`; run them by hand.
+The admin API with a dev-login JWT. The folder pre-request logs in automatically when no token is cached. EU-LV is the same on :28086 (its own TIM and users).
 
 | Request | Method | URL | Note |
 |---|---|---|---|
-| EE ping - 204 with content-length: 2 | `POST` | `{{ee_ruuter}}/efti/api/v1/ping` | KNOWN ISSUE, fails in Postman/Newman. Ruuter answers `204 No Content` with `content-length: 2` and no body (the route returns `""`). curl shows 204; Postman's client waits for the 2 bytes and times out (keep-alive) or aborts (`Connection: close`, set here so it fails at once). Same `return: ""` + `status: 204` pattern in admin js-error, users/revoke-token, DELETE users, DELETE consignments. |
-| LV ping - 204 with content-length: 2 | `POST` | `{{lv_ruuter}}/efti/api/v1/ping` | KNOWN ISSUE, fails in Postman/Newman. Ruuter answers `204 No Content` with `content-length: 2` and no body (the route returns `""`). curl shows 204; Postman's client waits for the 2 bytes and times out (keep-alive) or aborts (`Connection: close`, set here so it fails at once). Same `return: ""` + `status: 204` pattern in admin js-error, users/revoke-token, DELETE users, DELETE consignments. |
+| Login and session / EE dev-login (admin token) | `POST` | `{{ee_ruuter}}/auth/dev-login` | Dev/CI only (DEV_LOGIN_ENABLED=true). Mints a TIM JWT for a personal code; the admin API also needs an active users row for it (the dev admin 60001019906 is seeded). |
+| Login and session / EE dev-login - invalid personal code | `POST` | `{{ee_ruuter}}/auth/dev-login` |  |
+| Login and session / EE auth/user | `GET` | `{{ee_ruuter}}/auth/user` |  |
+| Login and session / EE auth/user - no token -> 401 | `GET` | `{{ee_ruuter}}/auth/user` |  |
+| Login and session / EE logout (a second token) | `POST` | `{{ee_ruuter}}/auth/logout` | Logs in a second time and logs that token out, so the shared admin token keeps working. |
+| Login and session / EE auth/user - logged-out token -> 401 | `GET` | `{{ee_ruuter}}/auth/user` |  |
+| Users / EE users - list | `GET` | `{{ee_ruuter}}/admin/v1/users?limit=20&offset=0` |  |
+| Users / EE users - the dev admin | `GET` | `{{ee_ruuter}}/admin/v1/users/11111111-1111-1111-1111-111111111111` |  |
+| Users / EE users - unknown id -> 404 | `GET` | `{{ee_ruuter}}/admin/v1/users/{{$guid}}` |  |
+| Users / EE users - duplicate personal code -> 409 | `POST` | `{{ee_ruuter}}/admin/v1/users` | The route checks before it inserts, so nothing is written. |
+| Users / EE users - missing name -> 400 | `POST` | `{{ee_ruuter}}/admin/v1/users` |  |
+| Users / EE users - no token -> 401 | `GET` | `{{ee_ruuter}}/admin/v1/users` |  |
+| Registries (read-only) / EE gates | `GET` | `{{ee_ruuter}}/admin/v1/gates` |  |
+| Registries (read-only) / EE gates/own | `GET` | `{{ee_ruuter}}/admin/v1/gates/own` |  |
+| Registries (read-only) / EE gates/{id} (EU-LV) | `GET` | `{{ee_ruuter}}/admin/v1/gates/EU-LV` |  |
+| Registries (read-only) / EE gates/{id} unknown -> 404 | `GET` | `{{ee_ruuter}}/admin/v1/gates/EU-XX` |  |
+| Registries (read-only) / EE platforms | `GET` | `{{ee_ruuter}}/admin/v1/platforms` |  |
+| Registries (read-only) / EE authorities | `GET` | `{{ee_ruuter}}/admin/v1/authorities` |  |
+| Registries (read-only) / EE authorities/{id} | `GET` | `{{ee_ruuter}}/admin/v1/authorities/auth-xroad-tm` |  |
+| Registries (read-only) / EE gates - POST -> 405 (registries are read-only) | `POST` | `{{ee_ruuter}}/admin/v1/gates` |  |
+| Consignments and audit / EE consignments | `GET` | `{{ee_ruuter}}/admin/v1/consignments?limit=10` |  |
+| Consignments and audit / EE consignment-history (seed dataset) | `GET` | `{{ee_ruuter}}/admin/v1/consignment-history?datasetId={{ee_ds_tst001}}` |  |
+| Consignments and audit / EE consignment-history - no datasetId -> 400 | `GET` | `{{ee_ruuter}}/admin/v1/consignment-history` |  |
+| Consignments and audit / EE consignment-counts | `GET` | `{{ee_ruuter}}/admin/v1/consignment-counts` | Read model (ADR-012): empty until POST /ops/v1/refresh-read-models has run (folder 7). |
+| Consignments and audit / EE consignment-summary | `GET` | `{{ee_ruuter}}/admin/v1/consignment-summary?authorityId=auth-xroad-tm` |  |
+| Consignments and audit / EE audit (last 20) | `GET` | `{{ee_ruuter}}/admin/v1/audit?limit=20` |  |
+| Consignments and audit / EE audit - filter by resource | `GET` | `{{ee_ruuter}}/admin/v1/audit?resource=user&limit=5` |  |
+
+## 7. Operations (EU-EE)
+
+Health probes of every service, and the /ops/v1 jobs CronManager runs (not part of the local stack, so they are called by hand). Ops token: `dev-archive-ops-token-change-me`.
+
+| Request | Method | URL | Note |
+|---|---|---|---|
+| Probes / EE ruuter health/live | `GET` | `{{ee_ruuter}}/efti/health/live` |  |
+| Probes / EE ruuter /health (engine) | `GET` | `{{ee_ruuter}}/health` |  |
+| Probes / EE edelivery /health | `GET` | `{{ee_edelivery}}/health` |  |
+| Probes / EE xml-mapper /health | `GET` | `{{ee_xml_mapper}}/health` |  |
+| Probes / EE resql /health | `GET` | `{{ee_resql}}/health` |  |
+| Probes / EE registry /health.json | `GET` | `{{ee_registry}}/health.json` |  |
+| Probes / EE developer mock health/ready | `GET` | `{{ee_devmock}}/developer/health/ready` |  |
+| Probes / EE test/baasikontoroll (DB status) | `GET` | `{{ee_ruuter}}/efti/api/v1/test/baasikontoroll` |  |
+| Probes / EE test/lubatud (public) | `GET` | `{{ee_ruuter}}/efti/api/v1/test/lubatud` |  |
+| Probes / EE test/piiratud - no cookie -> 401 | `GET` | `{{ee_ruuter}}/efti/api/v1/test/piiratud` |  |
+| Probes / EE edelivery /metrics | `GET` | `{{ee_edelivery}}/metrics` |  |
+| Scheduled jobs / EE ops expire-identifiers (dry run) | `POST` | `{{ee_ruuter}}/ops/v1/expire-identifiers` | Safe parameters: they cannot touch the seed data. CronManager normally calls this with an empty body (the route defaults). |
+| Scheduled jobs / EE ops archive-consignments (older than 10 years) | `POST` | `{{ee_ruuter}}/ops/v1/archive-consignments` | Safe parameters: they cannot touch the seed data. CronManager normally calls this with an empty body (the route defaults). |
+| Scheduled jobs / EE ops purge-archive (keep 100 years) | `POST` | `{{ee_ruuter}}/ops/v1/purge-archive` | Safe parameters: they cannot touch the seed data. CronManager normally calls this with an empty body (the route defaults). |
+| Scheduled jobs / EE ops purge-async-responses (keep 10 years) | `POST` | `{{ee_ruuter}}/ops/v1/purge-async-responses` | Safe parameters: they cannot touch the seed data. CronManager normally calls this with an empty body (the route defaults). |
+| Scheduled jobs / EE ops purge-inbound-messages (keep 10 years) | `POST` | `{{ee_ruuter}}/ops/v1/purge-inbound-messages` | Safe parameters: they cannot touch the seed data. CronManager normally calls this with an empty body (the route defaults). |
+| Scheduled jobs / EE ops purge-search-results (keep 10 years) | `POST` | `{{ee_ruuter}}/ops/v1/purge-search-results` | Safe parameters: they cannot touch the seed data. CronManager normally calls this with an empty body (the route defaults). |
+| Scheduled jobs / EE ops refresh-read-models | `POST` | `{{ee_ruuter}}/ops/v1/refresh-read-models` | Safe parameters: they cannot touch the seed data. CronManager normally calls this with an empty body (the route defaults). |
+| Scheduled jobs / EE ops - no token -> 401 | `POST` | `{{ee_ruuter}}/ops/v1/purge-search-results` |  |
+| Scheduled jobs / EE ops - wrong type -> 400 | `POST` | `{{ee_ruuter}}/ops/v1/expire-identifiers` |  |
+
+## 8. Developer mock (ruuter-xroad-mock :27088)
+
+The public X-Road developer mock: same headers as the real API, canned answers, no database.
+
+| Request | Method | URL | Note |
+|---|---|---|---|
+| mock echo | `POST` | `{{ee_devmock}}/developer/v1/echo` |  |
+| mock subsets | `GET` | `{{ee_devmock}}/developer/v1/subsets` |  |
+| mock search MOCK-PLATE-3 | `POST` | `{{ee_devmock}}/developer/v1/search` |  |
+| mock transport-means MOCK-PLATE-1 | `POST` | `{{ee_devmock}}/developer/v1/transport-means` |  |
+| mock transport-means allgates -> 501 | `POST` | `{{ee_devmock}}/developer/v1/transport-means` |  |
+| mock dataset | `POST` | `{{ee_devmock}}/developer/v1/dataset` |  |
+| mock follow-up | `POST` | `{{ee_devmock}}/developer/v1/follow-up` |  |
+| mock - no X-Road-Client -> 401 | `POST` | `{{ee_devmock}}/developer/v1/echo` |  |
+
+## 9. Known issues (expected to fail)
+
+Requests that show a known defect (see the book: Reference > Known issues, H1). Excluded from `gate.sh smoke`; run them by hand.
+
+| Request | Method | URL | Note |
+|---|---|---|---|
+| EE ping - 204 with content-length: 2 | `POST` | `{{ee_ruuter}}/efti/api/v1/ping` | KNOWN ISSUE, fails in Postman/Newman. Ruuter answers `204 No Content` with `content-length: 2` and no body (the route returns `""`). curl shows 204; Postman's client waits for the 2 bytes and times out (keep-alive) or aborts (`Connection: close`, set here so it fails at once). |
+| LV ping - 204 with content-length: 2 | `POST` | `{{lv_ruuter}}/efti/api/v1/ping` | KNOWN ISSUE, fails in Postman/Newman. Ruuter answers `204 No Content` with `content-length: 2` and no body (the route returns `""`). curl shows 204; Postman's client waits for the 2 bytes and times out (keep-alive) or aborts (`Connection: close`, set here so it fails at once). |
+| EE admin - create a test user | `POST` | `{{ee_ruuter}}/admin/v1/users` | Creates a user with a random valid Estonian personal code. Works (201); it is in this folder because the two clean-up requests after it fail in Postman. |
+| EE admin - revoke the test user's tokens (204 issue) | `POST` | `{{ee_ruuter}}/admin/v1/users/revoke-token/{{test_user_id}}` | KNOWN ISSUE: 204 with content-length: 2. |
+| EE admin - delete the test user (204 issue) | `DELETE` | `{{ee_ruuter}}/admin/v1/users/{{test_user_id}}` | KNOWN ISSUE: 204 with content-length: 2. The user is soft-deleted even though Postman reports an error. |
+
+## 10. Gate internals (EU-EE)
+
+Direct calls to the services behind ruuter, for debugging. Internal credentials: the internal service token and the ReSql token (dev values).
+
+| Request | Method | URL | Note |
+|---|---|---|---|
+| registry gates.json | `GET` | `{{ee_registry}}/gates.json` |  |
+| registry gates/eu-lv.json | `GET` | `{{ee_registry}}/gates/eu-lv.json` |  |
+| registry gates/EU-LV.json (upper case) -> 404 | `GET` | `{{ee_registry}}/gates/EU-LV.json` |  |
+| resql get_db_status | `POST` | `{{ee_resql}}/efti/get_db_status` |  |
+| resql - no token -> 401 | `POST` | `{{ee_resql}}/efti/get_db_status` |  |
+| xml-mapper search/request-to-xml (criteria -> FTI019) | `POST` | `{{ee_xml_mapper}}/api/v1/search/request-to-xml` |  |
+| xml-mapper search/request-to-json (FTI019 -> criteria) | `POST` | `{{ee_xml_mapper}}/api/v1/search/request-to-json` |  |
+| xml-mapper dataset/request-to-xml (-> FTI009) | `POST` | `{{ee_xml_mapper}}/api/v1/dataset/request-to-xml` |  |
+| xml-mapper upload/request-to-json (FTI004 -> row) | `POST` | `{{ee_xml_mapper}}/api/v1/upload/request-to-json` |  |
+| xml-mapper - no token -> 401 | `POST` | `{{ee_xml_mapper}}/api/v1/search/request-to-xml` |  |

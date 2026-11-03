@@ -42,10 +42,19 @@ ENV = [
     # Per-gate base URLs (all bound to 127.0.0.1, see local/two-gate/*.env).
     *[(f"{g}_{k}", f"http://127.0.0.1:{v[k]}" + ("/xroad" if k == "xroad" else ""), "default")
       for g, v in GATES.items() for k in ("ruuter", "xroad", "edelivery")],
+    # Services behind ruuter (gate internals, folder 10) and the developer mock (folder 8).
+    ("ee_xml_mapper", "http://127.0.0.1:27082", "default"),
+    ("ee_resql", "http://127.0.0.1:27090", "default"),
+    ("ee_registry", "http://127.0.0.1:27080", "default"),
+    ("ee_devmock", "http://127.0.0.1:27088", "default"),
+    ("devmock_client", "EE/GOV/70000097/test", "default"),
     ("ee_gate", "EU-EE", "default"),
     ("lv_gate", "EU-LV", "default"),
-    # Dev secrets from the repo's .env / registry/platforms/mock.yml. Not real credentials.
+    # Dev secrets from the repo's .env / constants.ini / registry/platforms/mock.yml. Not real credentials.
     ("internal_token", "dev-internal-service-token-change-me", "secret"),
+    ("ops_token", "dev-archive-ops-token-change-me", "secret"),
+    ("resql_token", "dev-resql-internal-token-change-me", "secret"),
+    ("admin_personal_code", "60001019906", "default"),
     ("platform_key", "mock-secret-key", "secret"),
     ("platform_id", "mock", "default"),
     # X-Road clients (registry/authorities/): EU01 only, and EU01+EU02 (transport means).
@@ -510,12 +519,260 @@ def known_issues():
             desc="KNOWN ISSUE, fails in Postman/Newman. Ruuter answers `204 No Content` with "
                  "`content-length: 2` and no body (the route returns `\"\"`). curl shows 204; Postman's "
                  "client waits for the 2 bytes and times out (keep-alive) or aborts (`Connection: close`, "
-                 "set here so it fails at once). Same `return: \"\"` + `status: 204` pattern in "
-                 "admin js-error, users/revoke-token, DELETE users, DELETE consignments.")
+                 "set here so it fails at once).")
         for g in GATES
     ]
+    # The admin writes that end in such a 204. The user is created first (201 works), then revoked
+    # and deleted (both 204 with content-length: 2). Run them by hand with curl if Postman hangs.
+    a = "{{ee_ruuter}}"
+    items += [
+        req("EE admin - create a test user", "POST", f"{a}/admin/v1/users", admin_headers(),
+            {"taraSub": "{{test_tara_sub}}", "name": "Postman Test User"},
+            pre=PRE_ADMIN + PRE_PERSONAL_CODE,
+            tests=status(201) + ["pm.collectionVariables.set('test_user_id', pm.response.json().id);"],
+            desc="Creates a user with a random valid Estonian personal code. Works (201); it is in this "
+                 "folder because the two clean-up requests after it fail in Postman."),
+        req("EE admin - revoke the test user's tokens (204 issue)", "POST",
+            f"{a}/admin/v1/users/revoke-token/{{{{test_user_id}}}}", {**admin_headers(), "Connection": "close"},
+            pre=PRE_ADMIN, tests=status(204),
+            desc="KNOWN ISSUE: 204 with content-length: 2."),
+        req("EE admin - delete the test user (204 issue)", "DELETE",
+            f"{a}/admin/v1/users/{{{{test_user_id}}}}", {**admin_headers(), "Connection": "close"},
+            pre=PRE_ADMIN, tests=status(204),
+            desc="KNOWN ISSUE: 204 with content-length: 2. The user is soft-deleted even though Postman "
+                 "reports an error."),
+    ]
     return folder("9. Known issues (expected to fail)", items,
-                  "Requests that show a known defect. Excluded from `gate.sh smoke`; run them by hand.")
+                  "Requests that show a known defect (see the book: Reference > Known issues, H1). "
+                  "Excluded from `gate.sh smoke`; run them by hand.")
+
+
+# --------------------------------------------------------------------------------------------
+# Admin, operations, developer mock, internals (EU-EE; EU-LV is the same on 28xxx)
+# --------------------------------------------------------------------------------------------
+
+# Folder pre-request: log in with dev-login once and reuse the token for 50 minutes.
+PRE_ADMIN = [
+    "const tok = pm.collectionVariables.get('admin_token');",
+    "const at = Number(pm.collectionVariables.get('admin_token_at') || 0);",
+    "if (!tok || Date.now() - at > 50 * 60 * 1000) {",
+    "  pm.sendRequest({",
+    "    url: pm.variables.replaceIn('{{ee_ruuter}}/auth/dev-login'), method: 'POST',",
+    "    header: {'Content-Type': 'application/json'},",
+    "    body: {mode: 'raw', raw: JSON.stringify({personalCode: pm.variables.get('admin_personal_code'),",
+    "                                           firstName: 'Super', lastName: 'Admin'})}",
+    "  }, (err, res) => {",
+    "    if (!err && res.code === 200) {",
+    "      pm.collectionVariables.set('admin_token', res.json().token);",
+    "      pm.collectionVariables.set('admin_token_at', Date.now());",
+    "    }",
+    "  });",
+    "}",
+]
+
+# A random valid Estonian personal code (1 + YYMMDD + 3-digit serial + check digit).
+PRE_PERSONAL_CODE = [
+    "const base = '3' + '900101' + String(Math.floor(Math.random() * 1000)).padStart(3, '0');",
+    "const d = base.split('').map(Number);",
+    "const w1 = [1,2,3,4,5,6,7,8,9,1], w2 = [3,4,5,6,7,8,9,1,2,3];",
+    "let c = w1.reduce((a, w, i) => a + w * d[i], 0) % 11;",
+    "if (c === 10) { c = w2.reduce((a, w, i) => a + w * d[i], 0) % 11; if (c === 10) c = 0; }",
+    "pm.collectionVariables.set('test_tara_sub', base + c);",
+]
+
+
+def admin_headers(json_body=True):
+    h = {"Authorization": "Bearer {{admin_token}}"}
+    if json_body:
+        h["Content-Type"] = "application/json"
+    return h
+
+
+def is_array():
+    return ["pm.test('body is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"]
+
+
+def admin():
+    a = "{{ee_ruuter}}"
+    login = folder("Login and session", [
+        req("EE dev-login (admin token)", "POST", f"{a}/auth/dev-login", {"Content-Type": "application/json"},
+            {"personalCode": "{{admin_personal_code}}", "firstName": "Super", "lastName": "Admin"},
+            tests=status(200) + json_has("token") + [
+                "pm.collectionVariables.set('admin_token', pm.response.json().token);",
+                "pm.collectionVariables.set('admin_token_at', Date.now());"],
+            desc="Dev/CI only (DEV_LOGIN_ENABLED=true). Mints a TIM JWT for a personal code; the admin "
+                 "API also needs an active users row for it (the dev admin 60001019906 is seeded)."),
+        req("EE dev-login - invalid personal code", "POST", f"{a}/auth/dev-login",
+            {"Content-Type": "application/json"}, {"personalCode": "12345678901"},
+            tests=["pm.test('status 4xx', () => pm.expect(pm.response.code).to.be.within(400, 499));"]),
+        req("EE auth/user", "GET", f"{a}/auth/user", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + json_eq("taraSub", "60001019906")),
+        req("EE auth/user - no token -> 401", "GET", f"{a}/auth/user", tests=status(401)),
+        req("EE logout (a second token)", "POST", f"{a}/auth/logout", {"Authorization": "Bearer {{logout_token}}"},
+            pre=["pm.sendRequest({url: pm.variables.replaceIn('{{ee_ruuter}}/auth/dev-login'), method: 'POST',",
+                 "  header: {'Content-Type': 'application/json'},",
+                 "  body: {mode: 'raw', raw: JSON.stringify({personalCode: pm.variables.get('admin_personal_code'),",
+                 "         firstName: 'Super', lastName: 'Admin'})}},",
+                 "  (err, res) => { if (!err) pm.collectionVariables.set('logout_token', res.json().token); });"],
+            tests=status(200),
+            desc="Logs in a second time and logs that token out, so the shared admin token keeps working."),
+        req("EE auth/user - logged-out token -> 401", "GET", f"{a}/auth/user",
+            {"Authorization": "Bearer {{logout_token}}"}, tests=status(401)),
+    ])
+    users = folder("Users", [
+        req("EE users - list", "GET", f"{a}/admin/v1/users?limit=20&offset=0", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + is_array()),
+        req("EE users - the dev admin", "GET", f"{a}/admin/v1/users/11111111-1111-1111-1111-111111111111",
+            admin_headers(False), pre=PRE_ADMIN, tests=status(200) + json_eq("taraSub", "60001019906")),
+        req("EE users - unknown id -> 404", "GET", f"{a}/admin/v1/users/{{{{$guid}}}}", admin_headers(False),
+            pre=PRE_ADMIN, tests=status(404)),
+        req("EE users - duplicate personal code -> 409", "POST", f"{a}/admin/v1/users", admin_headers(),
+            {"taraSub": "60001019906", "name": "Duplicate"}, pre=PRE_ADMIN, tests=status(409),
+            desc="The route checks before it inserts, so nothing is written."),
+        req("EE users - missing name -> 400", "POST", f"{a}/admin/v1/users", admin_headers(),
+            {"taraSub": "39001010011"}, pre=PRE_ADMIN, tests=status(400)),
+        req("EE users - no token -> 401", "GET", f"{a}/admin/v1/users", tests=status(401)),
+    ], "Create, revoke and delete are in folder 9 (the last two answer the broken 204).")
+    regs = folder("Registries (read-only)", [
+        req("EE gates", "GET", f"{a}/admin/v1/gates", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + is_array()),
+        req("EE gates/own", "GET", f"{a}/admin/v1/gates/own", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + json_eq("id", "EU-EE")),
+        req("EE gates/{id} (EU-LV)", "GET", f"{a}/admin/v1/gates/EU-LV", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + json_eq("id", "EU-LV")),
+        req("EE gates/{id} unknown -> 404", "GET", f"{a}/admin/v1/gates/EU-XX", admin_headers(False),
+            pre=PRE_ADMIN, tests=status(404)),
+        req("EE platforms", "GET", f"{a}/admin/v1/platforms", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + is_array() + [
+                "pm.test('no apiKey returned', () => pm.response.json().forEach(p => pm.expect(p).to.not.have.property('apiKey')));"]),
+        req("EE authorities", "GET", f"{a}/admin/v1/authorities", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + is_array()),
+        req("EE authorities/{id}", "GET", f"{a}/admin/v1/authorities/auth-xroad-tm", admin_headers(False),
+            pre=PRE_ADMIN, tests=status(200) + json_eq("id", "auth-xroad-tm")),
+        req("EE gates - POST -> 405 (registries are read-only)", "POST", f"{a}/admin/v1/gates", admin_headers(),
+            {}, pre=PRE_ADMIN, tests=status(405)),
+    ])
+    cons = folder("Consignments and audit", [
+        req("EE consignments", "GET", f"{a}/admin/v1/consignments?limit=10", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + is_array()),
+        req("EE consignment-history (seed dataset)", "GET",
+            f"{a}/admin/v1/consignment-history?datasetId={{{{ee_ds_tst001}}}}", admin_headers(False),
+            pre=PRE_ADMIN, tests=status(200)),
+        req("EE consignment-history - no datasetId -> 400", "GET", f"{a}/admin/v1/consignment-history",
+            admin_headers(False), pre=PRE_ADMIN, tests=status(400)),
+        req("EE consignment-counts", "GET", f"{a}/admin/v1/consignment-counts", admin_headers(False),
+            pre=PRE_ADMIN, tests=status(200) + is_array(),
+            desc="Read model (ADR-012): empty until POST /ops/v1/refresh-read-models has run (folder 7)."),
+        req("EE consignment-summary", "GET", f"{a}/admin/v1/consignment-summary?authorityId=auth-xroad-tm",
+            admin_headers(False), pre=PRE_ADMIN, tests=status(200)),
+        req("EE audit (last 20)", "GET", f"{a}/admin/v1/audit?limit=20", admin_headers(False), pre=PRE_ADMIN,
+            tests=status(200) + is_array()),
+        req("EE audit - filter by resource", "GET", f"{a}/admin/v1/audit?resource=user&limit=5",
+            admin_headers(False), pre=PRE_ADMIN, tests=status(200) + is_array()),
+    ], "Deleting a consignment answers the broken 204 (see Known issues); not included.")
+    return folder("6. Administrators (EU-EE ruuter :27086)", [login, users, regs, cons],
+                  "The admin API with a dev-login JWT. The folder pre-request logs in automatically when no "
+                  "token is cached. EU-LV is the same on :28086 (its own TIM and users).")
+
+
+def operations():
+    a = "{{ee_ruuter}}"
+    ops = {"Authorization": "Bearer {{ops_token}}", "Content-Type": "application/json"}
+    jobs = [
+        ("expire-identifiers (dry run)", "expire-identifiers", {"dryRun": True}),
+        ("archive-consignments (older than 10 years)", "archive-consignments", {"olderThanDays": 3650}),
+        ("purge-archive (keep 100 years)", "purge-archive", {"keepDays": 36500}),
+        ("purge-async-responses (keep 10 years)", "purge-async-responses", {"keepMinutes": 5256000}),
+        ("purge-inbound-messages (keep 10 years)", "purge-inbound-messages", {"keepHours": 87600}),
+        ("purge-search-results (keep 10 years)", "purge-search-results", {"keepMinutes": 5256000}),
+        ("refresh-read-models", "refresh-read-models", {"keepGenerations": 1000}),
+    ]
+    items = [
+        req(f"EE ops {name}", "POST", f"{a}/ops/v1/{path}", ops, body, tests=status(200),
+            desc="Safe parameters: they cannot touch the seed data. CronManager normally calls this with "
+                 "an empty body (the route defaults).")
+        for name, path, body in jobs
+    ]
+    items += [
+        req("EE ops - no token -> 401", "POST", f"{a}/ops/v1/purge-search-results",
+            {"Content-Type": "application/json"}, {}, tests=status(401) + json_eq("code", "UNAUTHORIZED")),
+        req("EE ops - wrong type -> 400", "POST", f"{a}/ops/v1/expire-identifiers", ops, {"dryRun": "yes"},
+            tests=status(400)),
+    ]
+    probes = [
+        req("EE ruuter health/live", "GET", f"{a}/efti/health/live", tests=status(200)),
+        req("EE ruuter /health (engine)", "GET", f"{a}/health", tests=status(200)),
+        req("EE edelivery /health", "GET", "{{ee_edelivery}}/health", tests=status(200)),
+        req("EE xml-mapper /health", "GET", "{{ee_xml_mapper}}/health", tests=status(200)),
+        req("EE resql /health", "GET", "{{ee_resql}}/health", tests=status(200)),
+        req("EE registry /health.json", "GET", "{{ee_registry}}/health.json", tests=status(200)),
+        req("EE developer mock health/ready", "GET", "{{ee_devmock}}/developer/health/ready", tests=status(200)),
+        req("EE test/baasikontoroll (DB status)", "GET", f"{a}/efti/api/v1/test/baasikontoroll", tests=status(200)),
+        req("EE test/lubatud (public)", "GET", f"{a}/efti/api/v1/test/lubatud", tests=status(200)),
+        req("EE test/piiratud - no cookie -> 401", "GET", f"{a}/efti/api/v1/test/piiratud", tests=status(401)),
+        req("EE edelivery /metrics", "GET", "{{ee_edelivery}}/metrics", tests=status(200) + body_contains("edelivery_")),
+    ]
+    return folder("7. Operations (EU-EE)", [folder("Probes", probes), folder("Scheduled jobs", items)],
+                  "Health probes of every service, and the /ops/v1 jobs CronManager runs (not part of the "
+                  "local stack, so they are called by hand). Ops token: `dev-archive-ops-token-change-me`.")
+
+
+def developer_mock():
+    m = "{{ee_devmock}}/developer/v1"
+    h = xroad_headers("{{devmock_client}}")
+    return folder("8. Developer mock (ruuter-xroad-mock :27088)", [
+        req("mock echo", "POST", f"{m}/echo", h, {"hello": "world"},
+            tests=status(200) + json_eq("authority.id", "auth-mock")),
+        req("mock subsets", "GET", f"{m}/subsets", xroad_headers("{{devmock_client}}", json_body=False),
+            tests=status(200) + json_has("subsets")),
+        req("mock search MOCK-PLATE-3", "POST", f"{m}/search", h,
+            {"mainTransportId": {"operator": "EQ", "id": "MOCK-PLATE-3"}}, tests=status(200) + is_array()),
+        req("mock transport-means MOCK-PLATE-1", "POST", f"{m}/transport-means", h,
+            {"identifier": "MOCK-PLATE-1", "countryCode": "EE", "scope": "local"},
+            tests=status(200) + json_eq("found", 1)),
+        req("mock transport-means allgates -> 501", "POST", f"{m}/transport-means", h,
+            {"identifier": "MOCK-PLATE-1", "scope": "allgates"}, tests=status(501) + json_eq("code", "NOT_IMPLEMENTED")),
+        req("mock dataset", "POST", f"{m}/dataset", h,
+            {"uil": {"gateId": "EU-EE", "platformId": "mock", "datasetId": "550e8400-e29b-41d4-a716-446655440001"},
+             "subsets": ["EU01"]}, tests=status(200) + json_has("consignment")),
+        req("mock follow-up", "POST", f"{m}/follow-up", h,
+            {"uil": {"gateId": "EU-EE", "platformId": "mock", "datasetId": "550e8400-e29b-41d4-a716-446655440001"},
+             "referenceIds": ["{{$guid}}"], "message": "Developer mock follow-up"},
+            tests=["pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"]),
+        req("mock - no X-Road-Client -> 401", "POST", f"{m}/echo", xroad_headers(client=None), {},
+            tests=status(401)),
+    ], "The public X-Road developer mock: same headers as the real API, canned answers, no database.")
+
+
+def internals():
+    t = {"X-Internal-Service-Token": "{{internal_token}}", "X-Request-Id": "{{rid}}"}
+    x = "{{ee_xml_mapper}}/api/v1"
+    resql = {"Authorization": "Bearer {{resql_token}}", "Content-Type": "application/json"}
+    return folder("10. Gate internals (EU-EE)", [
+        req("registry gates.json", "GET", "{{ee_registry}}/gates.json", tests=status(200) + is_array()),
+        req("registry gates/eu-lv.json", "GET", "{{ee_registry}}/gates/eu-lv.json",
+            tests=status(200) + json_eq("id", "EU-LV")),
+        req("registry gates/EU-LV.json (upper case) -> 404", "GET", "{{ee_registry}}/gates/EU-LV.json",
+            tests=status(404)),
+        req("resql get_db_status", "POST", "{{ee_resql}}/efti/get_db_status", resql, {}, tests=status(200)),
+        req("resql - no token -> 401", "POST", "{{ee_resql}}/efti/get_db_status",
+            {"Content-Type": "application/json"}, {}, tests=status(401)),
+        req("xml-mapper search/request-to-xml (criteria -> FTI019)", "POST", f"{x}/search/request-to-xml",
+            {**t, "Content-Type": "application/json"}, {"mainTransportId": {"operator": "EQ", "id": "LV-AB123"}},
+            tests=status(200) + body_contains("FTI019SearchIdentifierRequest")),
+        req("xml-mapper search/request-to-json (FTI019 -> criteria)", "POST", f"{x}/search/request-to-json",
+            {**t, "Content-Type": "text/xml"}, fti019("TST-001"), "xml", tests=status(200) + json_has("mainTransportId")),
+        req("xml-mapper dataset/request-to-xml (-> FTI009)", "POST", f"{x}/dataset/request-to-xml",
+            {**t, "Content-Type": "application/json"},
+            {"uil": {"gateId": "EU-LV", "platformId": "mock", "datasetId": "{{lv_ds_lvab123}}"}, "subsets": ["EU01"]},
+            tests=status(200) + body_contains("FTI009GetCmdsRequest")),
+        req("xml-mapper upload/request-to-json (FTI004 -> row)", "POST", f"{x}/upload/request-to-json",
+            {**t, "Content-Type": "text/xml", "X-Gate-Id": "EU-EE", "X-Platform-Id": "mock"},
+            fti004("EU-EE"), "xml", tests=status(200)),
+        req("xml-mapper - no token -> 401", "POST", f"{x}/search/request-to-xml",
+            {"Content-Type": "application/json"}, {}, tests=status(401)),
+    ], "Direct calls to the services behind ruuter, for debugging. Internal credentials: the internal "
+       "service token and the ReSql token (dev values).")
 
 
 def collection():
@@ -532,8 +789,8 @@ def collection():
                 "poll request uses it. In the Runner the poll repeats itself until `x-poll-more: false`; "
                 "by hand, press Send again.\n\n"
                 "Folders: 0 health, 1 CA->Gate (X-Road provider), 2 G2G over AS4, 3 G2G inbound handlers "
-                "and the AS4 edge, 4 core authority API, 5 Platform->Gate, 9 known issues (expected to "
-                "fail). a = EU-EE, b = EU-LV."
+                "and the AS4 edge, 4 core authority API, 5 Platform->Gate, 6 administrators, 7 operations, "
+                "8 developer mock, 9 known issues (expected to fail), 10 gate internals. a = EU-EE, b = EU-LV."
             ),
             "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
         },
@@ -541,7 +798,8 @@ def collection():
         "variable": [
             {"key": k, "value": ""} for k in
             ("ee_search_id", "lv_search_id", "ee_tm_search_id", "lv_tm_search_id",
-             "ee_dataset_rid", "lv_dataset_rid")
+             "ee_dataset_rid", "lv_dataset_rid", "admin_token", "admin_token_at", "logout_token",
+             "test_tara_sub", "test_user_id")
         ] + [{"key": "poll_tries", "value": "0"}],
         "item": [
             health(),
@@ -550,7 +808,11 @@ def collection():
             inbound("ee"), inbound("lv"),
             core_authority("ee", "lv"), core_authority("lv", "ee"),
             platform("ee"), platform("lv"),
+            admin(),
+            operations(),
+            developer_mock(),
             known_issues(),
+            internals(),
         ],
     }
 

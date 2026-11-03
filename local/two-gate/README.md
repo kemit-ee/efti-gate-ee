@@ -1,15 +1,19 @@
 # Local two-gate stack (EU-EE + EU-LV)
 
-Two complete eFTI Gates on one machine that talk to each other over AS4, with sample data, so the
-Gate-to-Gate (G2G), competent-authority-to-Gate (CA-Gate) and Platform-to-Gate endpoints can be
-tested on localhost, from Postman or with Newman.
+Two complete eFTI Gates on one machine that talk to each other over AS4, with sample data, so every
+endpoint of the gate (Gate-to-Gate, competent authority, platform, admin, operations) can be tested
+on localhost, from Postman or with Newman.
+
+The step-by-step guide and the full API reference are the mdBook in `docs/book/`
+(`mdbook serve docs/book`).
 
 Both gates are built from this working copy. They differ only in their gate id, registry, AS4 key
 and sample data.
 
 ## Prerequisites
 
-- Docker with Compose v2, and about 4 GB of free RAM (each gate runs 8 long-lived containers).
+- Docker with Compose v2, and about 4 GB of free RAM (each gate runs 13 long-lived containers).
+- The `tara-mock` submodule (`git submodule update --init`): TIM's login helper is built from it.
 - `python3` (standard library only) for `prepare.py` and the Postman generator.
 - Postman (desktop or web with a local agent) to test by hand. Newman runs from Docker, so it doesn't
   need installing.
@@ -40,8 +44,9 @@ the stack runs next to other local Ruuter/ReSql/Postgres containers. 27xxx is EU
 
 | Service | What you call there | EU-EE | EU-LV |
 |---|---|---|---|
-| ruuter | core API `/efti/api/v1/**`, platforms `/platforms/v1/**`, AS4 edge `/services/msh` | 27086 | 28086 |
+| ruuter | core API `/efti/api/v1/**`, platforms `/platforms/v1/**`, admin `/admin/v1/**`, login `/auth/**`, ops `/ops/v1/**`, AS4 edge `/services/msh` | 27086 | 28086 |
 | ruuter-xroad | CA API `/xroad/provide/**` (X-Road provider) | 27087 | 28087 |
+| ruuter-xroad-mock | X-Road developer mock `/developer/**` | 27088 | 28088 |
 | edelivery | gate-internal send API `/api/v1/send/{party}` | 27081 | 28081 |
 | xml-mapper | FTI XML <-> JSON | 27082 | 28082 |
 | resql | SQL endpoints | 27090 | 28090 |
@@ -61,11 +66,13 @@ environment.
   `lv-edelivery`. That is the only way the two gates can reach each other: AS4 from one edelivery to
   the other's `/services/msh`.
 - **Services that run:** `database`, `archive-database`, `liquibase`, `liquibase-seed`, `resql`,
-  `registry`, `ruuter`, `ruuter-xroad`, `edelivery`, `xml-mapper`.
-- **Services that don't:** UI/TIM/TARA (admin login), the X-Road and Turvis mocks, CronManager and
-  observability. They sit in the profile `not-in-two-gate`. CronManager is left out on purpose: its
-  `expire-identifiers` job would turn the road sample data `INACTIVE` 14 days after its acceptance
-  date.
+  `registry`, `ruuter`, `ruuter-xroad`, `edelivery`, `xml-mapper`, plus `tim`, `tim-database`,
+  `tim-init` and `tara-mock` (login for the admin API: `POST /auth/dev-login`, no host port) and
+  `ruuter-xroad-mock` (the X-Road developer mock).
+- **Services that don't:** the admin UI, the Turvis mocks, CronManager and observability. They sit in
+  the profile `not-in-two-gate`. CronManager is left out on purpose: its `expire-identifiers` job
+  would turn the road sample data `INACTIVE` 14 days after its acceptance date. Call the
+  `/ops/v1/*` jobs by hand (Postman folder 7).
 - **AS4 keys:**
   - EU-EE uses the repo's dev keystore `code/certs`.
   - EU-LV uses `certs/lv/` (`CN=EU-LV`, alias `EU-LV`, password `changeit`, valid until
@@ -131,7 +138,11 @@ The ids are fixed, so a re-import replaces the old version.
 | 3a / 3b. G2G inbound | what edelivery calls on its own Ruuter after unpacking an AS4 message (`search-xml`, `dataset-xml`, `follow-up-xml`), and the AS4 edge `/services/msh` |
 | 4a / 4b. Core authority API | gate-internal `/efti/api/v1/authority/**`, `follow-up`, `status` |
 | 5a / 5b. Platform -> Gate | REST upload (short criteria and full FTI004), wrong gate, missing or wrong API key, the eDelivery upload path `consignments-xml`, the mock platform |
-| 9. Known issues | requests that show a known defect; they fail on purpose |
+| 6. Administrators | dev-login, `auth/user`, logout, users, read-only registries, consignments, read models, audit (EU-EE) |
+| 7. Operations | health probes of every service, the seven `/ops/v1` jobs with safe parameters (EU-EE) |
+| 8. Developer mock | all `/developer/**` routes of the X-Road developer mock (EU-EE) |
+| 9. Known issues | requests that show a known defect (the broken 204s); they fail on purpose |
+| 10. Gate internals | registry documents, ReSql, xml-mapper conversions (EU-EE) |
 
 Credentials (local dev values, from `.env` and `registry/`):
 - **Internal token:** `X-Internal-Service-Token: dev-internal-service-token-change-me`.
@@ -161,7 +172,7 @@ local/two-gate/smoke.sh                                         # all folders bu
 local/two-gate/smoke.sh "2a. G2G EU-EE -> EU-LV (AS4 via edelivery :27081)"   # one folder
 ```
 
-Last run (2026-11-03): 108 requests, 214 assertions, 0 failures, about 15 s.
+Last run (2026-11-03): 174 requests, 307 assertions, 0 failures, about 15 s.
 
 ## Behaviour worth knowing
 

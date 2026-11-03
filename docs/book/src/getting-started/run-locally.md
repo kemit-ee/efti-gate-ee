@@ -34,30 +34,44 @@ The first run builds every image and takes several minutes. Later runs reuse the
 local/two-gate/gate.sh ps
 ```
 
-Each gate lists ten services. `liquibase` and `liquibase-seed` are one-shot jobs and must show
-**`Exited (0)`**; everything else is `Up`:
+Each gate lists 15 services. `liquibase`, `liquibase-seed` and `tim-init` are one-shot jobs and
+must show **`Exited (0)`**; everything else is `Up`:
 
 ```text
 == efti-lv
-SERVICE            STATUS                          PORTS
-archive-database   Up About an hour (healthy)      5432/tcp
-database           Up About an hour (healthy)      127.0.0.1:28032->5432/tcp
-edelivery          Up About a minute               127.0.0.1:28081->8081/tcp
-liquibase          Exited (0) About a minute ago
-liquibase-seed     Exited (0) About a minute ago
-registry           Up About a minute (healthy)     80/tcp, 127.0.0.1:28080->8080/tcp
-resql              Up About an hour (healthy)      8080/tcp, 127.0.0.1:28090->8090/tcp
-ruuter             Up About a minute (healthy)     8080/tcp, 127.0.0.1:28086->8086/tcp
-ruuter-xroad       Up About a minute (healthy)     8080/tcp, 127.0.0.1:28087->8087/tcp
-xml-mapper         Up About an hour                127.0.0.1:28082->8082/tcp
+SERVICE             STATUS                      PORTS
+archive-database    Up 4 hours (healthy)        5432/tcp
+database            Up 4 hours (healthy)        127.0.0.1:28032->5432/tcp
+edelivery           Up 3 hours                  127.0.0.1:28081->8081/tcp
+liquibase           Exited (0) 52 minutes ago
+liquibase-seed      Exited (0) 52 minutes ago
+registry            Up 3 hours (healthy)        80/tcp, 127.0.0.1:28080->8080/tcp
+resql               Up 4 hours (healthy)        8080/tcp, 127.0.0.1:28090->8090/tcp
+ruuter              Up 3 hours (healthy)        8080/tcp, 127.0.0.1:28086->8086/tcp
+ruuter-xroad        Up 3 hours (healthy)        8080/tcp, 127.0.0.1:28087->8087/tcp
+ruuter-xroad-mock   Up 52 minutes (healthy)     8080/tcp, 127.0.0.1:28088->8088/tcp
+tara-mock           Up 54 minutes               8080/tcp
+tim                 Up 54 minutes (healthy)     8085/tcp
+tim-database        Up 54 minutes               5432/tcp
+tim-init            Exited (0) 52 minutes ago
+xml-mapper          Up 4 hours                  127.0.0.1:28082->8082/tcp
 ```
 
-Three quick probes per gate (EU-EE shown; EU-LV is the same on 28xxx):
+Quick probes per gate (EU-EE shown; EU-LV is the same on 28xxx):
 
 ```bash
 curl http://127.0.0.1:27086/efti/health/ready      # "OK"  - Ruuter, and its database through ReSql
 curl http://127.0.0.1:27087/xroad/health/ready     # "OK"  - the X-Road provider API
 curl http://127.0.0.1:27081/services/msh           # eDelivery MSH endpoint is up, please send POST requests
+curl http://127.0.0.1:27088/developer/health/ready # "OK"  - the X-Road developer mock
+```
+
+And one admin login, which proves TIM works (the token is valid for 60 minutes):
+
+```bash
+curl -s -X POST http://127.0.0.1:27086/auth/dev-login -H 'Content-Type: application/json' \
+  -d '{"personalCode":"60001019906","firstName":"Super","lastName":"Admin"}'
+# {"token":"eyJ0eXAiOiJKV1Qi…"}
 ```
 
 Check that each gate knows the other: the registry lists both gates, at the other's AS4 address on
@@ -80,15 +94,23 @@ docker network inspect efti-g2g --format '{{range .Containers}}{{.Name}} {{end}}
 # efti-ee-edelivery-1 efti-lv-edelivery-1
 ```
 
-## What is not started
+## What is started, and what is not
 
-The stack runs only what Gate-to-Gate, Authority-to-Gate and Platform-to-Gate traffic needs. The
-overlay puts these services in the profile `not-in-two-gate`:
+Besides the gate itself, each gate runs:
 
-- the admin UI and its login (`ui`, `tim`, `tara-mock`)
-- the X-Road and Turvis mocks
+- **TIM** with `tim-database`, `tim-init` and `tara-mock`: they issue and check the JWT of the admin
+  API ([Administrators](../api/admin/index.md)). No host port; the admin API is reached through
+  ruuter (`/auth/dev-login`, `/admin/v1/**`).
+- **ruuter-xroad-mock**: the public X-Road developer mock with canned answers
+  ([Developer mock](../api/authorities/developer-mock.md)).
+
+The overlay puts these services in the profile `not-in-two-gate`:
+
+- the admin UI (`ui`); use the API directly
+- the Turvis mocks (edelivery runs `TURVIS_INTEGRATION_MODE=legacy`)
 - CronManager, on purpose: its hourly `expire-identifiers` job would turn the road sample data
-  `INACTIVE` 14 days after its acceptance date
+  `INACTIVE` 14 days after its acceptance date. Run the jobs by hand
+  ([Scheduled jobs](../api/operations/jobs.md)).
 - observability (Prometheus, Alertmanager, Grafana)
 
 ## Day-to-day commands

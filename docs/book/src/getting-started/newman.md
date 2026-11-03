@@ -9,7 +9,8 @@ local/two-gate/gate.sh smoke          # same as local/two-gate/smoke.sh
 ```
 
 It runs every folder except **9. Known issues** and prints each request with its tests, then a
-summary:
+summary. `requests` counts 173 collection requests plus the logins that the admin folder's
+pre-request scripts send:
 
 ```text
 ┌─────────────────────────┬───────────────────┬──────────────────┐
@@ -17,15 +18,15 @@ summary:
 ├─────────────────────────┼───────────────────┼──────────────────┤
 │              iterations │                 1 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│                requests │               108 │                0 │
+│                requests │               174 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│            test-scripts │               108 │                0 │
+│            test-scripts │               173 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│      prerequest-scripts │               114 │                0 │
+│      prerequest-scripts │               201 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│              assertions │               214 │                0 │
+│              assertions │               307 │                0 │
 ├─────────────────────────┴───────────────────┴──────────────────┤
-│ total run duration: 12.8s                                      │
+│ total run duration: 14.9s                                      │
 └────────────────────────────────────────────────────────────────┘
 ```
 

@@ -14,7 +14,7 @@ Under `local/two-gate/postman/`:
 
 | File | Purpose |
 |---|---|
-| `eFTI-Gate-two-gate.postman_collection.json` | 110 requests in 12 folders |
+| `eFTI-Gate-two-gate.postman_collection.json` | 178 requests in 16 folders |
 | `two-gate.postman_environment.json` | Base URLs for both gates, dev tokens, X-Road clients, seeded dataset ids |
 | `build.py` | Generates both files (see [Regenerating](#regenerating-the-collection)) |
 
@@ -32,7 +32,7 @@ The collection and environment have fixed ids, so importing a newer version repl
 ## The folders
 
 Folder names end in `a` for EU-EE and `b` for EU-LV. Each `a`/`b` pair tests the same thing from
-the other side.
+the other side. Folders 6, 7, 8 and 10 run against EU-EE; EU-LV answers the same on 28xxx.
 
 | Folder | Who calls | What it proves |
 |---|---|---|
@@ -42,6 +42,10 @@ the other side.
 | **3a / 3b. G2G inbound** | the receiving edelivery | the handlers that answer an inbound AS4 request, and the public AS4 edge `/services/msh` |
 | **4a / 4b. Core authority API** | the X-Road adapter / UI (gate-internal) | the same functions one layer down, to tell an adapter problem from a core problem |
 | **5a / 5b. Platform → Gate** | a freight platform | identifier upload (short and full FTI004), the API key, the UIL ownership check, the eDelivery upload path |
+| **6. Administrators** | an administrator (dev-login JWT) | login, `auth/user`, logout; users; read-only registries; consignments, read models, audit. The folder logs in by itself |
+| **7. Operations** | an operator, CronManager | health probes of every service; the seven `/ops/v1` jobs with safe parameters |
+| **8. Developer mock** | an authority developer | all routes of the public X-Road developer mock |
+| **10. Gate internals** | the gate's own containers | registry documents, ReSql, xml-mapper conversions |
 | **9. Known issues** | — | requests that show a known defect; they **fail on purpose** ([Known issues](../reference/known-issues.md)) |
 
 Every request is listed in [The Postman collection](../reference/collection.md).
@@ -95,7 +99,7 @@ Send a few by hand to get a feel for it:
 2. Untick folder **9. Known issues**.
 3. Click **Run**.
 
-Expect every request green: 108 requests, 214 tests. The run takes about 15 seconds.
+Expect every request green: 173 requests, 307 tests. The run takes about 15 seconds.
 
 The uploads in folder 5 create new datasets each time (fresh UUIDs), so you can run the collection
 as often as you like. To go back to only the sample data, see

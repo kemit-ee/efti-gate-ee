@@ -16,7 +16,8 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 
 NETWORK=efti-g2g
-SERVICES=(database archive-database liquibase liquibase-seed resql registry ruuter ruuter-xroad edelivery xml-mapper)
+SERVICES=(database archive-database liquibase liquibase-seed resql registry ruuter ruuter-xroad edelivery xml-mapper
+          tara-mock tim-database tim-init tim ruuter-xroad-mock)
 
 compose() { # gate, compose args...
   local gate=$1; shift
