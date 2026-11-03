@@ -48,7 +48,9 @@ There is **no registry application server** and **no runtime mount**. `scripts/r
 (PyYAML) is the converter *and* the validator, and it runs at **image build time**:
 
 1. `docker/registry/Dockerfile` stage 1 (`python:3.13-alpine` + PyYAML) runs
-   `python3 scripts/registry-to-json.py --source registry --out /srv/registry`. It **validates** every
+   `python3 scripts/registry-to-json.py --source registry --out /srv/registry`. The build arg
+   `REGISTRY_SOURCE` (default `registry`) picks the source folder inside the build context; only the
+   local two-gate stack sets it, to its generated per-gate copy (`local/two-gate/README.md`). It **validates** every
    file — required keys, string types, `id` vs file name, the `status` enum, `countryCode`, absolute
    http(s) URLs, PEM shape, `subsets` codes (no duplicates), `headers` as string→string, unknown keys,
    case-insensitive duplicate ids, and a platform `apiKey` shared by several files — and exits non-zero on the first bad one, which **fails the

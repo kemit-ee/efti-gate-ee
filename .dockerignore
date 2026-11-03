@@ -1,3 +1,6 @@
 # Repo-root build context (GitLab images, compose services with context: .). The committed dev AS4
 # keystore must never enter an image layer; compose mounts it into edelivery instead.
 code/certs
+
+# The local two-gate stack's EU-LV dev AS4 keystore, mounted into edelivery like code/certs.
+local/two-gate/certs

@@ -10,7 +10,10 @@ FROM python:3.13-alpine AS registry-build
 RUN pip install --no-cache-dir pyyaml==6.0.2 cryptography==50.0.1
 
 COPY scripts/registry-to-json.py /registry-to-json.py
-COPY registry/ /registry/
+# Source folder inside the build context. The default is the committed registry/; the local two-gate
+# stack (local/two-gate/) points it at a generated per-gate folder.
+ARG REGISTRY_SOURCE=registry
+COPY ${REGISTRY_SOURCE}/ /registry/
 
 # Fails the build on any bad file (unknown key, missing required key, bad PEM/enum/id mismatch) or when
 # the trust view cannot be built from it (expired/unparseable certificate, unknown chain anchor).

@@ -1,0 +1,129 @@
+# Local two-gate stack: overlay on the repo's compose.yml, used once per gate as its own Compose
+# project (efti-ee, efti-lv). Do not run it by hand; local/two-gate/gate.sh passes
+#   -f compose.yml -f local/two-gate/compose.two-gate.yml --env-file .env --env-file local/two-gate/<gate>.env
+# Relative paths resolve against the repo root (the project directory).
+#
+# Each gate keeps the service names of compose.yml (ruuter, resql, edelivery, ...) on its own default
+# network, so constants.ini and the Kotlin services work unchanged. Only edelivery also joins the
+# shared external network efti-g2g, with the alias <slug>-edelivery; the generated registries point
+# each gate's eDeliveryUrl there (prepare.py). No other service is on efti-g2g, so the duplicate
+# service names of the two projects never meet.
+#
+# Every host port is bound to 127.0.0.1 and comes from the gate's env file (27xxx EU-EE, 28xxx EU-LV).
+
+x-not-in-two-gate: &not-in-two-gate
+  profiles: ["not-in-two-gate"]
+
+services:
+  database:
+    container_name: efti-${GATE_SLUG}-database
+    ports:
+      - "127.0.0.1:${EFTI_DB_PORT}:5432"
+
+  archive-database:
+    container_name: efti-${GATE_SLUG}-archive-database
+
+  liquibase:
+    container_name: efti-${GATE_SLUG}-liquibase
+    image: efti-two-gate/liquibase:local
+
+  # The sample-data pipeline: a separate Liquibase run after the schema migration, with the gate's
+  # own test changelog (GATE_SEED_CHANGELOG). db.changelog-master.yaml never includes it, and a
+  # re-run applies nothing because Liquibase records the changeset.
+  liquibase-seed:
+    container_name: efti-${GATE_SLUG}-liquibase-seed
+    image: efti-two-gate/liquibase:local
+    build:
+      context: .
+      dockerfile: docker/liquibase/Dockerfile
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+    volumes:
+      - ./DSL/Liquibase:/liquibase/changelog:ro
+    environment:
+      - AUDIT_SALT=${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
+    command: >-
+      --defaultsFile=/liquibase/changelog/liquibase.properties
+      --search-path=/liquibase/changelog
+      --changeLogFile=${GATE_SEED_CHANGELOG}
+      update -DAUDIT_SALT=${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
+
+  resql:
+    container_name: efti-${GATE_SLUG}-resql
+    image: efti-two-gate/resql:local
+    depends_on:
+      liquibase-seed:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${EFTI_RESQL_PORT}:8090"
+
+  registry:
+    container_name: efti-${GATE_SLUG}-registry
+    image: efti-two-gate/registry:${GATE_SLUG}
+    build:
+      args:
+        REGISTRY_SOURCE: ${GATE_BUILD_DIR}/registry
+    ports:
+      - "127.0.0.1:${EFTI_REGISTRY_PORT}:8080"
+
+  ruuter:
+    container_name: efti-${GATE_SLUG}-ruuter
+    image: efti-two-gate/ruuter:local
+    volumes:
+      - ${GATE_BUILD_DIR}/constants.ini:/app/constants.ini:ro
+    ports:
+      - "127.0.0.1:${EFTI_RUUTER_PORT}:8086"
+
+  ruuter-xroad:
+    container_name: efti-${GATE_SLUG}-ruuter-xroad
+    image: efti-two-gate/ruuter-xroad:local
+    ports:
+      - "127.0.0.1:${EFTI_RUUTER_XROAD_PORT}:8087"
+
+  edelivery:
+    image: efti-two-gate/edelivery:local
+    volumes:
+      - ${GATE_CERTS_DIR}:/app/certs:ro
+    environment:
+      - RESQL_INTERNAL_TOKEN=${RESQL_INTERNAL_TOKEN:-dev-resql-internal-token-change-me}
+      - INTERNAL_SERVICE_TOKEN=${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-me}
+    ports:
+      - "127.0.0.1:${EFTI_EDELIVERY_PORT}:8081"
+    networks:
+      default: {}
+      g2g:
+        aliases:
+          - ${GATE_SLUG}-edelivery
+    # Two gates on one laptop: the 2G of compose.yml is sized for 40 MiB Turvis payloads, which this
+    # stack does not send (TURVIS_INTEGRATION_MODE stays legacy).
+    mem_limit: 768M
+
+  xml-mapper:
+    image: efti-two-gate/xml-mapper:local
+    environment:
+      - INTERNAL_SERVICE_TOKEN=${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-me}
+    ports:
+      - "127.0.0.1:${EFTI_XML_MAPPER_PORT}:8082"
+    mem_limit: 384M
+
+  # Not part of this stack: UI/TIM/TARA (admin login), the mocks, the scheduler and observability.
+  # CronManager is left out on purpose: its hourly expire-identifiers job would turn the road test
+  # data INACTIVE 14 days after its acceptance date.
+  turvis-trust: *not-in-two-gate
+  ruuter-xroad-mock: *not-in-two-gate
+  turvis-mock: *not-in-two-gate
+  cronmanager: *not-in-two-gate
+  ui: *not-in-two-gate
+  tara-mock: *not-in-two-gate
+  tim-database: *not-in-two-gate
+  tim-init: *not-in-two-gate
+  tim: *not-in-two-gate
+  prometheus: *not-in-two-gate
+  alertmanager: *not-in-two-gate
+  grafana: *not-in-two-gate
+
+networks:
+  g2g:
+    name: efti-g2g
+    external: true
