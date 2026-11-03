@@ -26,6 +26,7 @@ env.local
 
 # Generated documentation and Kotlin build output
 docs/user-guide/book/
+docs/book/book/
 code/*/bin/
 
 # Test coverage & Playwright reports
