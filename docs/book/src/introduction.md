@@ -60,7 +60,8 @@ Every endpoint on one page: [Endpoint map](./api/index.md). Who may call what:
 | Part | What is in it |
 |---|---|
 | **Getting started** | Run two gates locally, load sample data, create and exchange gate certificates, verify everything with Postman and Newman. |
-| **Use cases** | Eight complete tasks, from a platform upload to a cross-gate search, each run end to end with real requests and answers. |
+| **Business use cases** | Complete tasks grouped by actor — a platform upload, the competent-authority tasks, a cross-gate exchange, administration and operations — each run end to end with real requests and answers. |
+| **Technical architecture** | How the gate is designed: the reference architecture, core flows, identity and access, integrations, registries, security, observability, infrastructure, and the decision records. Design documents — for exact current endpoints the API reference wins. |
 | **API reference** | Every endpoint, by audience. One page per endpoint or group, built the same way: request headers, parameters and body; every response status; examples; notes. |
 | **Data and messages** | The UIL, eFTI subsets, search criteria, the dataset content (FTI010), the error catalogue, the permissions matrix. |
 | **Reference** | Ports and credentials, sample data, the Postman collection request by request, troubleshooting, known issues. |
