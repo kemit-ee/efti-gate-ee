@@ -12,7 +12,7 @@ repository ([Ports and credentials](../reference/ports-and-credentials.md)).
 One gate is several services. Each one has its own base URL. Locally every port is bound to
 `127.0.0.1`.
 
-| Service | Paths | Who calls it | EU-EE | EU-LV | Inside the gate |
+| Service | Paths | Who calls it | G1 | G2 | Inside the gate |
 |---|---|---|---|---|---|
 | ruuter | `/efti/**`, `/platforms/v1/**`, `/admin/v1/**`, `/auth/**`, `/ops/v1/**`, `/mock-platform/v1/**`, `/services/msh` | platforms, the admin UI, CronManager, peer gates (AS4 edge), the X-Road adapter | `http://127.0.0.1:27086` | `http://127.0.0.1:28086` | `http://ruuter:8086` |
 | ruuter-xroad | `/xroad/provide/**`, `/xroad/health/ready` | competent authorities, through the X-Road Security Server | `http://127.0.0.1:27087` | `http://127.0.0.1:28087` | `http://ruuter-xroad:8087` |
@@ -24,7 +24,7 @@ One gate is several services. Each one has its own base URL. Locally every port 
 
 An authority does not call ruuter-xroad directly in production. It calls its own Security Server.
 The consumer URL in `docs/developer/x_road_openapi.yaml` is
-`https://{securityServer}/r1/EE/GOV/70001231/efti-gate/efti/v1/<operation>`. The Security Server
+`https://{securityServer}/r1/DEV/GOV/70001231/efti-gate/efti/v1/<operation>`. The Security Server
 strips `/r1/…/efti` and forwards to `/xroad/provide/v1/<operation>`. Not run locally: there is no
 Security Server in the local stack, so the examples set `X-Road-Client` themselves.
 
@@ -56,16 +56,16 @@ How the id travels:
 4. edelivery uses it in the AS4 conversation id `<to gate>:<id>:<from gate>`.
 5. The peer gate's edelivery and xml-mapper log under the same id.
 
-Seen in the logs after one EU-EE → EU-LV dataset request with
+Seen in the logs after one G1 → G2 dataset request with
 `X-Road-Id: c95398b3-5f65-40ad-bb8b-1462ec0229a0`:
 
 ```text
-efti-ee-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/request-to-xml: 200
-efti-ee-edelivery   trace.id=c95398b3-…  Sending message to http://lv-edelivery:8081/services/msh: conversationId=EU-LV:c95398b3-5f65-40ad-bb8b-1462ec0229a0:EU-EE
-efti-lv-edelivery   trace.id=c95398b3-…  Handling 'FTI009GetCmdsRequest' from EU-EE:c95398b3-5f65-40ad-bb8b-1462ec0229a0:EU-LV
-efti-lv-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/request-to-json: 200
-efti-lv-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/response-to-xml: 200
-efti-ee-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/response-to-json: 200
+efti-g1-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/request-to-xml: 200
+efti-g1-edelivery   trace.id=c95398b3-…  Sending message to http://g2-edelivery:8081/services/msh: conversationId=G2:c95398b3-5f65-40ad-bb8b-1462ec0229a0:G1
+efti-g2-edelivery   trace.id=c95398b3-…  Handling 'FTI009GetCmdsRequest' from G1:c95398b3-5f65-40ad-bb8b-1462ec0229a0:G2
+efti-g2-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/request-to-json: 200
+efti-g2-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/response-to-xml: 200
+efti-g1-xml-mapper  trace.id=c95398b3-…  POST /api/v1/dataset/response-to-json: 200
 ```
 
 What else the id is used for:
@@ -164,8 +164,8 @@ Example, from the X-Road guard:
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -191,15 +191,15 @@ stack.
 | core handlers (`authority/dataset`, `dataset-local`, `follow-up-local`, …) | `{"error": …}` or `{"error": …, "detail": …}` | `{"error":"Platform lookup failed (data layer unavailable)"}`. The X-Road adapter wraps these in `coreResponse`. |
 | platform upload | `{"error": …, "status": …}` | `{"error":"Invalid consignment XML","status":400}` |
 | admin list routes, ReSql call failed | `{"error": …}`, 502 | `{"error":"Data layer unavailable"}` |
-| xml-mapper, edelivery (Klite) | `{"detail","instance","message","status","title"}`, no `type`, no `code` | `{"detail":"Invalid UUID string: abc","instance":"/api/v1/send/EU-LV","message":"Invalid UUID string: abc","status":400,"title":"Bad Request"}` |
+| xml-mapper, edelivery (Klite) | `{"detail","instance","message","status","title"}`, no `type`, no `code` | `{"detail":"Invalid UUID string: abc","instance":"/api/v1/send/G2","message":"Invalid UUID string: abc","status":400,"title":"Bad Request"}` |
 | edelivery, unknown path | `text/html` | `<h1>404 Not Found</h1>No context found for request` |
-| registry, unknown document | `{"error":"not found"}`, 404 | `GET /gates/EU-EE.json` (upper case) |
+| registry, unknown document | `{"error":"not found"}`, 404 | `GET /gates/G1.json` (upper case) |
 
 Captured:
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d 'not json'
 ```
 
@@ -212,7 +212,7 @@ content-type: application/json
 
 ```bash
 curl -i -X DELETE http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
 ```http
@@ -299,17 +299,17 @@ renders UTC as `Z`, not `+0000` as in the XSD samples.
 | Id | Format | Case |
 |---|---|---|
 | `datasetId`, `rowId`, user `id`, request ids | UUID. In FTI XML: `<DatasetID schemeID="RFC 9562-4">`. | lower-case as stored |
-| gate id | `EU-EE`, `EU-LV`: ASCII, `A-Za-z0-9._-`, max 64 | see below |
+| gate id | `G1`, `G2`: ASCII, `A-Za-z0-9._-`, max 64 | see below |
 | platform id | `mock`, `mock-edelivery` | case-insensitive |
 | authority id | `auth-xroad-tm` | – |
 | authority `registryCode` | the Business Registry code, a string (`'70000093'`) | compared with `===` |
 
-The registry is served as static files with lower-cased names (`/gates/eu-ee.json`). The DSL
+The registry is served as static files with lower-cased names (`/gates/g1.json`). The DSL
 lower-cases an id before every by-id lookup, so `mock`, `MOCK` and `Mock` all find the platform.
 Fetching the file yourself is case-sensitive:
 
 ```bash
-curl -i http://127.0.0.1:27080/gates/EU-EE.json
+curl -i http://127.0.0.1:27080/gates/G1.json
 ```
 
 ```http
@@ -319,12 +319,12 @@ Content-Type: application/json
 {"error":"not found"}
 ```
 
-`/gates/eu-ee.json` answers `200` with `"id": "EU-EE"`. The id inside the document keeps its
+`/gates/g1.json` answers `200` with `"id": "G1"`. The id inside the document keeps its
 canonical case. The database stores `gate_id` and `platform_id` as `CITEXT`.
 
 One check is case-sensitive: the decision whether a UIL is local. Core compares `uil.gateId` with
-its own id using `!=`. `eu-ee` sent to EU-EE is therefore treated as another gate. edelivery
-finds the AS4 party case-insensitively, so EU-EE sends the FTI009 to itself over AS4 and answers
+its own id using `!=`. `g1` sent to G1 is therefore treated as another gate. edelivery
+finds the AS4 party case-insensitively, so G1 sends the FTI009 to itself over AS4 and answers
 `200`. See [UIL](../data/uil.md#routing).
 
 ## Append-only data

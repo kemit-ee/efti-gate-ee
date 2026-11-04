@@ -9,7 +9,7 @@ inbound handlers reuse the first two as a `template:`; they can also be called d
 | `POST /efti/api/v1/follow-up-local` | `authority/follow-up` and `follow-up-xml` (FTI025 from a peer), as `template: api/v1/follow-up-local` |
 | `POST /efti/api/v1/ping` | a reachability check; nothing in the DSL calls it |
 
-All three are on ruuter (EU-EE :27086) behind `efti/POST/api/v1/.guard.yml`: they need
+All three are on ruuter (G1 :27086) behind `efti/POST/api/v1/.guard.yml`: they need
 `X-Internal-Service-Token` (local value `dev-internal-service-token-change-me`, public in the
 repository). A template call passes the guard again, so the calling route forwards the token.
 
@@ -32,7 +32,7 @@ What the gate calls on a REST platform is on
 Asks a platform of this gate for a dataset and returns the raw XML. No subset check here: the
 callers check subsets before.
 
-`POST /efti/api/v1/dataset-local` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/dataset-local.yml`
+`POST /efti/api/v1/dataset-local` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/dataset-local.yml`
 
 ### Request
 
@@ -69,20 +69,19 @@ The dataset `f8e61aaf-…` was uploaded for this page.
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/dataset-local \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"subsets":["EU01"]}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
 x-trace-id: 781c27dfa2c0a14c1669a84ca2e31166
-content-length: 865
-
-{"subsets":["EU01"],"uil":{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"EU-EE","platformId":"mock"},"xml":"<rsm:SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n    xmlns=\"urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34\"\n    xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\">\n  <GrossWeightMeasure unitCode=\"KGM\">15000.00</GrossWeightMeasure>\n  <PackageQuantity>120</PackageQuantity>\n  <MainCarriageLogisticsTransportMovement>\n    <ModeCode>3</ModeCode>\n    <UsedLogisticsTransportMeans>\n      <ID schemeAgencyID=\"5\">MOCK-PLATE-1</ID>\n      <RegistrationTradeCountry><ID>EE</ID></RegistrationTradeCountry>\n    </UsedLogisticsTransportMeans>\n  </MainCarriageLogisticsTransportMovement>\n</rsm:SpecifiedSupplyChainConsignment>\n"}
+content-length: 862
+{"subsets":["EU01"],"uil":{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"G1","platformId":"mock"},"xml":"<rsm:SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n    xmlns=\"urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34\"\n    xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\">\n  <GrossWeightMeasure unitCode=\"KGM\">15000.00</GrossWeightMeasure>\n  <PackageQuantity>120</PackageQuantity>\n  <MainCarriageLogisticsTransportMovement>\n    <ModeCode>3</ModeCode>\n    <UsedLogisticsTransportMeans>\n      <ID schemeAgencyID=\"5\">MOCK-PLATE-1</ID>\n      <RegistrationTradeCountry><ID>EE</ID></RegistrationTradeCountry>\n    </UsedLogisticsTransportMeans>\n  </MainCarriageLogisticsTransportMovement>\n</rsm:SpecifiedSupplyChainConsignment>\n"}
 ```
 
 ```bash
-curl … -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"}}'
+curl … -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"}}'
 ```
 
 ```http
@@ -95,7 +94,7 @@ content-length: 34
 ```
 
 ```bash
-curl … -d '{"uil":{"gateId":"EU-EE","platformId":"nope","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"subsets":["EU01"]}'
+curl … -d '{"uil":{"gateId":"G1","platformId":"nope","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -127,7 +126,7 @@ transport failures.
 
 Delivers a follow-up to a platform of this gate and records it in `follow_up_log` (append-only).
 
-`POST /efti/api/v1/follow-up-local` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/follow-up-local.yml`
+`POST /efti/api/v1/follow-up-local` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/follow-up-local.yml`
 
 ### Request
 
@@ -180,16 +179,15 @@ First delivery:
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/follow-up-local \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H 'X-Request-Id: 76519c10-a7d5-44f1-a6e5-e708442bd5eb' -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"referenceIds":["<uuid>"],"message":"Direct local follow-up"}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"referenceIds":["<uuid>"],"message":"Direct local follow-up"}'
 ```
 
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
 x-trace-id: 3c8c9b64c2fcf287e8d5c064a564476f
-content-length: 89
-
-{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"EU-EE","platformId":"mock"}
+content-length: 86
+{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"G1","platformId":"mock"}
 ```
 
 The same request again:
@@ -198,9 +196,8 @@ The same request again:
 HTTP/1.1 200 OK
 content-type: application/json
 x-trace-id: 2b1c316ddae00e33a0ac69ccb1064168
-content-length: 89
-
-{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"EU-EE","platformId":"mock"}
+content-length: 86
+{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"G1","platformId":"mock"}
 ```
 
 No `uil`:
@@ -233,7 +230,7 @@ Not run locally: `409`, `500`, the not-ONLINE `404` and the eDelivery platform b
 
 Reachability check. Answers `204`.
 
-`POST /efti/api/v1/ping` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/ping.yml`
+`POST /efti/api/v1/ping` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/ping.yml`
 
 ### Responses
 

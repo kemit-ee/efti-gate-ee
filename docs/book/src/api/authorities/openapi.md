@@ -3,7 +3,7 @@
 Returns the OpenAPI 3.0 description of the X-Road provider API. The gate's Security Server reads
 it when the service is registered, without any `X-Road-*` header, so this route is public.
 
-`GET /xroad/provide/openapi` · on ruuter-xroad (EU-EE :27087, EU-LV :28087) · no authentication ·
+`GET /xroad/provide/openapi` · on ruuter-xroad (G1 :27087, G2 :28087) · no authentication ·
 source `DSL/Ruuter-xroad/xroad/GET/provide/openapi.yml`
 
 ## Request
@@ -57,7 +57,7 @@ curl -s http://127.0.0.1:27087/xroad/provide/openapi \
 ['/openapi', '/v1/dataset', '/v1/echo', '/v1/follow-up', '/v1/search', '/v1/subsets', '/v1/transport-means']
 ```
 
-EU-LV (`http://127.0.0.1:28087/xroad/provide/openapi`) returns the same document.
+G2 (`http://127.0.0.1:28087/xroad/provide/openapi`) returns the same document.
 The title says "eFTI Gate (EE)" on both, because the file is not templated per gate.
 
 ### Wrong method

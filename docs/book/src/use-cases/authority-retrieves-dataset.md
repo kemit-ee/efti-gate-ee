@@ -8,8 +8,8 @@ holds the dataset asks the platform; if that is another gate, the request travel
 
 | Actor | Here |
 |---|---|
-| Competent authority | `auth-xroad-tm`, `X-Road-Client: EE/GOV/70000093/ants`, subsets `EU01`, `EU02`; and `auth-xroad-test`, `EE/GOV/70000099/testSubsystem`, subset `EU01` (dev fixtures, public in the repo) |
-| Gates | EU-EE (`127.0.0.1:27087`), EU-LV (`127.0.0.1:28087`) |
+| Competent authority | `auth-xroad-tm`, `X-Road-Client: DEV/GOV/70000093/ants`, subsets `EU01`, `EU02`; and `auth-xroad-test`, `DEV/GOV/70000099/testSubsystem`, subset `EU01` (dev fixtures, public in the repo) |
+| Gates | G1 (`127.0.0.1:27087`), G2 (`127.0.0.1:28087`) |
 | Platform | `mock` on each gate (`DSL/Ruuter/mock-platform`), which serves one fixed dataset for every id |
 
 Routes: [`search`](../api/authorities/search.md), [`subsets`](../api/authorities/subsets.md),
@@ -18,27 +18,27 @@ Routes: [`search`](../api/authorities/search.md), [`subsets`](../api/authorities
 ```mermaid
 sequenceDiagram
   participant A as Authority IS
-  participant EE as EU-EE
-  participant LV as EU-LV
+  participant G1
+  participant G2
   participant P as platform
-  A->>EE: search
-  EE-->>A: rows with uil
-  A->>EE: subsets
-  EE-->>A: [EU01, EU02]
+  A->>G1: search
+  G1-->>A: rows with uil
+  A->>G1: subsets
+  G1-->>A: [EU01, EU02]
   Note over A,P: Dataset held by this gate
-  A->>EE: dataset (uil EU-EE)
-  Note over EE: subset check
-  EE->>P: mock platform (local)
-  P-->>EE: consignment
-  EE-->>A: {uil, subsets, xml, consignment}
+  A->>G1: dataset (uil G1)
+  Note over G1: subset check
+  G1->>P: mock platform (local)
+  P-->>G1: consignment
+  G1-->>A: {uil, subsets, xml, consignment}
   Note over A,P: Dataset held by another gate
-  A->>EE: dataset (uil EU-LV)
-  Note over EE: subset check
-  EE->>LV: FTI009 (AS4)
-  LV->>P: mock platform
-  P-->>LV: consignment
-  LV-->>EE: FTI010
-  EE-->>A: {uil, subsets, xml, consignment}
+  A->>G1: dataset (uil G2)
+  Note over G1: subset check
+  G1->>G2: FTI009 (AS4)
+  G2->>P: mock platform
+  P-->>G2: consignment
+  G2-->>G1: FTI010
+  G1-->>A: {uil, subsets, xml, consignment}
 ```
 
 ## Steps
@@ -50,7 +50,7 @@ A container number seen on a truck:
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"usedEquipmentId":{"operator":"EQ","id":"CONT-100"}}'
 ```
@@ -60,16 +60,16 @@ HTTP/1.1 200 OK
 content-type: application/json
 x-poll-more: false
 
-[{"acceptanceCountry":"DE","acceptanceDate":"2026-11-01T00:00:00Z","carriedEquipmentCategories":null,"carriedEquipmentIds":null,"createdAt":"2026-11-03T12:03:37.807711Z","dangerousGoods":"0","deliveryCountry":"EE","deliveryDate":"2026-11-03T00:00:00Z","loadingCountry":"DE","loadingDate":"2026-11-01T00:00:00Z","mainTransportId":"TST-002","mainTransportType":"31","status":"ACTIVE","transportMode":"3","transportRegCountry":"DE","uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"EU-EE","platformId":"mock"},"unloadingCountry":"EE","unloadingDate":"2026-11-03T00:00:00Z","usedEquipmentCategories":["T10"],"usedEquipmentCountries":["DE"],"usedEquipmentIds":["CONT-100"]}]
+[{"acceptanceCountry":"DE","acceptanceDate":"2026-11-01T00:00:00Z","carriedEquipmentCategories":null,"carriedEquipmentIds":null,"createdAt":"2026-11-03T12:03:37.807711Z","dangerousGoods":"0","deliveryCountry":"EE","deliveryDate":"2026-11-03T00:00:00Z","loadingCountry":"DE","loadingDate":"2026-11-01T00:00:00Z","mainTransportId":"TST-002","mainTransportType":"31","status":"ACTIVE","transportMode":"3","transportRegCountry":"DE","uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"G1","platformId":"mock"},"unloadingCountry":"EE","unloadingDate":"2026-11-03T00:00:00Z","usedEquipmentCategories":["T10"],"usedEquipmentCountries":["DE"],"usedEquipmentIds":["CONT-100"]}]
 ```
 
-Pick the `uil`: `{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"EU-EE","platformId":"mock"}`.
+Pick the `uil`: `{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"G1","platformId":"mock"}`.
 
 ### 2. Check which subsets you may ask for
 
 ```bash
 curl -i http://127.0.0.1:27087/xroad/provide/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
@@ -88,16 +88,16 @@ Keep the `X-Road-Id`: a [follow-up](./authority-follow-up.md) refers to it.
 DSID=$(cat /proc/sys/kernel/random/uuid)
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $DSID" \
-  -d '{"uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"EU-EE","platformId":"mock"},"subsets":["EU01","EU02"]}'
+  -d '{"uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"G1","platformId":"mock"},"subsets":["EU01","EU02"]}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
 
-{"consignment":{"grossWeightMeasure":"15000.00","grossWeightMeasure@unitCode":"KGM","mainCarriageLogisticsTransportMovement":{"modeCode":"3","usedLogisticsTransportMeans":{"Id":"MOCK-PLATE-1","Id@schemeAgencyId":"5","registrationTradeCountry":{"Id":"EE"}}},"packageQuantity":"120"},"subsets":["EU01","EU02"],"uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"EU-EE","platformId":"mock"},"xml":"<SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n    xmlns=\"urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34\"\n    xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\">\n  <GrossWeightM…"}
+{"consignment":{"grossWeightMeasure":"15000.00","grossWeightMeasure@unitCode":"KGM","mainCarriageLogisticsTransportMovement":{"modeCode":"3","usedLogisticsTransportMeans":{"Id":"MOCK-PLATE-1","Id@schemeAgencyId":"5","registrationTradeCountry":{"Id":"EE"}}},"packageQuantity":"120"},"subsets":["EU01","EU02"],"uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"G1","platformId":"mock"},"xml":"<SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n    xmlns=\"urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34\"\n    xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\">\n  <GrossWeightM…"}
 ```
 
 `xml` is the FTI010 consignment fragment from the platform; `consignment` is the same content as
@@ -107,15 +107,15 @@ consignment's own data, filtered to the subsets.
 
 ### 4. A consignment held by another gate
 
-`LT-XY987` is only at EU-LV. Search at EU-EE and poll ([An authority searches](./authority-searches.md)):
+`G2-XY987` is only at G2. Search at G1 and poll ([An authority searches](./authority-searches.md)):
 
 ```bash
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $SID" \
-  -d '{"mainTransportId":{"operator":"EQ","id":"LT-XY987"}}'
+  -d '{"mainTransportId":{"operator":"EQ","id":"G2-XY987"}}'
 ```
 
 ```http
@@ -130,7 +130,7 @@ x-poll-more: true
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d "{\"poll\":true,\"searchId\":\"$SID\"}"
 ```
@@ -140,33 +140,33 @@ HTTP/1.1 200 OK
 content-type: application/json
 x-poll-more: false
 
-[{"acceptanceCountry":null,…,"mainTransportId":"LT-XY987",…,"uil":{"datasetId":"22222222-0000-4000-8000-000000000003","gateId":"EU-LV","platformId":"mock"},…}]
+[{"acceptanceCountry":null,…,"mainTransportId":"G2-XY987",…,"uil":{"datasetId":"22222222-0000-4000-8000-000000000003","gateId":"G2","platformId":"mock"},…}]
 ```
 
 ### 5. Request the remote dataset
 
-The same call to EU-EE; the `uil` names EU-LV, so EU-EE sends FTI009 to EU-LV.
+The same call to G1; the `uil` names G2, so G1 sends FTI009 to G2.
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"datasetId":"22222222-0000-4000-8000-000000000003","gateId":"EU-LV","platformId":"mock"},"subsets":["EU02"]}'
+  -d '{"uil":{"datasetId":"22222222-0000-4000-8000-000000000003","gateId":"G2","platformId":"mock"},"subsets":["EU02"]}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
 
-{"consignment":{"grossWeightMeasure":"15000.00","grossWeightMeasure@unitCode":"KGM","mainCarriageLogisticsTransportMovement":{"modeCode":"3","usedLogisticsTransportMeans":{"Id":"MOCK-PLATE-1","Id@schemeAgencyId":"5","registrationTradeCountry":{"Id":"EE"}}},"packageQuantity":"120"},"subsets":["EU02"],"uil":{"datasetId":"22222222-0000-4000-8000-000000000003","gateId":"EU-LV","platformId":"mock"},"xml":"<SpecifiedSupplyChainConsignment xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><GrossWeightMeasure unitCode=\"KGM\">15000.00</GrossWeightMeasure>\n  <PackageQuantity>120</PackageQuantity>\n  <MainCarriageLogisticsTransportMovement>\n    <ModeCode>3</ModeCode>\n    <UsedLogi…"}
+{"consignment":{"grossWeightMeasure":"15000.00","grossWeightMeasure@unitCode":"KGM","mainCarriageLogisticsTransportMovement":{"modeCode":"3","usedLogisticsTransportMeans":{"Id":"MOCK-PLATE-1","Id@schemeAgencyId":"5","registrationTradeCountry":{"Id":"EE"}}},"packageQuantity":"120"},"subsets":["EU02"],"uil":{"datasetId":"22222222-0000-4000-8000-000000000003","gateId":"G2","platformId":"mock"},"xml":"<SpecifiedSupplyChainConsignment xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><GrossWeightMeasure unitCode=\"KGM\">15000.00</GrossWeightMeasure>\n  <PackageQuantity>120</PackageQuantity>\n  <MainCarriageLogisticsTransportMovement>\n    <ModeCode>3</ModeCode>\n    <UsedLogi…"}
 ```
 
-The subset check ran at EU-EE, the gate the authority called. The remote `xml` is cut out of the
+The subset check ran at G1, the gate the authority called. The remote `xml` is cut out of the
 FTI010 message and has no default namespace declaration; `consignment` is the same.
 
-The other direction works the same way: EU-LV asked for EU-EE's `…0002` with `"subsets":["EU01"]`
-(client `EE/GOV/70000099/testSubsystem`) and got `200` with the same `consignment`.
+The other direction works the same way: G2 asked for G1's `…0002` with `"subsets":["EU01"]`
+(client `DEV/GOV/70000099/testSubsystem`) and got `200` with the same `consignment`.
 
 ### 6. A subset the authority does not hold
 
@@ -175,9 +175,9 @@ The other direction works the same way: EU-LV asked for EU-EE's `…0002` with `
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"EU-EE","platformId":"mock"},"subsets":["EU01","EU02"]}'
+  -d '{"uil":{"datasetId":"11111111-0000-4000-8000-000000000002","gateId":"G1","platformId":"mock"},"subsets":["EU01","EU02"]}'
 ```
 
 ```http

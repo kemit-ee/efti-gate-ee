@@ -7,11 +7,11 @@ equipment and the carried equipment. No dataset content is returned; pass a retu
 [`dataset`](./dataset.md) for that. The answer is EU02-class data (means of transport), so the
 authority needs `EU02`.
 
-`POST /xroad/provide/v1/transport-means` · on ruuter-xroad (EU-EE :27087, EU-LV :28087) · X-Road
+`POST /xroad/provide/v1/transport-means` · on ruuter-xroad (G1 :27087, G2 :28087) · X-Road
 guard + EU02 · source `DSL/Ruuter-xroad/xroad/POST/provide/v1/transport-means.yml`
 
 The X-Road clients below are development fixtures and public in the repo.
-`EE/GOV/70000093/ants` holds `EU01` and `EU02`; `EE/GOV/70000099/testSubsystem` holds only `EU01`.
+`DEV/GOV/70000093/ants` holds `EU01` and `EU02`; `DEV/GOV/70000099/testSubsystem` holds only `EU01`.
 
 ## Request
 
@@ -84,7 +84,7 @@ rows. Rows from another gate carry only `uil` and `mainTransportId`.
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"TST-001","scope":"existence"}'
 ```
@@ -106,12 +106,12 @@ content-type: application/json
 
 ### existence: country filter
 
-`OH-LKA` is registered in Finland.
+`OH-LKA` has registration country `FI`.
 
 ```bash
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"OH-LKA","countryCode":"FI","scope":"existence"}'
 ```
@@ -126,12 +126,12 @@ With `"countryCode":"EE"`:
 {"countryCode": "EE", "identifier": "OH-LKA", "registered": false, "scope": "existence"}
 ```
 
-### existence at EU-LV: a carried container
+### existence at G2: a carried container
 
 ```bash
 curl -s -X POST http://127.0.0.1:28087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"CONT-400","scope":"existence"}'
 ```
@@ -145,7 +145,7 @@ curl -s -X POST http://127.0.0.1:28087/xroad/provide/v1/transport-means \
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"TST-001"}'
 ```
@@ -167,7 +167,7 @@ content-type: application/json
       …
       "uil": {
         "datasetId": "11111111-0000-4000-8000-000000000005",
-        "gateId": "EU-EE",
+        "gateId": "G1",
         "platformId": "mock"
       },
       …
@@ -179,7 +179,7 @@ content-type: application/json
       …
       "uil": {
         "datasetId": "11111111-0000-4000-8000-000000000001",
-        "gateId": "EU-EE",
+        "gateId": "G1",
         "platformId": "mock"
       },
       …
@@ -197,7 +197,7 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"CONT-100","scope":"local"}'
 ```
@@ -226,7 +226,7 @@ content-type: application/json
       "transportRegCountry": "DE",
       "uil": {
         "datasetId": "11111111-0000-4000-8000-000000000002",
-        "gateId": "EU-EE",
+        "gateId": "G1",
         "platformId": "mock"
       },
       "unloadingCountry": "EE",
@@ -250,7 +250,7 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"NO-SUCH-ID"}'
 ```
@@ -273,7 +273,7 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"TST-001","scope":"allgates"}'
 ```
@@ -284,7 +284,7 @@ content-type: application/json
 x-poll-more: false
 
 {
-  "consignments": [ …the same two EU-EE rows as scope local… ],
+  "consignments": [ …the same two G1 rows as scope local… ],
   "countryCode": "",
   "found": 2,
   "identifier": "TST-001",
@@ -292,17 +292,17 @@ x-poll-more: false
 }
 ```
 
-EU-LV's own `TST-001` row is not included: a local hit stops the search.
+G2's own `TST-001` row is not included: a local hit stops the search.
 
-### allgates: EU-EE asks EU-LV, then polls
+### allgates: G1 asks G2, then polls
 
-`IMO9876543` is only at EU-LV.
+`IMO9876543` is only at G2.
 
 ```bash
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $SID" \
   -d '{"identifier":"IMO9876543","scope":"allgates"}'
 ```
@@ -325,7 +325,7 @@ x-search-id: c554826b-e5b0-4393-8734-6148911de6a6
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d "{\"poll\":true,\"searchId\":\"$SID\"}"
 ```
@@ -355,7 +355,7 @@ x-poll-more: false
       "transportRegCountry": null,
       "uil": {
         "datasetId": "22222222-0000-4000-8000-000000000004",
-        "gateId": "EU-LV",
+        "gateId": "G2",
         "platformId": "mock"
       },
       "unloadingCountry": null,
@@ -376,13 +376,13 @@ x-poll-more: false
 body, `{"poll":true,"searchId":"…","identifier":"IMO9876543","scope":"allgates"}`, gives the same
 row with `"identifier": "IMO9876543"`.
 
-### allgates: EU-LV asks EU-EE
+### allgates: G2 asks G1
 
 ```bash
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $SID" \
   -d '{"identifier":"IMO9321483","scope":"allgates"}'
 ```
@@ -417,7 +417,7 @@ x-poll-more: false
       …
       "uil": {
         "datasetId": "11111111-0000-4000-8000-000000000003",
-        "gateId": "EU-EE",
+        "gateId": "G1",
         "platformId": "mock"
       },
       …
@@ -432,18 +432,18 @@ x-poll-more: false
 
 ### allgates: a container only matches locally
 
-`CONT-400` is carried equipment at EU-LV. Asked at EU-EE with `allgates`, the fan-out sends it as
-the main transport means id, so EU-LV does not find it:
+`CONT-400` is carried equipment at G2. Asked at G1 with `allgates`, the fan-out sends it as
+the main transport means id, so G2 does not find it:
 
 ```bash
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $SID" -d '{"identifier":"CONT-400","scope":"allgates"}'
 # x-poll-more: true, found 0
 sleep 1
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d "{\"poll\":true,\"searchId\":\"$SID\"}"
 ```
@@ -462,12 +462,12 @@ x-poll-more: false
 }
 ```
 
-At EU-LV itself, `{"identifier":"CONT-400","scope":"existence"}` is `registered: true` (above).
+At G2 itself, `{"identifier":"CONT-400","scope":"existence"}` is `registered: true` (above).
 
 ### allgates with a country filter
 
-`{"identifier":"LV-AB123","countryCode":"LV","scope":"allgates"}` at EU-EE: first call
-`x-poll-more: true`, `"countryCode": "LV"`; the poll returns the EU-LV row `…0001`. With
+`{"identifier":"G2-AB123","countryCode":"LV","scope":"allgates"}` at G1: first call
+`x-poll-more: true`, `"countryCode": "LV"`; the poll returns the G2 row `…0001`. With
 `"countryCode":"EE"` the poll returns `found: 0`. The filter is sent to the peer as
 `TransportMeansRegistrationCountryParameterScope`.
 
@@ -478,7 +478,7 @@ The search above (`c554826b-…`) belongs to `auth-xroad-tm`. Another authority 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000094/x' \
+  -H 'X-Road-Client: DEV/GOV/70000094/x' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"poll":true,"searchId":"c554826b-e5b0-4393-8734-6148911de6a6"}'
 ```
@@ -497,14 +497,14 @@ x-poll-more: false
 }
 ```
 
-The same poll with `EE/GOV/70000099/testSubsystem` (no EU02) answers `403 FORBIDDEN_SUBSET`.
+The same poll with `DEV/GOV/70000099/testSubsystem` (no EU02) answers `403 FORBIDDEN_SUBSET`.
 
 ### No EU02 → 403
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"TST-001","scope":"existence"}'
 ```
@@ -525,7 +525,7 @@ content-type: application/json
 }
 ```
 
-An authority with `subsets: []` (`EE/GOV/70000096/x`) gets the same body with
+An authority with `subsets: []` (`DEV/GOV/70000096/x`) gets the same body with
 `"authorityId": "auth-xroad-empty"` and `"permittedSubsets": []`.
 
 ### Input errors → 400
@@ -533,7 +533,7 @@ An authority with `subsets: []` (`EE/GOV/70000096/x`) gets the same body with
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{}'
 ```
 
@@ -554,7 +554,7 @@ content-type: application/json
 
 ```bash
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"TST-001","scope":"everywhere"}'
 ```
@@ -573,7 +573,7 @@ curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
 
 ```bash
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"TST-001","countryCode":5}'
 ```
@@ -589,7 +589,7 @@ A poll without `searchId`, `{"poll":true}`, answers the `400` "A poll needs …"
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":["TST-001"]}'
 ```

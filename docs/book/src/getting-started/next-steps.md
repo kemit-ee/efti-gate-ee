@@ -29,8 +29,8 @@ collection that checks every endpoint of a gate, from Postman or with Newman.
 **When you're done** (in `local/`):
 
 ```bash
-docker compose --env-file gates/lv.env down       # stop EU-LV, keep its data
-docker compose --env-file gates/ee.env down       # stop EU-EE, keep its data
-docker compose --env-file gates/ee.env down -v    # or: stop and delete the data
+docker compose --env-file gates/g2.env down       # stop G2, keep its data
+docker compose --env-file gates/g1.env down       # stop G1, keep its data
+docker compose --env-file gates/g1.env down -v    # or: stop and delete the data
 docker network rm efti-g2g                        # optional; the next up creates it again
 ```

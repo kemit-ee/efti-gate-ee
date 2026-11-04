@@ -24,12 +24,12 @@ before you meet one for real.
 
 | Gate | Keystore folder (`GATE_CERTS_DIR`) | Registry entry | Subject, alias | Password |
 |---|---|---|---|---|
-| EU-EE | `code/certs/` | `local/network/EU-EE.yml` | `CN=EU-EE`, `EU-EE` | `changeit` |
-| EU-LV | `local/certs/lv/` | `local/network/EU-LV.yml` | `CN=EU-LV`, `EU-LV` | `changeit` |
+| G1 | `local/certs/g1/` | `local/network/G1.yml` | `CN=G1`, `G1` | `changeit` |
+| G2 | `local/certs/g2/` | `local/network/G2.yml` | `CN=G2`, `G2` | `changeit` |
 
 - **The keystore folder** holds `own.key` (private key), `own.crt` (public certificate) and `own.p12`
   (both, for edelivery). Compose mounts it read-only into the gate's edelivery as `/app/certs`.
-  `.dockerignore` keeps both folders out of every image.
+  `.dockerignore` keeps `local/certs/` out of every image.
 - **`local/network/`** holds the registry entry of every gate of the local network: id, country, AS4
   address and public certificate. Every gate's registry image is built from **all** of these files
   (`local/registry.Dockerfile`), so every gate knows every other gate's certificate. That is the
@@ -40,7 +40,7 @@ before you meet one for real.
 One Compose service does both halves for a gate (in `local/`):
 
 ```bash
-docker compose --env-file gates/lv.env run --rm keygen
+docker compose --env-file gates/g2.env run --rm keygen
 ```
 
 1. If `GATE_CERTS_DIR` has no `own.p12`, it creates a new key pair and keystore. An existing key is
@@ -68,16 +68,16 @@ Rules edelivery and the registry build enforce:
 On a gate that already has a key it changes nothing but the entry:
 
 ```text
-kept the existing key pair of EU-EE
-wrote network/EU-EE.yml; run 'up -d --wait' on every gate to share it
-subject=CN=EU-EE
-serial=07EC29E39AB0B204F4BE1ADD2A6EDED0BB4CD524
-notAfter=Aug 25 14:32:17 2027 GMT
+kept the existing key pair of G1
+wrote network/G1.yml; run 'up -d --wait' on every gate to share it
+subject=CN=G1
+serial=2993739BC3DB6F0D77B4BED6DEFBAE816EF91FF6
+notAfter=Nov  3 09:27:23 2029 GMT
 ```
 
 ## Rotate a gate's key: a worked example
 
-This replaces EU-LV's key and shows what happens between the two halves of the exchange. All
+This replaces G2's key and shows what happens between the two halves of the exchange. All
 commands in `local/`.
 
 ### Step 1: create the new key
@@ -85,43 +85,43 @@ commands in `local/`.
 Remove the old keystore, so `keygen` creates a new one:
 
 ```bash
-rm certs/lv/own.key certs/lv/own.crt certs/lv/own.p12
-docker compose --env-file gates/lv.env run --rm keygen
+rm certs/g2/own.key certs/g2/own.crt certs/g2/own.p12
+docker compose --env-file gates/g2.env run --rm keygen
 ```
 
 ```text
-created a new key pair for EU-LV in GATE_CERTS_DIR
-wrote network/EU-LV.yml; run 'up -d --wait' on every gate to share it
-subject=CN=EU-LV
-serial=7B4E5776B412AEF8B2CA85BBCAB9672FF02FB4D7
-notAfter=Nov  3 08:11:52 2029 GMT
+created a new key pair for G2 in GATE_CERTS_DIR
+wrote network/G2.yml; run 'up -d --wait' on every gate to share it
+subject=CN=G2
+serial=2DFFC1974C2AF30CE96FAE716AD3B2ADF40FE11B
+notAfter=Nov  3 09:33:45 2029 GMT
 ```
 
-### Step 2: update only EU-LV, and watch AS4 break
+### Step 2: update only G2, and watch AS4 break
 
 ```bash
-docker compose --env-file gates/lv.env up -d --wait
-docker compose --env-file gates/lv.env up -d --wait --force-recreate edelivery
+docker compose --env-file gates/g2.env up -d --wait
+docker compose --env-file gates/g2.env up -d --wait --force-recreate edelivery
 ```
 
-The first command rebuilds EU-LV's registry image (it is built on every `up`, so a change in
-`network/` is picked up). The second restarts EU-LV's edelivery onto the new key: the keystore is a
+The first command rebuilds G2's registry image (it is built on every `up`, so a change in
+`network/` is picked up). The second restarts G2's edelivery onto the new key: the keystore is a
 mounted folder, so Compose doesn't see the change by itself. `--wait` matters: an edelivery that is
 still starting answers nothing, and a test run started then fails.
 
-EU-LV now signs and decrypts with the new key, but EU-EE's registry still holds the old EU-LV
+G2 now signs and decrypts with the new key, but G1's registry still holds the old G2
 certificate:
 
-| Registry | Serial of EU-LV's certificate |
+| Registry | Serial of G2's certificate |
 |---|---|
-| `local/certs/lv/own.crt` (new) | `7B4E5776…` |
-| EU-LV's registry | `7B4E5776…` |
-| EU-EE's registry | `2A6DB0E1…` (old) |
+| `local/certs/g2/own.crt` (new) | `2DFFC197…` |
+| G2's registry | `2DFFC197…` |
+| G1's registry | `7728B9C6…` (old) |
 
 AS4 breaks in **both** directions (send API, FTI019 sample):
 
 ```bash
-curl -s -X POST http://127.0.0.1:27081/api/v1/send/EU-LV \
+curl -s -X POST http://127.0.0.1:27081/api/v1/send/G2 \
   -H 'Content-Type: text/xml' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" \
@@ -130,11 +130,11 @@ curl -s -X POST http://127.0.0.1:27081/api/v1/send/EU-LV \
 
 | Direction | Answer | Why | Receiver's log |
 |---|---|---|---|
-| EE → LV | `500 … EBMS:0004 - XML_PARSE_FAIL` | EE encrypts for the *old* LV certificate; LV can't decrypt it | `reason=XML_PARSE_FAIL` |
-| LV → EE | `500 … EBMS:0101 - SIG_CRYPTO_FAIL` | LV signs with the *new* key; EE checks it against the old certificate | `reason=SIG_CRYPTO_FAIL` |
+| G1 → G2 | `500 … EBMS:0004 - XML_PARSE_FAIL` | G1 encrypts for the *old* G2 certificate; G2 can't decrypt it | `reason=XML_PARSE_FAIL` |
+| G2 → G1 | `500 … EBMS:0101 - SIG_CRYPTO_FAIL` | G2 signs with the *new* key; G1 checks it against the old certificate | `reason=SIG_CRYPTO_FAIL` |
 
 ```bash
-docker logs --since 5m efti-ee-edelivery 2>&1 | grep -oE 'reason=[A-Z_]+' | sort | uniq -c
+docker logs --since 5m efti-g1-edelivery 2>&1 | grep -oE 'reason=[A-Z_]+' | sort | uniq -c
 ```
 
 `XML_PARSE_FAIL` looks like a malformed message, but here it means the payload couldn't be
@@ -142,14 +142,14 @@ decrypted. When you see it right after a key change, suspect the certificates fi
 
 ### Step 3: complete the exchange
 
-Give the other gate the new certificate. A plain `up` is enough; it rebuilds EU-EE's registry from
+Give the other gate the new certificate. A plain `up` is enough; it rebuilds G1's registry from
 `network/` and restarts what depends on it:
 
 ```bash
-docker compose --env-file gates/ee.env up -d --wait
+docker compose --env-file gates/g1.env up -d --wait
 ```
 
-EU-EE's registry now serves serial `7B4E5776…` too, and AS4 works again both ways (`200`, an
+G1's registry now serves serial `2DFFC197…` too, and AS4 works again both ways (`200`, an
 `FTI021SearchIdentifierResponse`). With more gates, run the same `up` on every gate.
 
 ### Step 4: verify
@@ -158,29 +158,29 @@ EU-EE's registry now serves serial `7B4E5776…` too, and AS4 works again both w
    the certificate's (hexadecimal):
 
    ```bash
-   docker logs efti-lv-edelivery 2>&1 | grep -oE 'SerialNumber: [0-9]+' | tail -1
-   openssl x509 -in certs/lv/own.crt -noout -serial
+   docker logs efti-g2-edelivery 2>&1 | grep -oE 'SerialNumber: [0-9]+' | tail -1
+   openssl x509 -in certs/g2/own.crt -noout -serial
    ```
 
-   Convert one to the other, e.g. `echo "ibase=16; 7B4E5776B412AEF8B2CA85BBCAB9672FF02FB4D7" | bc`.
+   Convert one to the other, e.g. `echo "ibase=16; 2DFFC1974C2AF30CE96FAE716AD3B2ADF40FE11B" | bc`.
 
 2. **Every gate's registry serves the new certificate.** The registry serves ids in lower case:
 
    ```bash
-   curl -s http://127.0.0.1:27080/gates/eu-lv.json
+   curl -s http://127.0.0.1:27080/gates/g2.json
    ```
 
 3. **Both gates pass their tests** ([chapter 6](./newman.md)):
 
    ```bash
-   docker compose --env-file gates/ee.env run --rm newman
-   docker compose --env-file gates/lv.env run --rm newman
+   docker compose --env-file gates/g1.env run --rm newman
+   docker compose --env-file gates/g2.env run --rm newman
    ```
 
    Folder **2. G2G -> peer gate** of each run is the AS4 round trip in that direction.
 
-To go back to the committed key: `git checkout -- certs/lv network/EU-LV.yml`, then `up -d --wait` on
-both gates and `up -d --wait --force-recreate edelivery` on EU-LV.
+To go back to the committed key: `git checkout -- certs/g2 network/G2.yml`, then `up -d --wait` on
+both gates and `up -d --wait --force-recreate edelivery` on G2.
 
 This sequence was run for the book; after step 3 both gates passed 199 of 199 assertions.
 
@@ -198,7 +198,7 @@ runbook
 3. **Add the peer to `registry/gates/<PEER-ID>.yml`:**
 
    ```yaml
-   id: EU-LV                     # equals the file name
+   id: G2                     # equals the file name
    countryCode: LV
    eDeliveryUrl: https://<peer AS4 access point>/services/msh
    eDeliveryCert: |

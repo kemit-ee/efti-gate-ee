@@ -5,7 +5,7 @@ call. edelivery receives the message, hands the FTI004 to Ruuter on
 `POST /platforms/v1/consignments-xml`, and sends the `FTI029UploadIdentifierResponse` back to the
 platform as a new AS4 message.
 
-`POST /platforms/v1/consignments-xml` · on ruuter (EU-EE `:27086`) · gate-internal:
+`POST /platforms/v1/consignments-xml` · on ruuter (G1 `:27086`) · gate-internal:
 `X-Internal-Service-Token` + `X-Platform-Id` (also accepts `X-Api-Key`) · source
 `DSL/Ruuter/platforms/POST/v1/consignments-xml.yml`, which runs `consignments.yml` as a template;
 edelivery side `code/edelivery/src/EftiMessageHandlers.kt`, `RuuterClient.kt`,
@@ -18,8 +18,8 @@ The internal token `dev-internal-service-token-change-me` is a dev value, public
 ```mermaid
 sequenceDiagram
   participant P as platform AS4 AP
-  participant E as edelivery (EU-EE)
-  participant R as ruuter (EU-EE)
+  participant E as edelivery (G1)
+  participant R as ruuter (G1)
   P->>E: AS4 UserMessage (From=platform id, payload FTI004) /services/msh
   Note over E: decrypt, verify signature with the platform's eDeliveryCert
   E-->>P: 200 AS4 receipt
@@ -102,10 +102,9 @@ curl -i -X POST http://127.0.0.1:27086/platforms/v1/consignments-xml \
 ```http
 HTTP/1.1 201 Created
 content-type: text/xml
-content-length: 1168
-
+content-length: 1165
 <rsm:FTI029UploadIdentifierResponse xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI029UploadIdentifierResponse:1" xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34"><rsm:ExchangedDocumentContext><MessageStandardSpecifiedDocumentContextParameter><ID>eFTI</ID><SpecifiedDocumentVersion><ID>1.0</ID></SpecifiedDocumentVersion></MessageStandardSpecifiedDocumentContextParameter></rsm:ExchangedDocumentContext><rsm:ExchangedDocument><ID schemeID="RFC 9562-4">19cb4414-99b3-4306-bad6-ce10e6b02d02</ID><TypeCode>029</TypeCode><StatusCode>C</StatusCode><IssueDateTime><udt:DateTimeString format="207">20261103160338Z</udt:DateTimeString></IssueDateTime><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">5a423166-c5f2-4457-9806-d8ffbaeceb17</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-EE</GateID><PlatformID>mock-edelivery</PlatformID><DatasetID schemeID="RFC 9562-4">5a313ebf-25f6-4a97-bfc7-b951fe70da38</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G1</GateID><PlatformID>mock-edelivery</PlatformID><DatasetID schemeID="RFC 9562-4">5a313ebf-25f6-4a97-bfc7-b951fe70da38</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI029UploadIdentifierResponse>
 ```
 
@@ -150,9 +149,8 @@ content-length: 159
 ```http
 HTTP/1.1 201 Created
 content-type: text/xml
-content-length: 1158
-
-<rsm:FTI029UploadIdentifierResponse …><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">38c5bcb2-1795-4158-9409-0b2dbae45250</ID></RequestedSpecifiedQuery>…<GateID>EU-EE</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">1f86eecd-dec7-4644-8531-649682b1157c</DatasetID>…
+content-length: 1155
+<rsm:FTI029UploadIdentifierResponse …><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">38c5bcb2-1795-4158-9409-0b2dbae45250</ID></RequestedSpecifiedQuery>…<GateID>G1</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">1f86eecd-dec7-4644-8531-649682b1157c</DatasetID>…
 ```
 
 ### Malformed XML
@@ -179,8 +177,8 @@ curl -i -X POST http://127.0.0.1:27081/api/v1/send/mock-edelivery \
   -H "X-Request-Id: $R" --data-binary @/tmp/as4-upload.xml
 ```
 
-In this loopback the AS4 sender is the gate (`EU-EE`), so edelivery calls `consignments-xml` with
-`X-Platform-Id: EU-EE`. A real platform is its own sender, so there `X-Platform-Id` is the
+In this loopback the AS4 sender is the gate (`G1`), so edelivery calls `consignments-xml` with
+`X-Platform-Id: G1`. A real platform is its own sender, so there `X-Platform-Id` is the
 platform id.
 
 With `<PlatformID>mock-edelivery</PlatformID>` the upload is refused, no FTI029 comes back, and the
@@ -193,36 +191,35 @@ Content-type: application/json; charset=UTF-8
 {"detail":"No data received after 1m","instance":"/api/v1/send/mock-edelivery","message":"No data received after 1m","status":504,"title":"Gateway Timeout"}
 ```
 
-edelivery log (`docker logs efti-ee-edelivery`, shortened):
+edelivery log (`docker logs efti-g1-edelivery`, shortened):
 
 ```text
 16:05:19.363 warn  EDeliveryRoutes  Unknown receiver: mock-edelivery
-16:05:19.370 info  EDeliveryRoutes  Handling 'FTI004UploadIdentifierRequest' from EU-EE:6bdbb3cf-…:mock-edelivery
-16:05:19.374 info  RequestLogger    <EU-EE> 172.23.0.2 POST /services/msh: 200 in 11 ms
+16:05:19.370 info  EDeliveryRoutes  Handling 'FTI004UploadIdentifierRequest' from G1:6bdbb3cf-…:mock-edelivery
+16:05:19.374 info  RequestLogger    <G1> 172.23.0.2 POST /services/msh: 200 in 11 ms
 16:05:19.404 info  HttpClient       POST http://ruuter:8086/platforms/v1/consignments-xml in 32ms - 403
 16:05:19.407 error AsyncHandlers    handler-dispatch failure: audit_ref=f93cf3d7-… name=handler reason=UNAVAILABLE klite.http.HttpException
 16:06:19.379 error RequestLogger    <null> 172.24.0.1 POST /api/v1/send/mock-edelivery: 504 in 60030 ms
 ```
 
-With `<PlatformID>EU-EE</PlatformID>` (matching the loopback sender) the FTI029 comes back over
+With `<PlatformID>G1</PlatformID>` (matching the loopback sender) the FTI029 comes back over
 AS4 within 0.2 s:
 
 ```http
 HTTP/1.1 200 OK
 Content-type: text/xml; charset=UTF-8
-Content-length: 1159
-
-<rsm:FTI029UploadIdentifierResponse …><TypeCode>029</TypeCode><StatusCode>C</StatusCode>…<RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">3ea16732-16ce-4bdd-a6ea-2472f5a6250c</ID></RequestedSpecifiedQuery>…<GateID>EU-EE</GateID><PlatformID>EU-EE</PlatformID><DatasetID schemeID="RFC 9562-4">3da0f1f4-f436-4bc3-95f6-0279536a3cb6</DatasetID>…
+Content-length: 1153
+<rsm:FTI029UploadIdentifierResponse …><TypeCode>029</TypeCode><StatusCode>C</StatusCode>…<RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">3ea16732-16ce-4bdd-a6ea-2472f5a6250c</ID></RequestedSpecifiedQuery>…<GateID>G1</GateID><PlatformID>G1</PlatformID><DatasetID schemeID="RFC 9562-4">3da0f1f4-f436-4bc3-95f6-0279536a3cb6</DatasetID>…
 ```
 
 ```text
-16:06:33.564 info EDeliveryRoutes Handling 'FTI004UploadIdentifierRequest' from EU-EE:3ea16732-…:mock-edelivery
+16:06:33.564 info EDeliveryRoutes Handling 'FTI004UploadIdentifierRequest' from G1:3ea16732-…:mock-edelivery
 16:06:33.668 info HttpClient      POST http://ruuter:8086/platforms/v1/consignments-xml in 96ms - 201
-16:06:33.669 info EDeliveryClient Sending message to http://ee-edelivery:8081/services/msh: conversationId=EU-EE:3ea16732-…:mock-edelivery payload_size_bytes=1159
-16:06:33.700 info EDeliveryRoutes Handling 'FTI029UploadIdentifierResponse' from mock-edelivery:3ea16732-…:EU-EE
+16:06:33.669 info EDeliveryClient Sending message to http://g1-edelivery:8081/services/msh: conversationId=G1:3ea16732-…:mock-edelivery payload_size_bytes=1159
+16:06:33.700 info EDeliveryRoutes Handling 'FTI029UploadIdentifierResponse' from mock-edelivery:3ea16732-…:G1
 ```
 
-The test row (platform `EU-EE`) was deleted afterwards through the admin API.
+The test row (platform `G1`) was deleted afterwards through the admin API.
 
 ### Not run locally
 

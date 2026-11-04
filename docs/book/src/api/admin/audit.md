@@ -3,7 +3,7 @@
 The gate writes an `audit_log` row for logins, admin reads and writes, and refused credentials.
 This route reads them back, newest first, with filters.
 
-`GET /admin/v1/audit` · on ruuter (EU-EE :27086) · admin JWT · source `DSL/Ruuter/admin/GET/v1/audit.yml` → `get_audit_log.sql`
+`GET /admin/v1/audit` · on ruuter (G1 :27086) · admin JWT · source `DSL/Ruuter/admin/GET/v1/audit.yml` → `get_audit_log.sql`
 
 Get `$TOKEN` with [dev-login](./auth.md#post-authdev-login).
 

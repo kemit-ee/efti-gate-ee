@@ -24,8 +24,8 @@ flowchart LR
   `DSL/Ruuter/admin/**` and `DSL/Ruuter/auth/**`.
 - In a deployment only the UI nginx is exposed. It sets `X-Forwarded-For`, which the gate copies
   into audit rows.
-- The local two-gate stack has no UI container. Call ruuter directly: EU-EE
-  `http://127.0.0.1:27086`, EU-LV `http://127.0.0.1:28086`. See
+- The local two-gate stack has no UI container. Call ruuter directly: G1
+  `http://127.0.0.1:27086`, G2 `http://127.0.0.1:28086`. See
   [Ports and credentials](../../reference/ports-and-credentials.md).
 
 ## Identity model

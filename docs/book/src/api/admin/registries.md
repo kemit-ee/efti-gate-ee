@@ -3,7 +3,7 @@
 Read-only views of the three registries: peer gates, freight platforms and competent authorities.
 The admin UI shows them. Nothing here can change a registry.
 
-All routes are on ruuter (EU-EE :27086, EU-LV :28086) behind the [admin guard](./index.md#the-admin-guard).
+All routes are on ruuter (G1 :27086, G2 :28086) behind the [admin guard](./index.md#the-admin-guard).
 Get `$TOKEN` with [dev-login](./auth.md#post-authdev-login).
 
 | Route | Returns | Source |
@@ -40,7 +40,7 @@ content-length: 46
 {"allow":["GET"],"error":"Method Not Allowed"}
 ```
 
-`DELETE /admin/v1/gates/EU-LV` gives the same 405. The 405 comes before the guard: it is returned
+`DELETE /admin/v1/gates/G2` gives the same 405. The 405 comes before the guard: it is returned
 even without a token.
 
 ## Paging and ids
@@ -54,8 +54,8 @@ The list routes read the whole registry document and cut the page in the DSL:
 
 Order is the order of `gates.json` etc. Locally that is alphabetical by id.
 
-Ids in the path are matched case-insensitively: `EU-LV`, `eu-lv` and `Eu-Lv` all hit
-`/gates/eu-lv.json`.
+Ids in the path are matched case-insensitively: `G2` and `g2` both hit
+`/gates/g2.json`.
 
 ## Common responses
 
@@ -78,7 +78,7 @@ In the examples below, PEM certificates are shortened to `-----BEGIN CERTIFICATE
 
 | Field | Type | Meaning |
 |---|---|---|
-| `id` | string | Gate id, for example `EU-EE` |
+| `id` | string | Gate id, for example `G1` |
 | `countryCode` | string | Two-letter country code |
 | `eDeliveryUrl` | string | The peer's AS4 endpoint |
 | `eDeliveryCert` | string | PEM certificate the gate expects on AS4 messages from this peer |
@@ -94,9 +94,8 @@ curl -s -i http://127.0.0.1:27086/admin/v1/gates -H "Authorization: Bearer $TOKE
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 2497
-
-[{"countryCode":"EE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://ee-edelivery:8081/services/msh","id":"EU-EE","status":"ONLINE"},{"countryCode":"LV","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://lv-edelivery:8081/services/msh","id":"EU-LV","status":"ONLINE"}]
+content-length: 2471
+[{"countryCode":"XA","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://g1-edelivery:8081/services/msh","id":"G1","status":"ONLINE"},{"countryCode":"XB","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://g2-edelivery:8081/services/msh","id":"G2","status":"ONLINE"}]
 ```
 
 Page 2 of size 1:
@@ -106,7 +105,7 @@ curl -s "http://127.0.0.1:27086/admin/v1/gates?limit=1&offset=1" -H "Authorizati
 ```
 
 ```json
-[{"countryCode":"LV","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://lv-edelivery:8081/services/msh","id":"EU-LV","status":"ONLINE"}]
+[{"countryCode":"XB","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://g2-edelivery:8081/services/msh","id":"G2","status":"ONLINE"}]
 ```
 
 `?limit=0` and `?limit=abc&offset=-5` both return `[]`.
@@ -122,15 +121,14 @@ Audit: `gate.list` with `{"count","limit","offset"}`.
 | `id` | yes | string | Gate id, any case |
 
 ```bash
-curl -s -i http://127.0.0.1:27086/admin/v1/gates/EU-LV -H "Authorization: Bearer $TOKEN"
+curl -s -i http://127.0.0.1:27086/admin/v1/gates/G2 -H "Authorization: Bearer $TOKEN"
 ```
 
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 1247
-
-{"countryCode":"LV","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://lv-edelivery:8081/services/msh","id":"EU-LV","status":"ONLINE"}
+content-length: 1234
+{"countryCode":"XB","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://g2-edelivery:8081/services/msh","id":"G2","status":"ONLINE"}
 ```
 
 ```bash
@@ -160,13 +158,12 @@ curl -s -i http://127.0.0.1:27086/admin/v1/gates/own -H "Authorization: Bearer $
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 1247
-
-{"countryCode":"EE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://ee-edelivery:8081/services/msh","id":"EU-EE","status":"ONLINE"}
+content-length: 1234
+{"countryCode":"XA","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://g1-edelivery:8081/services/msh","id":"G1","status":"ONLINE"}
 ```
 
-On EU-LV (`http://127.0.0.1:28086/admin/v1/gates/own`, with a token from EU-LV's dev-login) the
-same call returns the `EU-LV` entry.
+On G2 (`http://127.0.0.1:28086/admin/v1/gates/own`, with a token from G2's dev-login) the
+same call returns the `G2` entry.
 
 | Status | When | Body |
 |---|---|---|
@@ -205,9 +202,8 @@ curl -s -i http://127.0.0.1:27086/admin/v1/platforms -H "Authorization: Bearer $
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 1401
-
-[{"baseUrl":"http://ruuter:8086/mock-platform","hasApiKey":true,"headers":{"X-Api-Key":"mock-secret-key"},"id":"mock","status":"ONLINE"},{"baseUrl":"http://ee-edelivery:8081/services/msh","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","hasApiKey":false,"headers":{},"id":"mock-edelivery","status":"ONLINE"}]
+content-length: 1391
+[{"baseUrl":"http://ruuter:8086/mock-platform","hasApiKey":true,"headers":{"X-Api-Key":"mock-secret-key"},"id":"mock","status":"ONLINE"},{"baseUrl":"http://g1-edelivery:8081/services/msh","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","hasApiKey":false,"headers":{},"id":"mock-edelivery","status":"ONLINE"}]
 ```
 
 Audit: `platform.list` with `{"count","limit","offset"}`.

@@ -19,14 +19,14 @@ Under `local/postman/`:
 | File | Purpose |
 |---|---|
 | `eFTI-Gate.postman_collection.json` | 118 requests in 10 folders, with tests |
-| `EU-EE.postman_environment.json` | EU-EE's base URLs (host ports 27xxx), its peer EU-LV, the seeded test data, dev credentials |
-| `EU-LV.postman_environment.json` | The same for EU-LV (28xxx), peer EU-EE |
+| `G1.postman_environment.json` | G1's base URLs (host ports 27xxx), its peer G2, the seeded test data, dev credentials |
+| `G2.postman_environment.json` | The same for G2 (28xxx), peer G1 |
 | `eFTI-Gate-known-issues.postman_collection.json` | 4 requests that show known defects; they fail on purpose |
 
 ## Import
 
 1. In Postman: **Import**, then drop all four JSON files.
-2. In the environment selector (top right), pick **eFTI EU-EE (local)** or **eFTI EU-LV (local)**.
+2. In the environment selector (top right), pick **eFTI G1 (local)** or **eFTI G2 (local)**.
 3. Open the collection **eFTI Gate**.
 
 The collections and environments have fixed ids, so importing a newer version replaces the old one.
@@ -36,15 +36,15 @@ The collections and environments have fixed ids, so importing a newer version re
 
 ## The environment
 
-Every value that differs between gates is an environment variable. The EU-EE environment:
+Every value that differs between gates is an environment variable. The G1 environment:
 
-| Variable | EU-EE | Meaning |
+| Variable | G1 | Meaning |
 |---|---|---|
 | `ruuter`, `xroad`, `edelivery`, `xml_mapper`, `resql`, `registry`, `devmock` | `http://127.0.0.1:27086`, `…:27087/xroad`, `…:27081`, … | Base URLs of the gate's services |
-| `own_gate`, `peer_gate` | `EU-EE`, `EU-LV` | This gate and the gate the cross-gate requests go to |
+| `own_gate`, `peer_gate` | `G1`, `G2` | This gate and the gate the cross-gate requests go to |
 | `own_ds`, `own_tst001_ds` | `11111111-…-0001` | Seeded datasets of this gate (any one, and the one with `TST-001`) |
 | `peer_ds`, `peer_tst001_ds` | `22222222-…-0001`, `22222222-…-0002` | The same at the peer gate |
-| `peer_only_plate`, `peer_only_vessel` | `LV-AB123`, `IMO9876543` | Identifiers seeded only at the peer, so a hit proves the search crossed gates |
+| `peer_only_plate`, `peer_only_vessel` | `G2-AB123`, `IMO9876543` | Identifiers seeded only at the peer, so a hit proves the search crossed gates |
 | `internal_token`, `ops_token`, `resql_token`, `platform_key` | dev values | [Ports and credentials](../reference/ports-and-credentials.md) |
 | `client_eu01`, `client_tm`, `devmock_client`, `admin_personal_code` | dev fixtures | X-Road clients and the dev admin |
 
@@ -69,20 +69,20 @@ Every request is listed in [The Postman collection](../reference/collection.md).
 
 ## Try these first
 
-With the **EU-EE** environment selected:
+With the **G1** environment selected:
 
 1. **0. Health → `ruuter health/ready`**: `200 "OK"`.
 2. **1. CA → Gate → Identity guard → `echo`**: `200` with the authority `auth-xroad-test` that the
    `X-Road-Client` header resolves to.
-3. **1 → Search → `search - local hit TST-001`**: `200` with EU-EE's two TST-001 rows. A local hit
+3. **1 → Search → `search - local hit TST-001`**: `200` with G1's two TST-001 rows. A local hit
    answers at once and does not ask other gates; that is by design.
 4. **1 → Search → `search - peer-only plate starts fan-out`**: `200`, body `[]`, header
-   `x-poll-more: true` and `x-search-id: <uuid>`. EU-EE has no `LV-AB123`, so it has asked EU-LV
+   `x-poll-more: true` and `x-search-id: <uuid>`. G1 has no `G2-AB123`, so it has asked G2
    over AS4.
 5. **1 → Search → `search - poll peer-only plate`**: `200`, header `x-poll-more: false`, one row with
-   `uil.gateId: "EU-LV"`. **This one result proves the whole path:** authority → EE X-Road adapter →
+   `uil.gateId: "G2"`. **This one result proves the whole path:** authority → G1 X-Road adapter →
    EE core → EE edelivery → AS4 → LV edelivery → LV core → LV database, and back.
-6. Switch to the **EU-LV** environment and send **2. G2G → `FTI009 dataset`**: the same kind of trip
+6. Switch to the **G2** environment and send **2. G2G → `FTI009 dataset`**: the same kind of trip
    the other way, at the XML level. The answer is an `FTI010GetCmdsResponse`.
 
 ## How the requests work
@@ -95,8 +95,8 @@ With the **EU-EE** environment selected:
 
   | Client | Authority | Subsets |
   |---|---|---|
-  | `EE/GOV/70000099/testSubsystem` | `auth-xroad-test` | `EU01` |
-  | `EE/GOV/70000093/ants` | `auth-xroad-tm` | `EU01`, `EU02`, needed for transport means |
+  | `DEV/GOV/70000099/testSubsystem` | `auth-xroad-test` | `EU01` |
+  | `DEV/GOV/70000093/ants` | `auth-xroad-tm` | `EU01`, `EU02`, needed for transport means |
 
 - **Searches across gates take two steps.** This applies to `search` and to `transport-means` with
   `scope: allgates`. On a local miss the gate starts the AS4 fan-out and answers at once with

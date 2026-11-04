@@ -3,7 +3,7 @@
 What platforms registered at this gate: the current rows, the version history of one dataset, a
 soft delete, and two reporting views (counts and an authority summary).
 
-All routes are on ruuter (EU-EE :27086, EU-LV :28086) behind the [admin guard](./index.md#the-admin-guard).
+All routes are on ruuter (G1 :27086, G2 :28086) behind the [admin guard](./index.md#the-admin-guard).
 Get `$TOKEN` with [dev-login](./auth.md#post-authdev-login).
 
 | Route | Purpose | Data source |
@@ -36,9 +36,8 @@ curl -s -i -X POST "http://127.0.0.1:27086/platforms/v1/consignments/$DS" \
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
-content-length: 196
-
-{"createdAt":"2026-11-03T16:01:43.063776Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"EU-EE","platformId":"mock","rowId":"43fcd636-d88f-4db2-a044-95492b622e87","status":"ACTIVE"}
+content-length: 193
+{"createdAt":"2026-11-03T16:01:43.063776Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"G1","platformId":"mock","rowId":"43fcd636-d88f-4db2-a044-95492b622e87","status":"ACTIVE"}
 ```
 
 The second upload used `ADMIN-DOC-02`. See [Upload identifiers (REST)](../platforms/upload-rest.md).
@@ -74,9 +73,8 @@ curl -s -i "http://127.0.0.1:27086/admin/v1/consignments?limit=2" -H "Authorizat
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 6011
-
-[{"acceptanceCountry":"EE","acceptanceDate":null,"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"createdAt":"2026-11-03T16:01:50.961816Z","dangerousGoods":null,"datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","deliveryCountry":null,"deliveryDate":null,"gateId":"EU-EE","loadingCountry":null,"loadingDate":null,"mainTransportId":"ADMIN-DOC-02","mainTransportType":null,"platformId":"mock","rowId":"0df2b069-1407-4ca5-a92c-51a0f767907e","status":"ACTIVE","transportMode":"3","transportRegCountry":null,"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>ADMIN-DOC-02</ID>…</ParameterIDSetCriteria>"},{"acceptanceCountry":"DE","acceptanceDate":"2021-09-24T00:00:00Z",…,"mainTransportId":"VESSEL-001",…}]
+content-length: 6008
+[{"acceptanceCountry":"EE","acceptanceDate":null,"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"createdAt":"2026-11-03T16:01:50.961816Z","dangerousGoods":null,"datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","deliveryCountry":null,"deliveryDate":null,"gateId":"G1","loadingCountry":null,"loadingDate":null,"mainTransportId":"ADMIN-DOC-02","mainTransportType":null,"platformId":"mock","rowId":"0df2b069-1407-4ca5-a92c-51a0f767907e","status":"ACTIVE","transportMode":"3","transportRegCountry":null,"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>ADMIN-DOC-02</ID>…</ParameterIDSetCriteria>"},{"acceptanceCountry":"DE","acceptanceDate":"2021-09-24T00:00:00Z",…,"mainTransportId":"VESSEL-001",…}]
 ```
 
 Only `ADMIN-DOC-02` appears: the first upload is an older version of the same dataset.
@@ -141,7 +139,7 @@ content-length: 61
 ### Wrong gate in the UIL
 
 ```bash
-curl -s -i -X DELETE "http://127.0.0.1:27086/admin/v1/consignments/$DS?platformId=mock&gateId=EU-LV" \
+curl -s -i -X DELETE "http://127.0.0.1:27086/admin/v1/consignments/$DS?platformId=mock&gateId=G2" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -153,12 +151,12 @@ content-length: 21
 {"error":"Not Found"}
 ```
 
-`platformId=other&gateId=EU-EE` gives the same 404.
+`platformId=other&gateId=G1` gives the same 404.
 
 ### Delete
 
 ```bash
-curl -s -i -X DELETE "http://127.0.0.1:27086/admin/v1/consignments/$DS?platformId=mock&gateId=EU-EE" \
+curl -s -i -X DELETE "http://127.0.0.1:27086/admin/v1/consignments/$DS?platformId=mock&gateId=G1" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -182,7 +180,7 @@ content-length: 21
 ### Not a UUID
 
 ```bash
-curl -s -i -X DELETE "http://127.0.0.1:27086/admin/v1/consignments/abc?platformId=mock&gateId=EU-EE" \
+curl -s -i -X DELETE "http://127.0.0.1:27086/admin/v1/consignments/abc?platformId=mock&gateId=G1" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
@@ -237,9 +235,8 @@ curl -s -i "http://127.0.0.1:27086/admin/v1/consignment-history?datasetId=$DS" \
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 719
-
-{"archived":[],"datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","live":[{"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:01:50.961816Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"EU-EE","mainTransportId":"ADMIN-DOC-02","mainTransportType":null,"platformId":"mock","rowId":"0df2b069-1407-4ca5-a92c-51a0f767907e","status":"ACTIVE","transportMode":"3","usedEquipmentIds":[]},{"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:01:43.063776Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"EU-EE","mainTransportId":"ADMIN-DOC-01","mainTransportType":null,"platformId":"mock","rowId":"43fcd636-d88f-4db2-a044-95492b622e87","status":"ACTIVE","transportMode":"3","usedEquipmentIds":[]}]}
+content-length: 713
+{"archived":[],"datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","live":[{"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:01:50.961816Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"G1","mainTransportId":"ADMIN-DOC-02","mainTransportType":null,"platformId":"mock","rowId":"0df2b069-1407-4ca5-a92c-51a0f767907e","status":"ACTIVE","transportMode":"3","usedEquipmentIds":[]},{"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:01:43.063776Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"G1","mainTransportId":"ADMIN-DOC-01","mainTransportType":null,"platformId":"mock","rowId":"43fcd636-d88f-4db2-a044-95492b622e87","status":"ACTIVE","transportMode":"3","usedEquipmentIds":[]}]}
 ```
 
 ### After the delete
@@ -250,7 +247,7 @@ curl -s "http://127.0.0.1:27086/admin/v1/consignment-history?datasetId=$DS&limit
 ```
 
 ```json
-{"archived":[],"datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","live":[{"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:02:06.656020Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"EU-EE","mainTransportId":"ADMIN-DOC-02","mainTransportType":null,"platformId":"mock","rowId":"f2db6117-4ea3-456b-acf8-d00e48ce06aa","status":"DELETED","transportMode":"3","usedEquipmentIds":[]}]}
+{"archived":[],"datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","live":[{"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:02:06.656020Z","datasetId":"73314152-cbe2-4cb5-83f0-d19965bac2e6","gateId":"G1","mainTransportId":"ADMIN-DOC-02","mainTransportType":null,"platformId":"mock","rowId":"f2db6117-4ea3-456b-acf8-d00e48ce06aa","status":"DELETED","transportMode":"3","usedEquipmentIds":[]}]}
 ```
 
 ### Missing `datasetId`
@@ -309,7 +306,7 @@ So:
 - They count only current `ACTIVE` datasets (the summary) or current datasets per status (the
   counts). `DELETED` is never counted.
 
-Freshly started EU-LV, never refreshed:
+Freshly started G2, never refreshed:
 
 ```bash
 curl -s -i http://127.0.0.1:28086/admin/v1/consignment-counts -H "Authorization: Bearer $LV_TOKEN"
@@ -323,7 +320,7 @@ content-length: 2
 []
 ```
 
-Refresh EU-EE (dev ops token, public in the repository):
+Refresh G1 (dev ops token, public in the repository):
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:27086/ops/v1/refresh-read-models \
@@ -368,20 +365,19 @@ curl -s -i http://127.0.0.1:27086/admin/v1/consignment-counts -H "Authorization:
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 137
-
-[{"consignmentCount":39,"createdAt":"2026-11-03T16:02:37.038267Z","gateId":"EU-EE","generation":5,"platformId":"mock","status":"ACTIVE"}]
+content-length: 134
+[{"consignmentCount":39,"createdAt":"2026-11-03T16:02:37.038267Z","gateId":"G1","generation":5,"platformId":"mock","status":"ACTIVE"}]
 ```
 
 All filters:
 
 ```bash
-curl -s "http://127.0.0.1:27086/admin/v1/consignment-counts?gateId=EU-EE&platformId=mock&status=ACTIVE&limit=10&offset=0" \
+curl -s "http://127.0.0.1:27086/admin/v1/consignment-counts?gateId=G1&platformId=mock&status=ACTIVE&limit=10&offset=0" \
   -H "Authorization: Bearer $TOKEN"
 ```
 
 ```json
-[{"consignmentCount":39,"createdAt":"2026-11-03T16:02:37.038267Z","gateId":"EU-EE","generation":5,"platformId":"mock","status":"ACTIVE"}]
+[{"consignmentCount":39,"createdAt":"2026-11-03T16:02:37.038267Z","gateId":"G1","generation":5,"platformId":"mock","status":"ACTIVE"}]
 ```
 
 `?status=INACTIVE` returns `[]` (no inactive datasets locally).

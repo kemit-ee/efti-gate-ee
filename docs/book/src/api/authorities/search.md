@@ -6,7 +6,7 @@ other gate (FTI019 over AS4) in the background and the caller collects their ans
 The answer is identifier-level metadata and a `uil` per consignment, never dataset content, so
 there is no subset check.
 
-`POST /xroad/provide/v1/search` · on ruuter-xroad (EU-EE :27087, EU-LV :28087) · X-Road guard ·
+`POST /xroad/provide/v1/search` · on ruuter-xroad (G1 :27087, G2 :28087) · X-Road guard ·
 source `DSL/Ruuter-xroad/xroad/POST/provide/v1/search.yml`, forwarding to
 `DSL/Ruuter/efti/POST/api/v1/authority/search.yml`
 
@@ -86,14 +86,14 @@ The identifier XML blob and the equipment sequence numbers are not returned.
 
 ## Examples
 
-### Local hit at EU-EE
+### Local hit at G1
 
-`TST-001` is at both gates. EU-EE answers with its own two rows and does not ask EU-LV.
+`TST-001` is at both gates. G1 answers with its own two rows and does not ask G2.
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"mainTransportId":{"operator":"EQ","id":"TST-001"}}'
 ```
@@ -122,7 +122,7 @@ x-poll-more: false
     "transportRegCountry": "EE",
     "uil": {
       "datasetId": "11111111-0000-4000-8000-000000000005",
-      "gateId": "EU-EE",
+      "gateId": "G1",
       "platformId": "mock"
     },
     "unloadingCountry": "FI",
@@ -140,7 +140,7 @@ x-poll-more: false
     …
     "uil": {
       "datasetId": "11111111-0000-4000-8000-000000000001",
-      "gateId": "EU-EE",
+      "gateId": "G1",
       "platformId": "mock"
     },
     …
@@ -148,12 +148,12 @@ x-poll-more: false
 ]
 ```
 
-### Local hit at EU-LV
+### Local hit at G2
 
 ```bash
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"mainTransportId":{"operator":"EQ","id":"TST-001"}}'
 ```
@@ -182,7 +182,7 @@ x-poll-more: false
     "transportRegCountry": "EE",
     "uil": {
       "datasetId": "22222222-0000-4000-8000-000000000002",
-      "gateId": "EU-LV",
+      "gateId": "G2",
       "platformId": "mock"
     },
     "unloadingCountry": "LT",
@@ -199,7 +199,7 @@ x-poll-more: false
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"transportMode":{"operator":"EQ","mode":"4"}}'
 ```
@@ -228,7 +228,7 @@ x-poll-more: false
     "transportRegCountry": "FI",
     "uil": {
       "datasetId": "11111111-0000-4000-8000-000000000004",
-      "gateId": "EU-EE",
+      "gateId": "G1",
       "platformId": "mock"
     },
     "unloadingCountry": "EE",
@@ -249,7 +249,7 @@ More criteria, with their results, are in [Search criteria](../../data/search-cr
 ```bash
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{}' \
   | python3 -c 'import json,sys; print(len(json.load(sys.stdin)))'
 ```
@@ -258,17 +258,17 @@ curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
 20
 ```
 
-### Cross-gate, EU-EE asks EU-LV
+### Cross-gate, G1 asks G2
 
-`LV-AB123` is only at EU-LV. Keep the `X-Road-Id` of the first call; it is the `searchId`.
+`G2-AB123` is only at G2. Keep the `X-Road-Id` of the first call; it is the `searchId`.
 
 ```bash
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $SID" \
-  -d '{"mainTransportId":{"operator":"EQ","id":"LV-AB123"}}'
+  -d '{"mainTransportId":{"operator":"EQ","id":"G2-AB123"}}'
 ```
 
 ```http
@@ -285,7 +285,7 @@ Poll with a new `X-Road-Id`:
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d "{\"poll\":true,\"searchId\":\"$SID\"}"
 ```
@@ -307,14 +307,14 @@ x-poll-more: false
     "deliveryDate": null,
     "loadingCountry": null,
     "loadingDate": null,
-    "mainTransportId": "LV-AB123",
+    "mainTransportId": "G2-AB123",
     "mainTransportType": null,
     "status": null,
     "transportMode": null,
     "transportRegCountry": null,
     "uil": {
       "datasetId": "22222222-0000-4000-8000-000000000001",
-      "gateId": "EU-LV",
+      "gateId": "G2",
       "platformId": "mock"
     },
     "unloadingCountry": null,
@@ -328,15 +328,15 @@ x-poll-more: false
 
 The poll answered in 0.14 s. A second poll with the same `searchId` returns the same row.
 
-### Cross-gate, EU-LV asks EU-EE
+### Cross-gate, G2 asks G1
 
-`TST-002` is only at EU-EE.
+`TST-002` is only at G1.
 
 ```bash
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $SID" \
   -d '{"mainTransportId":{"operator":"EQ","id":"TST-002"}}'
 ```
@@ -353,7 +353,7 @@ x-search-id: 0136fdd9-3356-4070-af0f-3b9940212de8
 ```bash
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d "{\"poll\":true,\"searchId\":\"$SID\"}"
 ```
@@ -371,7 +371,7 @@ x-poll-more: false
     …
     "uil": {
       "datasetId": "11111111-0000-4000-8000-000000000002",
-      "gateId": "EU-EE",
+      "gateId": "G1",
       "platformId": "mock"
     },
     …
@@ -386,7 +386,7 @@ x-poll-more: false
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $SID" \
   -d '{"mainTransportId":{"operator":"EQ","id":"NO-SUCH-ID"}}'
 ```
@@ -404,13 +404,13 @@ The poll (same form as above) answers `200`, `x-poll-more: false`, `[]`.
 
 ### Poll by another authority
 
-The search above was started by `EE/GOV/70000099/testSubsystem`. Another registered authority
+The search above was started by `DEV/GOV/70000099/testSubsystem`. Another registered authority
 gets nothing, and cannot tell this from an unknown id:
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"poll":true,"searchId":"58d01af9-be0e-41f5-95d8-64c03cdfbbbc"}'
 ```
@@ -430,7 +430,7 @@ A random UUID as `searchId` gives the same answer.
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"poll":true}'
 ```
@@ -455,7 +455,7 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"usedEquipmentSeq":{"operator":"EQ","sequence":"x"}}'
 ```
@@ -503,5 +503,5 @@ same `502`.
 - The integration guide lists only `401`, `403`, `502` for this route; the poll `400` exists too.
 - Postman: **1. CA -> Gate / Search / search - local hit TST-001**, **… - peer-only plate starts
   fan-out**, **… - poll peer-only plate**, **… - by transport mode (road)**, **… - poll without
-  searchId -> 400**. `peer_only_plate` is `LV-AB123` in the EU-EE environment, `TST-002` in EU-LV's.
+  searchId -> 400**. `peer_only_plate` is `G2-AB123` in the G1 environment, `TST-002` in G2's.
 - Use case: [An authority searches for consignments](../../use-cases/authority-searches.md).

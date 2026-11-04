@@ -11,9 +11,9 @@ The X-Road clients below are development fixtures, public in the repo.
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 Body pretty-printed:
@@ -23,8 +23,7 @@ HTTP/1.1 200 OK
 content-type: application/json
 traceparent: 00-9ca5e19f88e82499315bac1ea826aa74-28972af013f1efc9-01
 x-trace-id: 9ca5e19f88e82499315bac1ea826aa74
-content-length: 1136
-
+content-length: 1133
 {
   "consignment": {
     "grossWeightMeasure": "15000.00",
@@ -46,7 +45,7 @@ content-length: 1136
   ],
   "uil": {
     "datasetId": "11111111-0000-4000-8000-000000000001",
-    "gateId": "EU-EE",
+    "gateId": "G1",
     "platformId": "mock"
   },
   "xml": "<SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n    xmlns=\"urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34\"\n    xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\">\n  <GrossWeightMeasure unitCode=\"KGM\">15000.00</GrossWeightMeasure>\n  <PackageQuantity>120</PackageQuantity>\n  <MainCarriageLogisticsTransportMovement>\n    <ModeCode>3</ModeCode>\n    <UsedLogisticsTransportMeans>\n      <ID schemeAgencyID=\"5\">MOCK-PLATE-1</ID>\n      <RegistrationTradeCountry><ID>EE</ID></RegistrationTradeCountry>\n    </UsedLogisticsTransportMeans>\n  </MainCarriageLogisticsTransportMovement>\n</SpecifiedSupplyChainConsignment>"
@@ -129,7 +128,7 @@ it.
 
 ```bash
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"550e8400-e29b-41d4-a716-446655440002"},"subsets":["EU01"]}'
 ```

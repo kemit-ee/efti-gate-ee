@@ -3,9 +3,9 @@
 ## Ports
 
 Every port is bound to `127.0.0.1` only. A gate's ports are its `PORT_PREFIX` (from
-`local/gates/<gate>.env`) followed by a fixed suffix: EU-EE has prefix `27`, EU-LV `28`.
+`local/gates/<gate>.env`) followed by a fixed suffix: G1 has prefix `27`, G2 `28`.
 
-| Service | Paths you call | Suffix | EU-EE | EU-LV | Inside the gate |
+| Service | Paths you call | Suffix | G1 | G2 | Inside the gate |
 |---|---|---|---|---|---|
 | ruuter | core `/efti/**`, platforms `/platforms/v1/**`, admin `/admin/v1/**`, login `/auth/**`, ops `/ops/v1/**`, mock platform `/mock-platform/v1/**`, AS4 edge `/services/msh` | `086` | 27086 | 28086 | `ruuter:8086` |
 | ruuter-xroad | X-Road provider `/xroad/provide/**`, `/xroad/health/ready` | `087` | 27087 | 28087 | `ruuter-xroad:8087` |
@@ -30,8 +30,8 @@ your machine.
 |---|---|---|
 | Internal service token | `X-Internal-Service-Token: dev-internal-service-token-change-me` | gate-internal APIs: edelivery send, `/efti/api/v1/**` |
 | Platform API key | `X-Api-Key: mock-secret-key` (platform `mock`) | `/platforms/v1/**`, `/mock-platform/v1/**` |
-| X-Road client, EU01 | `X-Road-Client: EE/GOV/70000099/testSubsystem` → `auth-xroad-test` | X-Road provider API |
-| X-Road client, EU01 + EU02 | `X-Road-Client: EE/GOV/70000093/ants` → `auth-xroad-tm` | X-Road provider API, transport means |
+| X-Road client, EU01 | `X-Road-Client: DEV/GOV/70000099/testSubsystem` → `auth-xroad-test` | X-Road provider API |
+| X-Road client, EU01 + EU02 | `X-Road-Client: DEV/GOV/70000093/ants` → `auth-xroad-tm` | X-Road provider API, transport means |
 | Ops token | `Authorization: Bearer dev-archive-ops-token-change-me` | `/ops/v1/**` |
 | ReSql token | `Authorization: Bearer dev-resql-internal-token-change-me` | resql `/efti/*` |
 | Admin JWT | `POST /auth/dev-login` with `{"personalCode":"60001019906","firstName":"Super","lastName":"Admin"}` → `{"token":"eyJ…"}`; send `Authorization: Bearer <token>` (valid 60 min) | `/admin/v1/**`, `/auth/user` |
@@ -44,14 +44,14 @@ same values are the defaults in `local/compose.yaml`.
 
 ## Gates
 
-| | EU-EE | EU-LV |
+| | G1 | G2 |
 |---|---|---|
-| Env file | `local/gates/ee.env` | `local/gates/lv.env` |
-| Compose project | `efti-ee` | `efti-lv` |
-| Containers, volumes | `efti-ee-*`, `efti-ee_*` | `efti-lv-*`, `efti-lv_*` |
+| Env file | `local/gates/g1.env` | `local/gates/g2.env` |
+| Compose project | `efti-g1` | `efti-g2` |
+| Containers, volumes | `efti-g1-*`, `efti-g1_*` | `efti-g2-*`, `efti-g2_*` |
 | Port prefix | `27` | `28` |
-| Keystore folder | `code/certs/` | `local/certs/lv/` |
-| Registry entry | `local/network/EU-EE.yml` | `local/network/EU-LV.yml` |
-| Seed changelog | `test/db.changelog-test.yaml` | `test/db.changelog-test-lv.yaml` |
-| Postman environment | `local/postman/EU-EE.postman_environment.json` | `local/postman/EU-LV.postman_environment.json` |
-| Alias on `efti-g2g` | `ee-edelivery` | `lv-edelivery` |
+| Keystore folder | `local/certs/g1/` | `local/certs/g2/` |
+| Registry entry | `local/network/G1.yml` | `local/network/G2.yml` |
+| Seed changelog | `test/db.changelog-local-g1.yaml` | `test/db.changelog-local-g2.yaml` |
+| Postman environment | `local/postman/G1.postman_environment.json` | `local/postman/G2.postman_environment.json` |
+| Alias on `efti-g2g` | `g1-edelivery` | `g2-edelivery` |

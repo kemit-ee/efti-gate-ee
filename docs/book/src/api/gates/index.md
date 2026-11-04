@@ -4,8 +4,8 @@ This section is for the operators and developers of other member states' gates. 
 a peer gate talks to this gate: the AS4 message model, the security profile, the registry entry a
 peer needs, and the three request/response pairs the gate answers.
 
-Inside the gate the same machinery is used in the other direction: when an authority at EU-EE asks
-for data held at EU-LV, the EU-EE gate becomes the peer that sends. Both directions are shown here,
+Inside the gate the same machinery is used in the other direction: when an authority at G1 asks
+for data held at G2, the G1 gate becomes the peer that sends. Both directions are shown here,
 because a gate is always both.
 
 ## How a peer reaches the gate
@@ -29,7 +29,7 @@ flowchart LR
   decrypts with the gate's own key and the signature verifies against the sender's
   `eDeliveryCert` in the registry. There is no API key, token or client certificate on this hop.
 - In the local stack the registry `eDeliveryUrl` of both gates points straight at edelivery
-  (`http://ee-edelivery:8081/services/msh`, `http://lv-edelivery:8081/services/msh`), so gate-to-gate
+  (`http://g1-edelivery:8081/services/msh`, `http://g2-edelivery:8081/services/msh`), so gate-to-gate
   traffic does not pass through the Ruuter proxy there. The proxy is still running and can be called
   on `:27086` / `:28086`.
 
@@ -51,14 +51,14 @@ and builds its party map from them.
 The local entries:
 
 ```bash
-curl -s http://127.0.0.1:27080/gates/eu-lv.json
+curl -s http://127.0.0.1:27080/gates/g2.json
 ```
 
 ```json
 {
-  "id": "EU-LV",
-  "countryCode": "LV",
-  "eDeliveryUrl": "http://lv-edelivery:8081/services/msh",
+  "id": "G2",
+  "countryCode": "XB",
+  "eDeliveryUrl": "http://g2-edelivery:8081/services/msh",
   "status": "ONLINE",
   "eDeliveryCert": "-----BEGIN CERTIFICATE-----\nMIIDATCCAemgAwIBAgIUKm2w4e+qkq0vfRIbTAToIo2OpeAw…\n-----END CERTIFICATE-----\n"
 }
@@ -113,8 +113,8 @@ arrives. edelivery's `DbAsyncResponseProvider` also stores an answer in the data
 is on another node, and the waiting node polls for it (`claim_async_response`).
 
 The key prints as `receiverId:requestId:senderId` from the point of view of a reply. That is why the
-receiving gate logs `Handling 'FTI019SearchIdentifierRequest' from EU-EE:<id>:EU-LV`: `EU-EE` is
-the gate the answer goes to, `EU-LV` is the gate itself. See
+receiving gate logs `Handling 'FTI019SearchIdentifierRequest' from G1:<id>:G2`: `G1` is
+the gate the answer goes to, `G2` is the gate itself. See
 [Known issues](../../reference/known-issues.md).
 
 ## Timeouts and retries
@@ -170,11 +170,11 @@ root element is answered with the fault `EBMS:0002` `UNSUPPORTED_MESSAGE`.
 
 ```mermaid
 sequenceDiagram
-  participant EER as EU-EE ruuter
-  participant EEE as EU-EE edelivery
-  participant LVE as EU-LV edelivery
-  participant LVR as EU-LV ruuter
-  EER->>EEE: POST /api/v1/send/EU-LV (FTI019 XML)
+  participant EER as G1 ruuter
+  participant EEE as G1 edelivery
+  participant LVE as G2 edelivery
+  participant LVR as G2 ruuter
+  EER->>EEE: POST /api/v1/send/G2 (FTI019 XML)
   Note over EEE: register waiter
   EEE->>LVE: POST /services/msh
   Note over LVE: decrypt + verify

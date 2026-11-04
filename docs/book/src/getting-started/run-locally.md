@@ -2,7 +2,7 @@
 
 The local network is plain Docker Compose. One file, `local/compose.yaml`, describes one gate. Each
 gate runs that same file as its own Compose project, with its own env file in `local/gates/`. The two
-gates of this book are EU-EE (`gates/ee.env`) and EU-LV (`gates/lv.env`).
+gates of this book are G1 (`gates/g1.env`) and G2 (`gates/g2.env`).
 
 All commands run in the `local/` folder of the repository:
 
@@ -13,10 +13,10 @@ cd local
 ## Initial setup
 
 ```bash
-docker compose --env-file gates/ee.env up -d --wait      # 1. gate EU-EE
-docker compose --env-file gates/lv.env up -d --wait      # 2. gate EU-LV
-docker compose --env-file gates/ee.env run --rm newman   # 3. test EU-EE (and AS4 to EU-LV)
-docker compose --env-file gates/lv.env run --rm newman   # 4. test EU-LV (and AS4 to EU-EE)
+docker compose --env-file gates/g1.env up -d --wait      # 1. gate G1
+docker compose --env-file gates/g2.env up -d --wait      # 2. gate G2
+docker compose --env-file gates/g1.env run --rm newman   # 3. test G1 (and AS4 to G2)
+docker compose --env-file gates/g2.env run --rm newman   # 4. test G2 (and AS4 to G1)
 ```
 
 Steps 3 and 4 are part of the setup, not optional: they prove that each gate works and that the two
@@ -53,7 +53,7 @@ What `up` does for one gate:
 ## Check that it's up
 
 ```bash
-docker compose --env-file gates/lv.env ps -a
+docker compose --env-file gates/g2.env ps -a
 ```
 
 Each gate has 14 services. `liquibase`, `liquibase-seed` and `tim-keygen` are one-shot jobs and
@@ -77,7 +77,7 @@ tim-keygen         Exited (0) 2 minutes ago
 xml-mapper         Up 2 minutes (healthy)     127.0.0.1:28082->8082/tcp
 ```
 
-Quick probes (EU-EE shown; EU-LV is the same on 28xxx):
+Quick probes (G1 shown; G2 is the same on 28xxx):
 
 ```bash
 curl http://127.0.0.1:27086/efti/health/ready      # "OK"  - Ruuter, and its database through ReSql
@@ -101,38 +101,38 @@ curl -s http://127.0.0.1:27080/gates.json
 ```
 
 ```text
-[{"id":"EU-EE","countryCode":"EE","eDeliveryUrl":"http://ee-edelivery:8081/services/msh","status":"ONLINE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…"},
- {"id":"EU-LV","countryCode":"LV","eDeliveryUrl":"http://lv-edelivery:8081/services/msh","status":"ONLINE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…"}]
+[{"id":"G1","countryCode":"XA","eDeliveryUrl":"http://g1-edelivery:8081/services/msh","status":"ONLINE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…"},
+ {"id":"G2","countryCode":"XB","eDeliveryUrl":"http://g2-edelivery:8081/services/msh","status":"ONLINE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…"}]
 ```
 
 Only the edelivery containers are on the shared network:
 
 ```bash
 docker network inspect efti-g2g --format '{{range .Containers}}{{.Name}} {{end}}'
-# efti-ee-edelivery efti-lv-edelivery
+# efti-g1-edelivery efti-g2-edelivery
 ```
 
 ## How a gate is put together
 
 | Part | Where | What it is |
 |---|---|---|
-| The gate | `local/compose.yaml` | 14 services, the same for every gate. Each service gets the container name `<project>-<service>`, e.g. `efti-lv-ruuter`. |
+| The gate | `local/compose.yaml` | 14 services, the same for every gate. Each service gets the container name `<project>-<service>`, e.g. `efti-g2-ruuter`. |
 | The gate's parameters | `local/gates/<gate>.env` | Project name, gate id, country, network alias, keystore folder, sample data, host port prefix. |
 | The network's gate list | `local/network/<GATE_ID>.yml` | One registry entry per gate (id, AS4 address, public certificate). Every gate's registry image includes all of them. |
-| AS4 keystores | `code/certs/` (EU-EE), `local/certs/lv/` (EU-LV) | `own.p12` and its parts ([chapter 4](./certificates.md)). |
+| AS4 keystores | `local/certs/g1/`, `local/certs/g2/` | `own.p12` and its parts ([chapter 4](./certificates.md)). |
 | Postman | `local/postman/` | One gate-agnostic collection, one environment per gate ([chapter 5](./postman.md)). |
 
 A gate env file, complete:
 
 ```bash
-COMPOSE_PROJECT_NAME=efti-lv           # Compose project: containers efti-lv-*, volumes efti-lv_*
+COMPOSE_PROJECT_NAME=efti-g2           # Compose project: containers efti-g2-*, volumes efti-g2_*
 COMPOSE_PROFILES=seed                  # load the sample data; empty for a gate without it
-GATE_ID=EU-LV
-GATE_COUNTRY=LV
-GATE_SLUG=lv                           # alias on the shared network: lv-edelivery
-GATE_CERTS_DIR=./certs/lv              # AS4 keystore folder
-GATE_SEED_CHANGELOG=test/db.changelog-test-lv.yaml
-PORT_PREFIX=28                         # host ports 28086, 28087, 28088, 28081, 28082, 28090, 28080, 28032
+GATE_ID=G2
+GATE_COUNTRY=XB                        # registry countryCode; XA, XB, … are ISO user-assigned codes, no real country
+GATE_SLUG=g2                           # alias on the shared network: g2-edelivery
+GATE_CERTS_DIR=./certs/g2              # AS4 keystore folder
+GATE_SEED_CHANGELOG=test/db.changelog-local-g2.yaml
+PORT_PREFIX=28                         # host ports 28086, 28087, 28088, 28081, 28082, 28090, 28080, 28032, 28089
 ```
 
 **Gates meet only over AS4.** Every service except edelivery stays on its gate's own default
@@ -148,30 +148,30 @@ available; `/auth/dev-login` replaces it.
 
 ## Adding a gate
 
-A third gate, EU-FI, as an example. Everything is a parameter; no file of the gate itself changes.
+A third gate, G3, as an example. Everything is a parameter; no file of the gate itself changes.
 
 1. Copy an env file and change every value:
 
    ```bash
-   cp gates/lv.env gates/fi.env
-   # COMPOSE_PROJECT_NAME=efti-fi, GATE_ID=EU-FI, GATE_COUNTRY=FI, GATE_SLUG=fi,
-   # GATE_CERTS_DIR=./certs/fi, PORT_PREFIX=29, and COMPOSE_PROFILES= (no sample data for EU-FI)
+   cp gates/g2.env gates/g3.env
+   # COMPOSE_PROJECT_NAME=efti-g3, GATE_ID=G3, GATE_COUNTRY=XC, GATE_SLUG=g3,
+   # GATE_CERTS_DIR=./certs/g3, PORT_PREFIX=29, and COMPOSE_PROFILES= (no sample data for G3)
    ```
 
 2. Create its key pair and its registry entry:
 
    ```bash
-   mkdir -p certs/fi
-   docker compose --env-file gates/fi.env run --rm keygen
+   docker compose --env-file gates/g3.env run --rm keygen
    ```
 
-   This writes `certs/fi/own.{key,crt,p12}` and `network/EU-FI.yml`.
+   This writes `certs/g3/own.{key,crt,p12}` and `network/G3.yml`. On Linux with a user id other
+   than 1000, add `-e HOST_UID=$(id -u) -e HOST_GID=$(id -g)` so the files belong to you.
 
-3. Rebuild the registries of the running gates, so they know EU-FI:
+3. Rebuild the registries of the running gates, so they know G3:
 
    ```bash
-   docker compose --env-file gates/ee.env up -d --build registry
-   docker compose --env-file gates/lv.env up -d --build registry
+   docker compose --env-file gates/g1.env up -d --build registry
+   docker compose --env-file gates/g2.env up -d --build registry
    ```
 
    edelivery reads the registry every 10 seconds; no restart is needed.
@@ -179,14 +179,14 @@ A third gate, EU-FI, as an example. Everything is a parameter; no file of the ga
 4. Start it:
 
    ```bash
-   docker compose --env-file gates/fi.env up -d --wait
+   docker compose --env-file gates/g3.env up -d --wait
    ```
 
-This was run for this book: EU-FI started in 30 seconds, every registry listed three gates, AS4 worked
-between all three pairs, and an authority search at EU-FI for `LV-AB123` fanned out to EU-EE and EU-LV
-and returned the EU-LV row.
+This was run for this book: G3 started in 30 seconds, every registry listed three gates, AS4 worked
+between all three pairs, and an authority search at G3 for `G2-AB123` fanned out to G1 and G2
+and returned the G2 row.
 
-To test EU-FI with Newman, it also needs a Postman environment (`postman/EU-FI.postman_environment.json`,
+To test G3 with Newman, it also needs a Postman environment (`postman/G3.postman_environment.json`,
 a copy of another gate's with its own values) and sample data, because the tests search seeded
 identifiers ([Verify with Postman](./postman.md)).
 
@@ -196,7 +196,7 @@ Every command takes the gate's env file. Run them in `local/`.
 
 | Command | Effect |
 |---|---|
-| `docker compose --env-file gates/ee.env up -d --wait` | Start the gate, or apply changes (a changed mount or env value recreates the service) |
+| `docker compose --env-file gates/g1.env up -d --wait` | Start the gate, or apply changes (a changed mount or env value recreates the service) |
 | `… up -d --build` | Rebuild the images built from source (edelivery, xml-mapper, registry) and restart |
 | `… ps -a` | Container status |
 | `… logs -f edelivery` | Follow one service's log |

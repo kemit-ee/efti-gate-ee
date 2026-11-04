@@ -110,7 +110,7 @@ Sample output is on the [health page](./health.md#metrics).
 
 ## Endpoints
 
-| Endpoint | Service (EU-EE port) | Auth | Page |
+| Endpoint | Service (G1 port) | Auth | Page |
 |---|---|---|---|
 | `GET /efti/health/live` | ruuter (27086) | none | [Health](./health.md#get-eftihealthlive) |
 | `GET /efti/health/ready` | ruuter (27086) | none | [Health](./health.md#get-eftihealthready) |

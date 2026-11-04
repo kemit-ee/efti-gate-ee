@@ -3,7 +3,7 @@
 Every HTTP endpoint of the gate, grouped by who calls it. Each row links to the page that documents
 it with parameters, every status code and real examples.
 
-Ports are the local EU-EE host ports; EU-LV is the same on 28xxx
+Ports are the local G1 host ports; G2 is the same on 28xxx
 ([Ports and credentials](../reference/ports-and-credentials.md)). Credentials are explained in the
 [Permissions matrix](../data/permissions.md); shared rules (ids, errors, paging, dates) in
 [Conventions](./conventions.md).

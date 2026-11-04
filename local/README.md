@@ -14,45 +14,46 @@ The full guide, with every endpoint and sample request, is the mdBook in `docs/b
 | `compose.yaml` | One gate. Every gate runs this same file. |
 | `gates/<gate>.env` | Everything that differs per gate: project name, gate id, country, AS4 keystore, sample data, host port prefix. |
 | `network/<GATE_ID>.yml` | The registry entry of each gate (id, AS4 URL, certificate). Every gate's registry is built from all of them. |
-| `certs/<gate>/` | AS4 keystores of the extra gates. EU-EE uses the repository's dev keystore in `code/certs/`. |
+| `certs/<gate>/` | Each gate's AS4 keystore (dev keys, created by `keygen`). |
 | `registry.Dockerfile` | Builds a gate's registry image from `registry/` with `gates/` replaced by `network/`. |
 | `test-scheduler.Dockerfile` | Newman plus CronManager, for scheduled test runs. |
 | `postman/` | The Postman collection (gate-agnostic), one environment per gate, and the known-issues collection. |
 
-Two gates come configured: EU-EE (ports `27xxx`) and EU-LV (ports `28xxx`).
+Two gates come configured: G1 (ports `27xxx`) and G2 (ports `28xxx`). Their registry country codes
+are `XA` and `XB`, ISO 3166 user-assigned codes that no country has, so the demo names no country.
 
 ## Initial setup
 
 Run from `local/`:
 
 ```sh
-docker compose --env-file gates/ee.env up -d --wait
-docker compose --env-file gates/lv.env up -d --wait
-docker compose --env-file gates/ee.env run --rm newman
-docker compose --env-file gates/lv.env run --rm newman
+docker compose --env-file gates/g1.env up -d --wait
+docker compose --env-file gates/g2.env up -d --wait
+docker compose --env-file gates/g1.env run --rm newman
+docker compose --env-file gates/g2.env run --rm newman
 ```
 
 The first `up` builds edelivery, xml-mapper and the registry from source (a few minutes) and pulls
 the rest from Docker Hub. Each Newman run ends with 0 failed assertions. Run Newman after both gates
-are up, because the collection tests EU-EE ↔ EU-LV.
+are up, because the collection tests G1 ↔ G2.
 
 The second gate prints `a network with name efti-g2g exists but was not created for project
-"efti-lv"`. That is expected: the first gate creates the shared network and the others join it.
+"efti-g2"`. That is expected: the first gate creates the shared network and the others join it.
 
 ## Everyday commands
 
-Every command takes the gate's env file. Replace `ee` with the gate you mean.
+Every command takes the gate's env file. Replace `g1` with the gate you mean.
 
 | Task | Command |
 |---|---|
-| Start or update | `docker compose --env-file gates/ee.env up -d --wait` |
-| Status | `docker compose --env-file gates/ee.env ps` |
-| Logs | `docker compose --env-file gates/ee.env logs -f ruuter edelivery` |
-| Stop, keep data | `docker compose --env-file gates/ee.env down` |
-| Stop, delete data | `docker compose --env-file gates/ee.env down -v` |
-| Test once | `docker compose --env-file gates/ee.env run --rm newman` |
-| Test one folder | `docker compose --env-file gates/ee.env run --rm newman --folder "0. Health"` |
-| Restart edelivery | `docker compose --env-file gates/ee.env up -d --wait --force-recreate edelivery` |
+| Start or update | `docker compose --env-file gates/g1.env up -d --wait` |
+| Status | `docker compose --env-file gates/g1.env ps` |
+| Logs | `docker compose --env-file gates/g1.env logs -f ruuter edelivery` |
+| Stop, keep data | `docker compose --env-file gates/g1.env down` |
+| Stop, delete data | `docker compose --env-file gates/g1.env down -v` |
+| Test once | `docker compose --env-file gates/g1.env run --rm newman` |
+| Test one folder | `docker compose --env-file gates/g1.env run --rm newman --folder "0. Health"` |
+| Restart edelivery | `docker compose --env-file gates/g1.env up -d --wait --force-recreate edelivery` |
 
 Use `up -d --wait --force-recreate` rather than `restart`: `restart` returns before the service is
 healthy, and a request in that window fails.
@@ -63,45 +64,45 @@ The `test-scheduler` service runs the collection on a CronManager schedule and w
 to the volume `test-reports`. It is not started by a plain `up`.
 
 ```sh
-docker compose --env-file gates/ee.env --profile test-schedule up -d --wait test-scheduler
+docker compose --env-file gates/g1.env --profile test-schedule up -d --wait test-scheduler
 ```
 
 - Schedule: `TEST_SCHEDULE`, Quartz cron with seconds, default `0 0 * * * ?` (hourly). Set it in the
   shell or in the gate env file, e.g. `TEST_SCHEDULE="0 */15 * * * ?"`.
 - Run now: `curl -X POST -H 'Authorization: Bearer dev-test-scheduler-token'
   http://127.0.0.1:27089/execute/newman/run_collection`
-- Results: `docker compose --env-file gates/ee.env logs test-scheduler`, and the JUnit files in the
+- Results: `docker compose --env-file gates/g1.env logs test-scheduler`, and the JUnit files in the
   `test-reports` volume.
 
 ## Add a gate
 
-Example: EU-FI with ports `29xxx`, no sample data.
+Example: G3 with ports `29xxx`, no sample data.
 
 1. Copy an env file and change every value:
 
    ```sh
-   cp gates/lv.env gates/fi.env
+   cp gates/g2.env gates/g3.env
    ```
 
-   `COMPOSE_PROJECT_NAME=efti-fi`, `GATE_ID=EU-FI`, `GATE_COUNTRY=FI`, `GATE_SLUG=fi`,
-   `GATE_CERTS_DIR=./certs/fi`, `PORT_PREFIX=29`, and `COMPOSE_PROFILES=` (empty) for no sample data.
+   `COMPOSE_PROJECT_NAME=efti-g3`, `GATE_ID=G3`, `GATE_COUNTRY=XC`, `GATE_SLUG=g3`,
+   `GATE_CERTS_DIR=./certs/g3`, `PORT_PREFIX=29`, and `COMPOSE_PROFILES=` (empty) for no sample data.
 2. Create its key pair and registry entry:
 
    ```sh
-   docker compose --env-file gates/fi.env run --rm keygen
+   docker compose --env-file gates/g3.env run --rm keygen
    ```
 
-   This writes `certs/fi/own.{key,crt,p12}` and `network/EU-FI.yml`. On Linux, if your user id is not
+   This writes `certs/g3/own.{key,crt,p12}` and `network/G3.yml`. On Linux, if your user id is not
    1000, add `-e HOST_UID=$(id -u) -e HOST_GID=$(id -g)` so the files are yours.
 3. Start it, then run `up -d --wait` on every existing gate so their registries learn the new gate:
 
    ```sh
-   docker compose --env-file gates/fi.env up -d --wait
-   docker compose --env-file gates/ee.env up -d --wait
-   docker compose --env-file gates/lv.env up -d --wait
+   docker compose --env-file gates/g3.env up -d --wait
+   docker compose --env-file gates/g1.env up -d --wait
+   docker compose --env-file gates/g2.env up -d --wait
    ```
 
-The Postman collection expects a seeded peer, so it needs a `postman/EU-FI.postman_environment.json`
+The Postman collection expects a seeded peer, so it needs a `postman/G3.postman_environment.json`
 before Newman can test the new gate.
 
 ## Rotate a gate's key
@@ -112,7 +113,7 @@ registry is rebuilt, AS4 between the two fails (`EBMS:0101 SIG_CRYPTO_FAIL` one 
 
 ## Ports
 
-All on `127.0.0.1`, `<prefix>` from the env file (`27` EU-EE, `28` EU-LV):
+All on `127.0.0.1`, `<prefix>` from the env file (`27` G1, `28` G2):
 
 | Port | Service |
 |---|---|

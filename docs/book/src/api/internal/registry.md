@@ -4,7 +4,7 @@ The registry is the gate's list of peer gates, platforms and competent authoriti
 is a set of static JSON files, generated from `registry/**/*.yml` when the image is built and
 served by nginx. There is no write path and no database table.
 
-`GET /<document>` · on registry (EU-EE :27080, EU-LV :28080, inside `registry:8080` = `[#REGISTRY_URL]`) · no auth · source `registry/`, `scripts/registry-to-json.py`, `docker/registry/`
+`GET /<document>` · on registry (G1 :27080, G2 :28080, inside `registry:8080` = `[#REGISTRY_URL]`) · no auth · source `registry/`, `scripts/registry-to-json.py`, `docker/registry/`
 
 ## How it is built
 
@@ -35,15 +35,15 @@ rebuild; `docker compose restart registry` changes nothing.
 | `/authorities/<id lower-case>.json` | one authority |
 | `/health.json` | `{status, gates, platforms, authorities, trustViewGeneration}` |
 
-The served folder of the local EU-EE registry (`docker exec efti-ee-registry find /usr/share/nginx/html -type f`):
+The served folder of the local G1 registry (`docker exec efti-g1-registry find /usr/share/nginx/html -type f`):
 
 ```text
 /usr/share/nginx/html/50x.html
 /usr/share/nginx/html/authorities/auth-summary-eu03.json
 … (10 authority files)
 /usr/share/nginx/html/authorities.json
-/usr/share/nginx/html/gates/eu-ee.json
-/usr/share/nginx/html/gates/eu-lv.json
+/usr/share/nginx/html/gates/g1.json
+/usr/share/nginx/html/gates/g2.json
 /usr/share/nginx/html/gates.json
 /usr/share/nginx/html/health.json
 /usr/share/nginx/html/index.html
@@ -67,7 +67,7 @@ Absent optional keys are left out (never `null`). Empty collections stay (`subse
 
 | Field | Required | Meaning |
 |---|---|---|
-| `id` | yes | e.g. `EU-EE`; ASCII, ≤ 64 characters |
+| `id` | yes | e.g. `G1`; ASCII, ≤ 64 characters |
 | `countryCode` | yes | ISO 3166-1 alpha-2 |
 | `eDeliveryUrl` | yes | AS4 access point of the gate |
 | `status` | yes | `ONLINE` or `DISABLED`. `DISABLED` is excluded from the search fan-out and the AS4 party map |
@@ -121,7 +121,7 @@ Consumers:
 
 ## Examples
 
-Certificates are shortened to `MIID…`.
+Certificates are shortened to `MIIC…`.
 
 ### Gates
 
@@ -133,28 +133,28 @@ curl -s -i http://127.0.0.1:27080/gates.json
 HTTP/1.1 200 OK
 Server: nginx/1.30.6
 Content-Type: application/json
-Content-Length: 2571
+Content-Length: 2545
 Cache-Control: no-store
 
 [
   {
-    "id": "EU-EE",
-    "countryCode": "EE",
-    "eDeliveryUrl": "http://ee-edelivery:8081/services/msh",
+    "id": "G1",
+    "countryCode": "XA",
+    "eDeliveryUrl": "http://g1-edelivery:8081/services/msh",
     "status": "ONLINE",
-    "eDeliveryCert": "-----BEGIN CERTIFICATE-----\nMIID…"
+    "eDeliveryCert": "-----BEGIN CERTIFICATE-----\nMIIC…"
   },
   {
-    "id": "EU-LV",
-    "countryCode": "LV",
-    "eDeliveryUrl": "http://lv-edelivery:8081/services/msh",
+    "id": "G2",
+    "countryCode": "XB",
+    "eDeliveryUrl": "http://g2-edelivery:8081/services/msh",
     "status": "ONLINE",
-    "eDeliveryCert": "-----BEGIN CERTIFICATE-----\nMIID…"
+    "eDeliveryCert": "-----BEGIN CERTIFICATE-----\nMIIC…"
   }
 ]
 ```
 
-`/gates/eu-lv.json` is the second object alone.
+`/gates/g2.json` is the second object alone.
 
 ### Platforms
 
@@ -175,10 +175,10 @@ curl -s http://127.0.0.1:27080/platforms.json
   },
   {
     "id": "mock-edelivery",
-    "baseUrl": "http://ee-edelivery:8081/services/msh",
+    "baseUrl": "http://g1-edelivery:8081/services/msh",
     "status": "ONLINE",
     "headers": {},
-    "eDeliveryCert": "-----BEGIN CERTIFICATE-----\nMIID…"
+    "eDeliveryCert": "-----BEGIN CERTIFICATE-----\nMIIC…"
   }
 ]
 ```
@@ -211,7 +211,7 @@ two ambiguous fixtures `auth-xroad-ambig-a`/`-b` (both `70000091`) and `auth-sum
 ### Wrong case, and a file that is not there
 
 ```bash
-curl -s -i http://127.0.0.1:27080/gates/EU-EE.json
+curl -s -i http://127.0.0.1:27080/gates/G1.json
 curl -s -i http://127.0.0.1:27080/turvis-trust.json
 curl -s -i http://127.0.0.1:27080/gates/
 ```
@@ -252,12 +252,12 @@ gates `EU-EE` and `EU-MOCK`), read with `docker run --rm --entrypoint sh … -c 
   "trust_anchors": [],
   "parties": [
     {
-      "party_id": "EU-EE",
+      "party_id": "G1",
       "status": "ONLINE",
-      "verified_identity": "EU-EE",
+      "verified_identity": "G1",
       "cert_pem": "-----BEGIN CERTIFICATE-----\nMIID…\n",
       "cert_ski": "7c1da725d85d0a2a8203ee0adb4b34bb03157397",
-      "cert_subject_dn": "CN=EU-EE",
+      "cert_subject_dn": "CN=G1",
       "valid_until": "2027-08-25T14:32:17Z",
       "allowed_chain_anchors": []
     },
@@ -286,7 +286,7 @@ revision, so the two images can be compared.
 ## Notes
 
 - In the committed `registry/`, gate `EU-MOCK` uses the same certificate as `EU-EE` (same
-  `cert_ski`, subject `CN=EU-EE`). The converter only prints a `WARNING: parties … share one
+  `cert_ski`, subject `CN=G1`). The converter only prints a `WARNING: parties … share one
   certificate` for this (`shared_certificate_warnings`); it is not a build failure.
 - Running the converter on the host failed here with `AttributeError: … has no attribute
   'not_valid_before_utc'`: the host has `cryptography` 41.0.7, the script needs 42 or newer. The

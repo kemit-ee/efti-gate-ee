@@ -11,7 +11,7 @@ This section is for the developers of a platform and for the gate operator who r
 | | REST | AS4 (eDelivery) |
 |---|---|---|
 | Who | Any registered platform with an `apiKey` | A platform with its own AS4 access point and an `eDeliveryCert` in the registry |
-| Upload endpoint | `POST /platforms/v1/consignments[/{datasetId}]` on ruuter (EU-EE `:27086`) | AS4 `UserMessage` with an `FTI004UploadIdentifierRequest` to edelivery `/services/msh` (EU-EE `:27081`) |
+| Upload endpoint | `POST /platforms/v1/consignments[/{datasetId}]` on ruuter (G1 `:27086`) | AS4 `UserMessage` with an `FTI004UploadIdentifierRequest` to edelivery `/services/msh` (G1 `:27081`) |
 | Credential | `X-Api-Key` header | AS4 signature, checked against `eDeliveryCert`; edelivery then calls the gate-internal route [`consignments-xml`](./upload-edelivery.md) |
 | Answer | `201` JSON with the stored row | `FTI029UploadIdentifierResponse`, sent back to the platform as a new AS4 message |
 | Gate calls the platform with | REST: `GET <baseUrl>/v1/dataset/{id}`, `POST <baseUrl>/v1/dataset/{id}/follow-up` | AS4: `FTI009` and `FTI025` messages through edelivery |
@@ -50,9 +50,9 @@ apiKey: mock-secret-key
 ```
 
 ```yaml
-# platforms/mock-edelivery.yml as EU-EE's registry image serves it (local/registry.Dockerfile) - AS4 platform
+# platforms/mock-edelivery.yml as G1's registry image serves it (local/registry.Dockerfile) - AS4 platform
 id: mock-edelivery
-baseUrl: http://ee-edelivery:8081/services/msh
+baseUrl: http://g1-edelivery:8081/services/msh
 headers: {}
 eDeliveryCert: |
   -----BEGIN CERTIFICATE-----
@@ -95,7 +95,7 @@ A dataset is addressed by its [UIL](../../data/uil.md): `gateId` + `platformId` 
 A platform can only register UILs that it owns at this gate:
 
 - `PlatformID` of the upload must equal the authenticated platform id, and
-- `GateID` must equal this gate's own id (`EU-EE` or `EU-LV`).
+- `GateID` must equal this gate's own id (`G1` or `G2`).
 
 Both are compared case-insensitively. Anything else is `403`
 `Consignment UIL must belong to the authenticated platform and this gate`. In the short REST form
@@ -131,7 +131,7 @@ Development only:
 ```mermaid
 sequenceDiagram
   participant P as platform
-  participant G as gate (EU-EE)
+  participant G as gate (G1)
   participant A as authority
   P->>G: POST /platforms/v1/consignments/{id} (X-Api-Key, criteria)
   G-->>P: 201 {rowId, datasetId, platformId, gateId, status, createdAt}

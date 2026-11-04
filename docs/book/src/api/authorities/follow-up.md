@@ -5,7 +5,7 @@ example "please confirm the gross weight". If the UIL names this gate, the gate 
 message to the platform. If it names another gate, the gate sends FTI025 over AS4 and that gate
 forwards it. There is no subset check: a follow-up carries a message, not dataset content.
 
-`POST /xroad/provide/v1/follow-up` · on ruuter-xroad (EU-EE :27087, EU-LV :28087) · X-Road guard ·
+`POST /xroad/provide/v1/follow-up` · on ruuter-xroad (G1 :27087, G2 :28087) · X-Road guard ·
 source `DSL/Ruuter-xroad/xroad/POST/provide/v1/follow-up.yml`, forwarding to
 `DSL/Ruuter/efti/POST/api/v1/authority/follow-up.yml` and `…/api/v1/follow-up-local.yml`
 
@@ -41,16 +41,16 @@ The X-Road clients below are development fixtures and public in the repo.
 
 ## Examples
 
-### Local follow-up at EU-EE
+### Local follow-up at G1
 
 The `referenceIds` value is the `X-Road-Id` of a `dataset` call made just before.
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},
        "referenceIds":["5b697314-77c0-47dc-baff-3d1b8b197939"],
        "message":"Please confirm the gross weight."}'
 ```
@@ -61,21 +61,21 @@ content-type: application/json
 
 {
   "datasetId": "11111111-0000-4000-8000-000000000001",
-  "gateId": "EU-EE",
+  "gateId": "G1",
   "platformId": "mock"
 }
 ```
 
 The gate wrote two `follow_up_log` rows for this `query_id`: `PENDING`, then `DELIVERED`.
 
-### Remote follow-up: EU-EE → EU-LV
+### Remote follow-up: G1 → G2
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},
        "referenceIds":["8665317e-bf5a-4b4c-bdf7-3f399d050e6b"],
        "message":"Please confirm the gross weight."}'
 ```
@@ -86,23 +86,23 @@ content-type: application/json
 
 {
   "datasetId": "22222222-0000-4000-8000-000000000001",
-  "gateId": "EU-LV",
+  "gateId": "G2",
   "platformId": "mock"
 }
 ```
 
-The answer is the `uil` from EU-LV's FTI030 response. The round trip took 0.47 s. EU-LV's
+The answer is the `uil` from G2's FTI030 response. The round trip took 0.47 s. G2's
 `follow_up_log` has the `PENDING` and `DELIVERED` rows with `query_id` = the `X-Road-Id` of this
-call; EU-EE does not log a remote follow-up.
+call; G1 does not log a remote follow-up.
 
-### Remote follow-up: EU-LV → EU-EE
+### Remote follow-up: G2 → G1
 
 ```bash
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},
        "referenceIds":["8b055738-64a8-4eab-8bc1-7e27ee94ca6f"],
        "message":"Bitte Gewicht bestaetigen."}'
 ```
@@ -113,7 +113,7 @@ content-type: application/json
 
 {
   "datasetId": "11111111-0000-4000-8000-000000000001",
-  "gateId": "EU-EE",
+  "gateId": "G1",
   "platformId": "mock"
 }
 ```
@@ -123,9 +123,9 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},
        "referenceIds":["5b697314-77c0-47dc-baff-3d1b8b197939"],
        "message":"With a file.",
        "files":[{"fileName":"note.txt","base64Content":"aGVsbG8=","mimeType":"text/plain"}]}'
@@ -137,23 +137,23 @@ content-type: application/json
 
 {
   "datasetId": "11111111-0000-4000-8000-000000000001",
-  "gateId": "EU-EE",
+  "gateId": "G1",
   "platformId": "mock"
 }
 ```
 
 ### An authority without subsets
 
-No subset check: `EE/GOV/70000096/x` (`subsets: []`) gets `201` for the same kind of request.
+No subset check: `DEV/GOV/70000096/x` (`subsets: []`) gets `201` for the same kind of request.
 
 ### Missing fields → 400
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"message":"x"}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"message":"x"}'
 ```
 
 ```http
@@ -197,7 +197,7 @@ content-type: application/problem+json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"uil":{"gateId":"EU-XX","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"referenceIds":["r"],"message":"x"}'
 ```
@@ -231,9 +231,9 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"nope","datasetId":"11111111-0000-4000-8000-000000000001"},"referenceIds":["r"],"message":"x"}'
+  -d '{"uil":{"gateId":"G1","platformId":"nope","datasetId":"11111111-0000-4000-8000-000000000001"},"referenceIds":["r"],"message":"x"}'
 ```
 
 ```http
@@ -251,9 +251,9 @@ A `datasetId` that is not a UUID cannot be logged (`follow_up_log.dataset_reques
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"not-a-uuid"},"referenceIds":["r"],"message":"x"}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"not-a-uuid"},"referenceIds":["r"],"message":"x"}'
 ```
 
 ```http
@@ -278,7 +278,7 @@ content-type: application/json
   is not reachable through X-Road for a repeated `X-Road-Id`: the X-Road route answers `409
   DUPLICATE_REQUEST_ID` before core is called.
 - `follow_up_log.requesting_gate_id` is filled with `uil.gateId`, the destination. A follow-up
-  from EU-EE to EU-LV is stored at EU-LV with `requesting_gate_id = EU-LV`.
+  from G1 to G2 is stored at G2 with `requesting_gate_id = G2`.
   `dataset_request_id` holds `uil.datasetId`, not a dataset request id. The X-Road caller
   (authority) is not stored.
 - Differences to the contract documents: the OpenAPI document and the integration guide say

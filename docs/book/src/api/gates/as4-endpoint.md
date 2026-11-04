@@ -5,9 +5,9 @@ signed and encrypted AS4 user messages here. It answers with a signed receipt or
 
 There are two layers with the same path:
 
-`POST /services/msh` · on ruuter (EU-EE :27086, EU-LV :28086) · no credentials, header guard only · source `DSL/Ruuter/services/POST/msh.yml`, `DSL/Ruuter/services/POST/.guard.yml`
+`POST /services/msh` · on ruuter (G1 :27086, G2 :28086) · no credentials, header guard only · source `DSL/Ruuter/services/POST/msh.yml`, `DSL/Ruuter/services/POST/.guard.yml`
 
-`GET|POST /services/msh` · on edelivery (EU-EE :27081, EU-LV :28081) · no credentials, the AS4 signature authenticates the sender · source `code/edelivery/src/edelivery/EDeliveryRoutes.kt`
+`GET|POST /services/msh` · on edelivery (G1 :27081, G2 :28081) · no credentials, the AS4 signature authenticates the sender · source `code/edelivery/src/edelivery/EDeliveryRoutes.kt`
 
 Ruuter's route is a pass-through proxy: it checks the headers and the body size, then streams the
 bytes unchanged to `[#EDELIVERY_URL]/services/msh`, so the signed bytes are never re-serialised.
@@ -195,9 +195,8 @@ curl -s -i -X POST http://127.0.0.1:27086/services/msh \
 ```http
 HTTP/1.1 400 Bad Request
 content-type: application/soap+xml; charset=UTF-8
-content-length: 868
-
-<env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope"><env:Header><eb:Messaging xmlns:eb="http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/" env:mustUnderstand="true"><eb:SignalMessage><eb:MessageInfo><eb:Timestamp>2026-11-03T16:03:28.896Z</eb:Timestamp><eb:MessageId>108a1df6-3e38-4776-b1e3-ba96a407baee@EU-EE</eb:MessageId></eb:MessageInfo><eb:Error category="CONTENT" errorCode="EBMS:0004" origin="ebMS" severity="failure" shortDescription="InvalidHeader"><eb:Description xml:lang="en">InvalidHeader</eb:Description><eb:ErrorDetail>XML_PARSE_FAIL: Malformed XML</eb:ErrorDetail></eb:Error></eb:SignalMessage></eb:Messaging></env:Header><env:Body><env:Fault><env:Code><env:Value>env:Receiver</env:Value></env:Code><env:Reason><env:Text xml:lang="en">XML_PARSE_FAIL: Malformed XML</env:Text></env:Reason></env:Fault></env:Body></env:Envelope>
+content-length: 865
+<env:Envelope xmlns:env="http://www.w3.org/2003/05/soap-envelope"><env:Header><eb:Messaging xmlns:eb="http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/" env:mustUnderstand="true"><eb:SignalMessage><eb:MessageInfo><eb:Timestamp>2026-11-03T16:03:28.896Z</eb:Timestamp><eb:MessageId>108a1df6-3e38-4776-b1e3-ba96a407baee@G1</eb:MessageId></eb:MessageInfo><eb:Error category="CONTENT" errorCode="EBMS:0004" origin="ebMS" severity="failure" shortDescription="InvalidHeader"><eb:Description xml:lang="en">InvalidHeader</eb:Description><eb:ErrorDetail>XML_PARSE_FAIL: Malformed XML</eb:ErrorDetail></eb:Error></eb:SignalMessage></eb:Messaging></env:Header><env:Body><env:Fault><env:Code><env:Value>env:Receiver</env:Value></env:Code><env:Reason><env:Text xml:lang="en">XML_PARSE_FAIL: Malformed XML</env:Text></env:Reason></env:Fault></env:Body></env:Envelope>
 ```
 
 A well-formed multipart body with only one part gives the same `400`.
@@ -212,12 +211,12 @@ the same as above.
 |---|---|
 | Part 1 is a truncated envelope | `500` · `EBMS:0004` · `XML_PARSE_FAIL: Malformed XML` |
 | Envelope with all header elements, `From` = `EU-XX` (not in the registry) | `500` · `EBMS:0004` · `OTHER: Failed to process eDelivery message` |
-| `From` = `EU-LV`, no `KeyIdentifier` | `500` · `EBMS:0004` · `XML_PARSE_FAIL: Malformed XML` |
-| `From` = `EU-LV`, `KeyIdentifier` of another certificate | `500` · `EBMS:0004` · `XML_PARSE_FAIL: Malformed XML` |
-| `From` = `EU-LV`, EU-EE's own SKI, a random `CipherValue` | `500` · `EBMS:0102` · `PAYLOAD_DECRYPT_FAIL: Payload decryption failed` |
-| A correct AS4 message from EU-EE whose payload root is `<foo/>` (sent with the [send API](./send-api.md)) | `500` · `EBMS:0002` · `UNSUPPORTED_MESSAGE` (as reported by the sender's log: `reason=EBMS:0002 - UNSUPPORTED_MESSAGE`) |
+| `From` = `G2`, no `KeyIdentifier` | `500` · `EBMS:0004` · `XML_PARSE_FAIL: Malformed XML` |
+| `From` = `G2`, `KeyIdentifier` of another certificate | `500` · `EBMS:0004` · `XML_PARSE_FAIL: Malformed XML` |
+| `From` = `G2`, G1's own SKI, a random `CipherValue` | `500` · `EBMS:0102` · `PAYLOAD_DECRYPT_FAIL: Payload decryption failed` |
+| A correct AS4 message from G1 whose payload root is `<foo/>` (sent with the [send API](./send-api.md)) | `500` · `EBMS:0002` · `UNSUPPORTED_MESSAGE` (as reported by the sender's log: `reason=EBMS:0002 - UNSUPPORTED_MESSAGE`) |
 
-The receiving log line for each of them looks like this (EU-LV, the `<foo/>` case):
+The receiving log line for each of them looks like this (G2, the `<foo/>` case):
 
 ```text
 error edelivery.EDeliveryRoutes Error when processing message: audit_ref=674c1237-de67-4efe-ba67-97f688178259 reason=UNSUPPORTED_MESSAGE body_sha256=efe59d4becdf779291f2fd2ecf915a0fa87f13534d0d9e439f2d2c4c661e626f body_size_bytes=7511 content_type=multipart/related; type="application/soap+xml"; boundary="----=_Part_2ee41e83-c34d-4c21-95c5-1d095902e921" multipart_part_count=2
@@ -269,10 +268,10 @@ content-length: 144
 ### A real exchange on the wire
 
 A real AS4 message cannot be typed by hand: it has to be encrypted for the receiver and signed by
-the sender. The message below was produced by EU-EE's edelivery for an FTI019 search
+the sender. The message below was produced by G1's edelivery for an FTI019 search
 ([send API](./send-api.md), `X-Request-Id: 7246eadc-25c8-41ea-bd45-8bf80c194d22`) and captured on
-the network of EU-LV's edelivery (a raw-socket capture in a throw-away container started with
-`docker run --rm --net container:efti-lv-edelivery …`). Indentation was added for reading;
+the network of G2's edelivery (a raw-socket capture in a throw-away container started with
+`docker run --rm --net container:efti-g2-edelivery …`). Indentation was added for reading;
 on the wire each envelope is one line. Long base64 values are cut with `…`.
 
 HTTP request headers and MIME framing, as sent by the Java HTTP client:
@@ -280,7 +279,7 @@ HTTP request headers and MIME framing, as sent by the Java HTTP client:
 ```http
 POST /services/msh HTTP/1.1
 Connection: Upgrade, HTTP2-Settings
-Host: lv-edelivery:8081
+Host: g2-edelivery:8081
 HTTP2-Settings: AAEAAEAAAAIAAAAAAAMAAAAAAAQBAAAAAAUAAEAAAAYABgAA
 Transfer-encoding: chunked
 Upgrade: h2c
@@ -311,15 +310,15 @@ Part 1, the SOAP envelope:
       <eb:UserMessage>
         <eb:MessageInfo>
           <eb:Timestamp>2026-11-03T16:05:15.671Z</eb:Timestamp>
-          <eb:MessageId>7246eadc-25c8-41ea-bd45-8bf80c194d22@EU-EE</eb:MessageId>
+          <eb:MessageId>7246eadc-25c8-41ea-bd45-8bf80c194d22@G1</eb:MessageId>
         </eb:MessageInfo>
         <eb:PartyInfo>
           <eb:From>
-            <eb:PartyId type="urn:oasis:names:tc:ebcore:partyid-type:unregistered">EU-EE</eb:PartyId>
+            <eb:PartyId type="urn:oasis:names:tc:ebcore:partyid-type:unregistered">G1</eb:PartyId>
             <eb:Role>http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/initiator</eb:Role>
           </eb:From>
           <eb:To>
-            <eb:PartyId type="urn:oasis:names:tc:ebcore:partyid-type:unregistered">EU-LV</eb:PartyId>
+            <eb:PartyId type="urn:oasis:names:tc:ebcore:partyid-type:unregistered">G2</eb:PartyId>
             <eb:Role>http://docs.oasis-open.org/ebxml-msg/ebms/v3.0/ns/core/200704/responder</eb:Role>
           </eb:To>
         </eb:PartyInfo>
@@ -329,8 +328,8 @@ Part 1, the SOAP envelope:
           <eb:ConversationId>7246eadc-25c8-41ea-bd45-8bf80c194d22</eb:ConversationId>
         </eb:CollaborationInfo>
         <eb:MessageProperties>
-          <eb:Property name="originalSender" type="urn:oasis:names:tc:ebcore:partyid-type:iso6523:actorid-upis">iso6523-actorid-upis::9915:EU-EE</eb:Property>
-          <eb:Property name="finalRecipient" type="urn:oasis:names:tc:ebcore:partyid-type:iso6523:actorid-upis">iso6523-actorid-upis::9915:EU-LV</eb:Property>
+          <eb:Property name="originalSender" type="urn:oasis:names:tc:ebcore:partyid-type:iso6523:actorid-upis">iso6523-actorid-upis::9915:G1</eb:Property>
+          <eb:Property name="finalRecipient" type="urn:oasis:names:tc:ebcore:partyid-type:iso6523:actorid-upis">iso6523-actorid-upis::9915:G2</eb:Property>
         </eb:MessageProperties>
         <eb:PayloadInfo>
           <eb:PartInfo href="cid:message">
@@ -418,12 +417,12 @@ Part 1, the SOAP envelope:
 </env:Envelope>
 ```
 
-`UgTJDgdD6kHSfKNf9wN1paW9yQA=` is the SKI of EU-LV's certificate (the key the AES key is wrapped
-for), `fB2nJdhdCiqCA+4K20s0uwMVc5c=` the SKI of EU-EE's certificate (the signer). Decrypting the
-captured attachment with EU-LV's dev keystore gave a 256-bit AES key, a gzip stream whose SHA-256
+`UgTJDgdD6kHSfKNf9wN1paW9yQA=` is the SKI of G2's certificate (the key the AES key is wrapped
+for), `fB2nJdhdCiqCA+4K20s0uwMVc5c=` the SKI of G1's certificate (the signer). Decrypting the
+captured attachment with G2's dev keystore gave a 256-bit AES key, a gzip stream whose SHA-256
 is the `cid:message` digest above (`OBLS+R0d…`), and inside it the FTI019 XML.
 
-EU-LV's answer to this POST, the receipt:
+G2's answer to this POST, the receipt:
 
 ```http
 HTTP/1.1 200 OK
@@ -439,8 +438,8 @@ Content-length: 4828
       <eb:SignalMessage>
         <eb:MessageInfo>
           <eb:Timestamp>2026-11-03T16:05:15.686Z</eb:Timestamp>
-          <eb:MessageId>670945c5-4560-4150-82e8-c630f303df3c@EU-LV</eb:MessageId>
-          <eb:RefToMessageId>7246eadc-25c8-41ea-bd45-8bf80c194d22@EU-EE</eb:RefToMessageId>
+          <eb:MessageId>670945c5-4560-4150-82e8-c630f303df3c@G2</eb:MessageId>
+          <eb:RefToMessageId>7246eadc-25c8-41ea-bd45-8bf80c194d22@G1</eb:RefToMessageId>
         </eb:MessageInfo>
         <eb:Receipt>
           <ebbp:NonRepudiationInformation xmlns:ebbp="http://docs.oasis-open.org/ebxml-bp/ebbp-signals-2.0">
@@ -514,8 +513,8 @@ Content-length: 4828
 </env:Envelope>
 ```
 
-The same capture held the second exchange of the conversation: EU-LV POSTing the FTI021 answer
-(8443 bytes, `ConversationId` `7246eadc-…`) to `ee-edelivery:8081/services/msh`, and EU-EE's
+The same capture held the second exchange of the conversation: G2 POSTing the FTI021 answer
+(8443 bytes, `ConversationId` `7246eadc-…`) to `g1-edelivery:8081/services/msh`, and G1's
 4957-byte receipt.
 
 ## Notes

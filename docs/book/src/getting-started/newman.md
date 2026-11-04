@@ -12,8 +12,8 @@ on initial setup, after a change, or on a schedule (below).
 In `local/`:
 
 ```bash
-docker compose --env-file gates/ee.env run --rm newman
-docker compose --env-file gates/lv.env run --rm newman
+docker compose --env-file gates/g1.env run --rm newman
+docker compose --env-file gates/g2.env run --rm newman
 ```
 
 Newman runs inside the gate's own Compose network. It takes the test values from the gate's
@@ -53,14 +53,14 @@ empty.
 Anything after `newman` goes to Newman. Run one folder:
 
 ```bash
-docker compose --env-file gates/ee.env run --rm newman --folder "0. Health"
-docker compose --env-file gates/ee.env run --rm newman --folder "2. G2G -> peer gate (AS4 via edelivery)"
+docker compose --env-file gates/g1.env run --rm newman --folder "0. Health"
+docker compose --env-file gates/g1.env run --rm newman --folder "2. G2G -> peer gate (AS4 via edelivery)"
 ```
 
 Override a variable:
 
 ```bash
-docker compose --env-file gates/ee.env run --rm newman --env-var peer_only_plate=TST-001
+docker compose --env-file gates/g1.env run --rm newman --env-var peer_only_plate=TST-001
 ```
 
 The folder names:
@@ -86,7 +86,7 @@ CronManager. Its image is `postman/newman:6.1.3-ubuntu` with the CronManager bin
 and the job are inline in `local/compose.yaml`.
 
 ```bash
-docker compose --env-file gates/ee.env --profile test-schedule up -d test-scheduler
+docker compose --env-file gates/g1.env --profile test-schedule up -d test-scheduler
 ```
 
 | Setting | Default | Where |
@@ -106,19 +106,19 @@ curl -X POST -H 'Authorization: Bearer dev-test-scheduler-token' \
 Read the reports:
 
 ```bash
-docker run --rm -v efti-ee_test-reports:/r postgres:18 ls /r
+docker run --rm -v efti-g1_test-reports:/r postgres:18 ls /r
 # newman-run-report-2026-11-04-07-58-40-713-0.xml
 # newman-run-report-2026-11-04-07-59-10-037-0.xml
-docker run --rm -v efti-ee_test-reports:/r postgres:18 sh -c 'grep -o "<testsuites[^>]*>" /r/*.xml'
+docker run --rm -v efti-g1_test-reports:/r postgres:18 sh -c 'grep -o "<testsuites[^>]*>" /r/*.xml'
 # /r/newman-run-report-…-0.xml:<testsuites name="eFTI Gate" tests="118" time="3.283">
 ```
 
 A failed run is a failed CronManager job: CronManager logs it at WARN with the exit code
-(`docker logs efti-ee-test-scheduler`), and the JUnit file holds every failure. This was run for the
+(`docker logs efti-g1-test-scheduler`), and the JUnit file holds every failure. This was run for the
 book with `TEST_SCHEDULE='0 * * * * ?'` (every minute) and the admin API: both runs wrote a report
 with 118 tests, 0 failures, 0 errors.
 
-Stop it with `docker compose --env-file gates/ee.env --profile test-schedule stop test-scheduler`.
+Stop it with `docker compose --env-file gates/g1.env --profile test-schedule stop test-scheduler`.
 
 ## Reading a failure
 
@@ -126,7 +126,7 @@ Newman prints each failure at the end with the request it belongs to. A run with
 token:
 
 ```bash
-docker compose --env-file gates/ee.env run --rm newman \
+docker compose --env-file gates/g1.env run --rm newman \
   --folder "2. G2G -> peer gate (AS4 via edelivery)" --env-var internal_token=wrong
 ```
 
@@ -141,8 +141,8 @@ docker compose --env-file gates/ee.env run --rm newman \
 Then look at the logs of the gate that answered:
 
 ```bash
-docker compose --env-file gates/ee.env logs -f edelivery      # Ctrl-C to stop following
-docker logs --since 5m efti-lv-edelivery 2>&1 | grep -i error
+docker compose --env-file gates/g1.env logs -f edelivery      # Ctrl-C to stop following
+docker logs --since 5m efti-g2-edelivery 2>&1 | grep -i error
 ```
 
 [Troubleshooting](../reference/troubleshooting.md) lists the failures seen so far and what caused

@@ -3,7 +3,7 @@
 xml-mapper converts between the eFTI FTI XML messages and the JSON the DSL works with. It has no
 state and no database. Ruuter (core and X-Road) calls it; nothing else does.
 
-Service: xml-mapper, EU-EE `127.0.0.1:27082`, EU-LV `:28082`, inside the gate `xml-mapper:8082`.
+Service: xml-mapper, G1 `127.0.0.1:27082`, G2 `:28082`, inside the gate `xml-mapper:8082`.
 Source: `code/xml-mapper/src/Launcher.kt` and `code/xml-mapper/src/efti/*Routes.kt`.
 
 ## Common request
@@ -26,7 +26,7 @@ classes. A national subset code such as `EE05b` passes.
 
 | Status | When | Body (klite problem JSON) |
 |---|---|---|
-| 400 | JSON cannot be mapped (missing field, bad UUID) | `{"detail":"Cannot create UIL from {gateId=EU-EE}: missing platformId",…}` |
+| 400 | JSON cannot be mapped (missing field, bad UUID) | `{"detail":"Cannot create UIL from {gateId=G1}: missing platformId",…}` |
 | 400 | XML parses but lacks a part | `{"detail":"Cannot create FTI009GetCmdsRequest from {}: missing document",…}` |
 | 400 | unsupported `Content-Type` | `{"detail":"Cannot get criteria: Unsupported Content-Type: text/plain",…}` |
 | 401 | token missing or wrong | `{"detail":"Missing or invalid X-Internal-Service-Token",…,"status":401,"title":"Unauthorized"}` |
@@ -88,7 +88,7 @@ Bare criteria with the UIL headers:
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/upload/request-to-json -H "$T" -H 'Content-Type: text/xml' \
-  -H 'X-Gate-Id: EU-EE' -H 'X-Platform-Id: mock' -H 'X-Dataset-Id: 287baf20-06b0-4bf5-9697-0893c5317810' \
+  -H 'X-Gate-Id: G1' -H 'X-Platform-Id: mock' -H 'X-Dataset-Id: 287baf20-06b0-4bf5-9697-0893c5317810' \
   --data-binary '<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>DOC-E-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>'
 ```
 
@@ -96,7 +96,7 @@ curl -s -i -X POST http://127.0.0.1:27082/api/v1/upload/request-to-json -H "$T" 
 HTTP/1.1 200 OK
 Content-type: application/json; charset=UTF-8
 
-{"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"datasetId":"287baf20-06b0-4bf5-9697-0893c5317810","gateId":"EU-EE","mainTransportId":"DOC-E-001","platformId":"mock","usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>DOC-E-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"}
+{"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"datasetId":"287baf20-06b0-4bf5-9697-0893c5317810","gateId":"G1","mainTransportId":"DOC-E-001","platformId":"mock","usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>DOC-E-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"}
 ```
 
 The same body without the three headers:
@@ -115,16 +115,15 @@ Builds the FTI029 acknowledgement for an upload. Body: the UIL.
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/upload/response-to-xml -H "$T" \
   -H 'X-Request-Id: 3f1c2a8e-0000-4000-8000-00000000e001' -H 'Content-Type: application/json' \
-  -d '{"gateId":"EU-EE","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810"}'
+  -d '{"gateId":"G1","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810"}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-type: text/xml; charset=UTF-8
-Content-length: 1158
-
+Content-length: 1155
 <rsm:FTI029UploadIdentifierResponse xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI029UploadIdentifierResponse:1" xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34"><rsm:ExchangedDocumentContext>…</rsm:ExchangedDocumentContext><rsm:ExchangedDocument><ID schemeID="RFC 9562-4">46353d5c-ad4e-4b8d-bac8-c95de960b165</ID><TypeCode>029</TypeCode><StatusCode>C</StatusCode><IssueDateTime><udt:DateTimeString format="207">20261103160556Z</udt:DateTimeString></IssueDateTime><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">3f1c2a8e-0000-4000-8000-00000000e001</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-EE</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G1</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI029UploadIdentifierResponse>
 ```
 
@@ -135,7 +134,7 @@ Criteria JSON (the shape `authority/search` receives) → FTI019.
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/search/request-to-xml -H "$T" \
   -H 'X-Request-Id: 3f1c2a8e-0000-4000-8000-00000000e002' -H 'Content-Type: application/json' \
-  -d '{"mainTransportId":{"operator":"EQ","id":"LV-AB123"}}'
+  -d '{"mainTransportId":{"operator":"EQ","id":"G2-AB123"}}'
 ```
 
 ```http
@@ -144,7 +143,7 @@ Content-type: text/xml; charset=UTF-8
 Content-length: 1134
 
 <rsm:FTI019SearchIdentifierRequest …><rsm:ExchangedDocumentContext>…</rsm:ExchangedDocumentContext><rsm:ExchangedDocument><ID schemeID="RFC 9562-4">69c6afcd-6442-46ed-bfa1-b89ec2be3663</ID><TypeCode>019</TypeCode><IssueDateTime><udt:DateTimeString format="207">20261103160604Z</udt:DateTimeString></IssueDateTime><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">3f1c2a8e-0000-4000-8000-00000000e002</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
-    <rsm:EFTIIDInformation><ParameterSearchCriteria><MainCarriageTransportMeansIDParameterScope><SubtypeCode>EQ</SubtypeCode><ID>LV-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterSearchCriteria></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><ParameterSearchCriteria><MainCarriageTransportMeansIDParameterScope><SubtypeCode>EQ</SubtypeCode><ID>G2-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterSearchCriteria></rsm:EFTIIDInformation>
   </rsm:FTI019SearchIdentifierRequest>
 ```
 
@@ -196,16 +195,15 @@ Content-type: application/json; charset=UTF-8
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/search/response-to-xml -H "$T" \
   -H 'X-Request-Id: 3f1c2a8e-0000-4000-8000-00000000e002' -H 'Content-Type: application/json' \
-  -d '[{"gateId":"EU-EE","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810","mainTransportId":"DOC-E-001","xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>DOC-E-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"}]'
+  -d '[{"gateId":"G1","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810","mainTransportId":"DOC-E-001","xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>DOC-E-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"}]'
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-type: text/xml; charset=UTF-8
-Content-length: 1314
-
+Content-length: 1311
 <rsm:FTI021SearchIdentifierResponse …>…<rsm:ExchangedDocument><ID schemeID="RFC 9562-4">678483f1-90a5-4082-a558-1d4cab217073</ID><TypeCode>021</TypeCode><StatusCode>C</StatusCode>…<RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">3f1c2a8e-0000-4000-8000-00000000e002</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-EE</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID><ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>DOC-E-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G1</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID><ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>DOC-E-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI021SearchIdentifierResponse>
 ```
 
@@ -247,32 +245,31 @@ The sample sent twice, joined with `⦀`, returned 2 rows.
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/dataset/request-to-xml -H "$T" \
   -H 'X-Request-Id: 3f1c2a8e-0000-4000-8000-00000000e003' -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a"},"subsets":["EU01","EU02"]}'
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a"},"subsets":["EU01","EU02"]}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-type: text/xml; charset=UTF-8
-Content-length: 1206
-
+Content-length: 1203
 <rsm:FTI009GetCmdsRequest …>…<TypeCode>009</TypeCode>…<RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">3f1c2a8e-0000-4000-8000-00000000e003</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
     <rsm:MessageInformation><SubsetID>EU01</SubsetID><SubsetID>EU02</SubsetID></rsm:MessageInformation>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-LV</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">d82c6c61-fb5a-4eed-8b30-59b05066918a</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G2</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">d82c6c61-fb5a-4eed-8b30-59b05066918a</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI009GetCmdsRequest>
 ```
 
 Errors:
 
 ```bash
-curl … -d '{"uil":{"gateId":"EU-EE"}}'
-curl … -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"not-a-uuid"},"subsets":["EU01"]}'
+curl … -d '{"uil":{"gateId":"G1"}}'
+curl … -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"not-a-uuid"},"subsets":["EU01"]}'
 ```
 
 ```http
 HTTP/1.1 400 Bad Request
 Content-type: application/json; charset=UTF-8
 
-{"detail":"Cannot create UIL from {gateId=EU-EE}: missing platformId","instance":"/api/v1/dataset/request-to-xml","message":"Cannot create UIL from {gateId=EU-EE}: missing platformId","status":400,"title":"Bad Request"}
+{"detail":"Cannot create UIL from {gateId=G1}: missing platformId","instance":"/api/v1/dataset/request-to-xml","message":"Cannot create UIL from {gateId=G1}: missing platformId","status":400,"title":"Bad Request"}
 ```
 
 ```http
@@ -320,17 +317,16 @@ Content-type: application/json; charset=UTF-8
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/dataset/response-to-xml -H "$T" \
   -H 'X-Request-Id: 3f1c2a8e-0000-4000-8000-00000000e004' -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810"},"subsets":["EU01"],"xml":"<SpecifiedSupplyChainConsignment><PackageQuantity>120</PackageQuantity></SpecifiedSupplyChainConsignment>"}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810"},"subsets":["EU01"],"xml":"<SpecifiedSupplyChainConsignment><PackageQuantity>120</PackageQuantity></SpecifiedSupplyChainConsignment>"}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-type: text/xml; charset=UTF-8
-Content-length: 1328
-
+Content-length: 1325
 <rsm:FTI010GetCmdsResponse …>…<TypeCode>010</TypeCode><StatusCode>C</StatusCode>…</rsm:ExchangedDocument>
     <rsm:MessageInformation><SubsetID>EU01</SubsetID></rsm:MessageInformation>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-EE</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G1</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
     <rsm:SpecifiedSupplyChainConsignment><PackageQuantity>120</PackageQuantity></rsm:SpecifiedSupplyChainConsignment>
   </rsm:FTI010GetCmdsResponse>
 ```
@@ -361,17 +357,16 @@ become `AttachedSpecifiedBinaryFile`s.
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/followup/request-to-xml -H "$T" \
   -H 'X-Request-Id: 3f1c2a8e-0000-4000-8000-00000000e004' -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a"},"referenceIds":["5b0c8c55-1111-4000-8000-00000000e004"],"message":"Please show the CMR","files":[{"fileName":"note.txt","base64Content":"aGVsbG8=","mimeType":"text/plain"}]}'
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a"},"referenceIds":["5b0c8c55-1111-4000-8000-00000000e004"],"message":"Please show the CMR","files":[{"fileName":"note.txt","base64Content":"aGVsbG8=","mimeType":"text/plain"}]}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-type: text/xml; charset=UTF-8
-Content-length: 1530
-
+Content-length: 1527
 <rsm:FTI025LodgeFollowUpCommRequest …>…<TypeCode>025</TypeCode>…<ReferencedID schemeVersionID="RFC 9562-4">5b0c8c55-1111-4000-8000-00000000e004</ReferencedID><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">3f1c2a8e-0000-4000-8000-00000000e004</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
     <rsm:MessageInformation><FollowUp languageID="en">Please show the CMR</FollowUp><AttachedSpecifiedBinaryFile><FileName>note.txt</FileName><MIMECode>text/plain</MIMECode><IncludedBinaryObject format="base64Binary">aGVsbG8=</IncludedBinaryObject></AttachedSpecifiedBinaryFile></rsm:MessageInformation>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-LV</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">d82c6c61-fb5a-4eed-8b30-59b05066918a</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G2</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">d82c6c61-fb5a-4eed-8b30-59b05066918a</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI025LodgeFollowUpCommRequest>
 ```
 
@@ -399,16 +394,15 @@ UIL → FTI030 (status `C`).
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/followup/response-to-xml -H "$T" \
   -H 'X-Request-Id: 3f1c2a8e-0000-4000-8000-00000000e004' -H 'Content-Type: application/json' \
-  -d '{"gateId":"EU-EE","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810"}'
+  -d '{"gateId":"G1","platformId":"mock","datasetId":"287baf20-06b0-4bf5-9697-0893c5317810"}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-type: text/xml; charset=UTF-8
-Content-length: 1161
-
+Content-length: 1158
 <rsm:FTI030LodgeFollowUpCommResponse …>…<TypeCode>030</TypeCode><StatusCode>C</StatusCode>…</rsm:ExchangedDocument>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-EE</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G1</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">287baf20-06b0-4bf5-9697-0893c5317810</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI030LodgeFollowUpCommResponse>
 ```
 
@@ -440,15 +434,14 @@ route renders nulls.
 ```bash
 curl -s -i -X POST http://127.0.0.1:27082/api/v1/transport-means/normalize -H "$T" \
   -H 'Content-Type: application/json' \
-  -d '[{"datasetId":"22222222-0000-4000-8000-000000000001","gateId":"EU-LV","mainTransportId":"LV-AB123","platformId":"mock","xml":"<x/>"}]'
+  -d '[{"datasetId":"22222222-0000-4000-8000-000000000001","gateId":"G2","mainTransportId":"G2-AB123","platformId":"mock","xml":"<x/>"}]'
 ```
 
 ```http
 HTTP/1.1 200 OK
 Content-type: application/json; charset=UTF-8
-Content-length: 576
-
-[{"acceptanceCountry":null,"acceptanceDate":null,"carriedEquipmentCategories":null,"carriedEquipmentIds":null,"createdAt":null,"dangerousGoods":null,"deliveryCountry":null,"deliveryDate":null,"loadingCountry":null,"loadingDate":null,"mainTransportId":"LV-AB123","mainTransportType":null,"status":null,"transportMode":null,"transportRegCountry":null,"uil":{"datasetId":"22222222-0000-4000-8000-000000000001","gateId":"EU-LV","platformId":"mock"},"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":null,"usedEquipmentCountries":null,"usedEquipmentIds":null}]
+Content-length: 573
+[{"acceptanceCountry":null,"acceptanceDate":null,"carriedEquipmentCategories":null,"carriedEquipmentIds":null,"createdAt":null,"dangerousGoods":null,"deliveryCountry":null,"deliveryDate":null,"loadingCountry":null,"loadingDate":null,"mainTransportId":"G2-AB123","mainTransportType":null,"status":null,"transportMode":null,"transportRegCountry":null,"uil":{"datasetId":"22222222-0000-4000-8000-000000000001","gateId":"G2","platformId":"mock"},"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":null,"usedEquipmentCountries":null,"usedEquipmentIds":null}]
 ```
 
 A local row (from `authority/search` for TST-001) keeps its values:
@@ -456,9 +449,8 @@ A local row (from `authority/search` for TST-001) keeps its values:
 ```http
 HTTP/1.1 200 OK
 Content-type: application/json; charset=UTF-8
-Content-length: 674
-
-[{"acceptanceCountry":"EE","acceptanceDate":"2026-11-01T00:00:00Z","carriedEquipmentCategories":null,"carriedEquipmentIds":null,"createdAt":"2026-11-03T12:03:37.807711Z","dangerousGoods":"1","deliveryCountry":"LV","deliveryDate":"2026-11-02T00:00:00Z","loadingCountry":"EE","loadingDate":"2026-11-01T00:00:00Z","mainTransportId":"TST-001","mainTransportType":"31","status":"ACTIVE","transportMode":"3","transportRegCountry":"EE","uil":{"datasetId":"11111111-0000-4000-8000-000000000001","gateId":"EU-EE","platformId":"mock"},"unloadingCountry":"LV","unloadingDate":"2026-11-02T00:00:00Z","usedEquipmentCategories":null,"usedEquipmentCountries":null,"usedEquipmentIds":null}]
+Content-length: 671
+[{"acceptanceCountry":"EE","acceptanceDate":"2026-11-01T00:00:00Z","carriedEquipmentCategories":null,"carriedEquipmentIds":null,"createdAt":"2026-11-03T12:03:37.807711Z","dangerousGoods":"1","deliveryCountry":"LV","deliveryDate":"2026-11-02T00:00:00Z","loadingCountry":"EE","loadingDate":"2026-11-01T00:00:00Z","mainTransportId":"TST-001","mainTransportType":"31","status":"ACTIVE","transportMode":"3","transportRegCountry":"EE","uil":{"datasetId":"11111111-0000-4000-8000-000000000001","gateId":"G1","platformId":"mock"},"unloadingCountry":"LV","unloadingDate":"2026-11-02T00:00:00Z","usedEquipmentCategories":null,"usedEquipmentCountries":null,"usedEquipmentIds":null}]
 ```
 
 ## Without the token

@@ -1,0 +1,7 @@
+# Opt-in test data of gate G2 of the local gate network. Not included by db.changelog-master.yaml,
+# so a normal `update` never loads it. Loaded by the stack's own `liquibase-seed` run
+# (local/README.md).
+databaseChangeLog:
+  - include:
+      file: test-consignments-g2.sql
+      relativeToChangelogFile: true

@@ -3,7 +3,7 @@
 The `users` table is the list of gate administrators. There are no roles: an active row is full
 admin access. These routes list, create, change, soft-delete users and revoke their tokens.
 
-All routes are on ruuter (EU-EE :27086, EU-LV :28086) behind the [admin guard](./index.md#the-admin-guard)
+All routes are on ruuter (G1 :27086, G2 :28086) behind the [admin guard](./index.md#the-admin-guard)
 (`DSL/Ruuter/admin/.guard.yml`). Get `$TOKEN` with [dev-login](./auth.md#post-authdev-login).
 
 | Route | Purpose |

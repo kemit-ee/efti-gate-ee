@@ -180,8 +180,8 @@ Captured on the local stack.
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -208,12 +208,12 @@ x-trace-id: 7278dc93f849895327ae1acd9435e794
 
 ### 401 UNAUTHORIZED
 
-X-Road, no `X-Road-Client` (also for a malformed one such as `EE/GOV/`):
+X-Road, no `X-Road-Client` (also for a malformed one such as `DEV/GOV/`):
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -228,7 +228,7 @@ x-trace-id: 3f4df3f01e6978170cbc3f30f151bda4
 Core, no `X-Internal-Service-Token`:
 
 ```bash
-curl -i "http://127.0.0.1:27086/efti/api/v1/authority/dataset/EU-EE/mock/11111111-0000-4000-8000-000000000001?subsets=EU01"
+curl -i "http://127.0.0.1:27086/efti/api/v1/authority/dataset/G1/mock/11111111-0000-4000-8000-000000000001?subsets=EU01"
 ```
 
 ```http
@@ -285,7 +285,7 @@ x-trace-id: 0f23641cc13319baebd924c33cb3616b
 
 ### 403 FORBIDDEN
 
-Client that is no registered authority (`X-Road-Client: EE/GOV/12345678/x`):
+Client that is no registered authority (`X-Road-Client: DEV/GOV/12345678/x`):
 
 ```http
 HTTP/1.1 403 Forbidden
@@ -296,7 +296,7 @@ x-trace-id: fd3060a2cd2033c04823c326e7b52d40
 {"code":"FORBIDDEN","detail":"The X-Road client does not resolve to an active competent authority.","status":403,"title":"Forbidden","type":"https://api.efti.ee/errors/forbidden"}
 ```
 
-Registry code held by two authorities (`EE/GOV/70000091/x`):
+Registry code held by two authorities (`DEV/GOV/70000091/x`):
 
 ```http
 HTTP/1.1 403 Forbidden
@@ -311,9 +311,9 @@ x-trace-id: 3e09c6970a4777ff45d1910ee3f3c215
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01","EU06","EU06"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01","EU06","EU06"]}'
 ```
 
 ```http
@@ -405,7 +405,7 @@ content-type: application/problem+json
 
 ```bash
 curl -i -X POST http://127.0.0.1:27088/developer/v1/transport-means \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{"identifier":"123ABC","scope":"allgates"}'
 ```
 
@@ -424,7 +424,7 @@ A UIL naming a gate that is not in the registry:
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"uil":{"gateId":"EU-XX","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```

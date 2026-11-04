@@ -5,12 +5,12 @@ limited to the requested eFTI subsets. The gate first checks that every requeste
 the authority's `subsets`. If the UIL names this gate, the gate asks the platform. If it names
 another gate, the gate sends FTI009 over AS4 to that gate, which asks its platform.
 
-`POST /xroad/provide/v1/dataset` · on ruuter-xroad (EU-EE :27087, EU-LV :28087) · X-Road guard +
+`POST /xroad/provide/v1/dataset` · on ruuter-xroad (G1 :27087, G2 :28087) · X-Road guard +
 subset check · source `DSL/Ruuter-xroad/xroad/POST/provide/v1/dataset.yml`, forwarding to
 `DSL/Ruuter/efti/POST/api/v1/authority/dataset.yml`
 
 The X-Road clients below are development fixtures and public in the repo.
-`EE/GOV/70000093/ants` holds `EU01`, `EU02`.
+`DEV/GOV/70000093/ants` holds `EU01`, `EU02`.
 
 ## Request
 
@@ -23,7 +23,7 @@ The X-Road clients below are development fixtures and public in the repo.
 | Body field | Required | Type | Meaning / validation |
 |---|---|---|---|
 | `uil` | yes | object | `{gateId, platformId, datasetId}`, usually taken from a `search` or `transport-means` row |
-| `uil.gateId` | yes | string | `EU-EE`, `EU-LV`, … If it is not this gate's id, the request goes to that gate. |
+| `uil.gateId` | yes | string | `G1`, `G2`, … If it is not this gate's id, the request goes to that gate. |
 | `uil.platformId` | yes | string | platform id in the registry of the gate that holds the dataset |
 | `uil.datasetId` | yes | string | the platform's dataset id (a UUID) |
 | `subsets` | yes | array of strings, at least one | `EU01`…`EU07`; each must be in the authority's `subsets` |
@@ -60,14 +60,14 @@ Core's answers behind a `502`:
 
 ## Examples
 
-### Local dataset at EU-EE
+### Local dataset at G1
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -91,7 +91,7 @@ content-type: application/json
   "subsets": ["EU01"],
   "uil": {
     "datasetId": "11111111-0000-4000-8000-000000000001",
-    "gateId": "EU-EE",
+    "gateId": "G1",
     "platformId": "mock"
   },
   "xml": "<SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:…"
@@ -121,14 +121,14 @@ The content comes from the `mock` platform (`DSL/Ruuter/mock-platform/GET/v1/dat
 serves the same fixture for every dataset id. That is why the plate is `MOCK-PLATE-1` and not
 `TST-001`. [Dataset content (FTI010)](../../data/dataset-fields.md) explains `consignment`.
 
-### Remote dataset: EU-EE asks EU-LV
+### Remote dataset: G1 asks G2
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01","EU02"]}'
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01","EU02"]}'
 ```
 
 ```http
@@ -145,14 +145,14 @@ content-type: application/json
   "subsets": ["EU01", "EU02"],
   "uil": {
     "datasetId": "22222222-0000-4000-8000-000000000001",
-    "gateId": "EU-LV",
+    "gateId": "G2",
     "platformId": "mock"
   },
   "xml": "<SpecifiedSupplyChainConsignment xmlns:udt=\"urn:eu:move:eFTI:data:stan…"
 }
 ```
 
-The round trip (FTI009 → EU-LV → mock platform → FTI010 → EU-EE) took 0.22 s. The remote
+The round trip (FTI009 → G2 → mock platform → FTI010 → G1) took 0.22 s. The remote
 `xml` is cut out of the FTI010 message:
 
 ```xml
@@ -163,14 +163,14 @@ The round trip (FTI009 → EU-LV → mock platform → FTI010 → EU-EE) took 0.
   </MainCarriageLogisticsTransportMovement></SpecifiedSupplyChainConsignment>
 ```
 
-### Remote dataset: EU-LV asks EU-EE
+### Remote dataset: G2 asks G1
 
 ```bash
 curl -s -X POST http://127.0.0.1:28087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -180,7 +180,7 @@ content-type: application/json
 {
   "consignment": { …same as above… },
   "subsets": ["EU01"],
-  "uil": {"datasetId": "11111111-0000-4000-8000-000000000001", "gateId": "EU-EE", "platformId": "mock"},
+  "uil": {"datasetId": "11111111-0000-4000-8000-000000000001", "gateId": "G1", "platformId": "mock"},
   "xml": "<SpecifiedSupplyChainConsignment xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><GrossWeightMeasure …"
 }
 ```
@@ -190,9 +190,9 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01","EU06"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01","EU06"]}'
 ```
 
 ```http
@@ -213,16 +213,16 @@ content-type: application/json
 
 The request is denied as a whole; the gate does not narrow it to `EU01`. `"subsets":["EU09"]`
 (not a real subset) gives `"deniedSubsets": ["EU09"]`. An authority with no subsets
-(`EE/GOV/70000096/x`) gets `"deniedSubsets": ["EU01"], "permittedSubsets": []`.
+(`DEV/GOV/70000096/x`) gets `"deniedSubsets": ["EU01"], "permittedSubsets": []`.
 
 ### Missing subsets → 400
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":[]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":[]}'
 ```
 
 ```http
@@ -245,7 +245,7 @@ Without the `subsets` key: the same answer.
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{}'
 ```
 
@@ -273,10 +273,10 @@ rejected by the engine:
 
 ```bash
 ID=$(cat /proc/sys/kernel/random/uuid)
-BODY='{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+BODY='{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 for i in 1 2; do
   curl -s -o /dev/null -w '%{http_code}\n' -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-    -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+    -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
     -H "X-Road-Id: $ID" -d "$BODY"
 done
 ```
@@ -305,7 +305,7 @@ content-type: application/problem+json
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"uil":{"gateId":"EU-XX","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
@@ -338,9 +338,9 @@ content-type: application/json
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"nope","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"nope","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -362,9 +362,9 @@ content-type: application/json
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"nope","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G2","platformId":"nope","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -376,7 +376,7 @@ content-type: application/json
   "coreResponse": {
     "detail": {
       "detail": "No data received after 1m",
-      "instance": "/api/v1/send/EU-LV",
+      "instance": "/api/v1/send/G2",
       "message": "No data received after 1m",
       "status": 504,
       "title": "Gateway Timeout"
@@ -395,22 +395,22 @@ content-type: application/json
 
 ```bash
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"99999999-0000-4000-8000-000000000009"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"99999999-0000-4000-8000-000000000009"},"subsets":["EU01"]}'
 ```
 
 ```json
 {
   "consignment": { …"Id": "MOCK-PLATE-1"… },
   "subsets": ["EU01"],
-  "uil": {"datasetId": "99999999-0000-4000-8000-000000000009", "gateId": "EU-EE", "platformId": "mock"},
+  "uil": {"datasetId": "99999999-0000-4000-8000-000000000009", "gateId": "G1", "platformId": "mock"},
   "xml": "<SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:…"
 }
 ```
 
 The gate does not check that it holds an identifier row for the dataset; it asks the platform,
-and the mock platform answers every id. The same happens for `gateId: "EU-LV"` and for a
+and the mock platform answers every id. The same happens for `gateId: "G2"` and for a
 `datasetId` that is not a UUID (`"not-a-uuid"`) or missing.
 
 ## Notes
@@ -419,8 +419,8 @@ and the mock platform answers every id. The same happens for `gateId: "EU-LV"` a
   platform id, and `DSL/Ruuter/efti/POST/api/v1/dataset-local.yml` treats every status ≥ 300 as
   "Platform lookup failed (data layer unavailable)". Core then returns it with status `404`. The
   `PLATFORM_NOT_FOUND` branch is only reached for a platform that exists but is not `ONLINE`.
-- **An unknown platform at the other gate costs one minute.** EU-LV does not answer the FTI009, so
-  EU-EE's edelivery waits 60 s and returns `504`.
+- **An unknown platform at the other gate costs one minute.** G2 does not answer the FTI009, so
+  G1's edelivery waits 60 s and returns `504`.
 - `uil.platformId` and `uil.datasetId` are not validated. A real platform decides what to do with
   an unknown id; the mock platform returns its fixture.
 - The X-Road route accepts any string as a subset as long as the authority holds it. Core's

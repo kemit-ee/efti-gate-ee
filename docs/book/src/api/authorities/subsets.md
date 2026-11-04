@@ -4,7 +4,7 @@ Returns the eFTI subsets the calling organisation may request. The registry code
 `X-Road-Client`, so a caller cannot ask about another organisation. One call covers all seven
 subsets; cache the answer and decide locally which `dataset` requests you can make.
 
-`GET /xroad/provide/v1/subsets` · on ruuter-xroad (EU-EE :27087, EU-LV :28087) · X-Road guard ·
+`GET /xroad/provide/v1/subsets` · on ruuter-xroad (G1 :27087, G2 :28087) · X-Road guard ·
 source `DSL/Ruuter-xroad/xroad/GET/provide/v1/subsets.yml`
 
 The X-Road clients below are development fixtures and public in the repo.
@@ -31,11 +31,11 @@ No query parameters, no body.
 
 ## Examples
 
-### EU01 only, at EU-EE
+### EU01 only, at G1
 
 ```bash
 curl -i http://127.0.0.1:27087/xroad/provide/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
@@ -50,11 +50,11 @@ content-type: application/json
 }
 ```
 
-### EU01 and EU02, at EU-LV
+### EU01 and EU02, at G2
 
 ```bash
 curl -i http://127.0.0.1:28087/xroad/provide/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
@@ -73,7 +73,7 @@ content-type: application/json
 
 ```bash
 curl -i http://127.0.0.1:27087/xroad/provide/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/70000096/x' \
+  -H 'X-Road-Client: DEV/GOV/70000096/x' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
@@ -92,7 +92,7 @@ content-type: application/json
 
 ```bash
 curl -i http://127.0.0.1:27087/xroad/provide/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/99999999/x' \
+  -H 'X-Road-Client: DEV/GOV/99999999/x' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
@@ -109,14 +109,14 @@ content-type: application/problem+json
 }
 ```
 
-`EE/GOV/70000091/x` (two authorities with that code) gives `403 FORBIDDEN` with the
+`DEV/GOV/70000091/x` (two authorities with that code) gives `403 FORBIDDEN` with the
 "registry misconfiguration" detail, as on [echo](./echo.md).
 
 ### Bad headers
 
 ```bash
 curl -i http://127.0.0.1:27087/xroad/provide/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' -H 'X-Road-Id: 123'
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' -H 'X-Road-Id: 123'
 ```
 
 ```http

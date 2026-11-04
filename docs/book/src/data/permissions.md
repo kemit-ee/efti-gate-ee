@@ -20,13 +20,13 @@ and the difference is listed under [Differences from the spec](#differences-from
 
 Local dev values (public in the repository): internal token `dev-internal-service-token-change-me`,
 ops token `dev-archive-ops-token-change-me`, platform key `mock-secret-key`, ReSql token
-`dev-resql-internal-token-change-me`, X-Road clients `EE/GOV/70000099/testSubsystem` and
-`EE/GOV/70000093/ants`, admin via dev-login for `60001019906`.
+`dev-resql-internal-token-change-me`, X-Road clients `DEV/GOV/70000099/testSubsystem` and
+`DEV/GOV/70000093/ants`, admin via dev-login for `60001019906`.
 
 ## The matrix
 
 ✅ allowed · ❌ refused (status in brackets) · – not applicable.
-"Ports" are the local EU-EE host ports; EU-LV is +1000.
+"Ports" are the local G1 host ports; G2 is +1000.
 
 ### ruuter (core, :27086)
 
@@ -111,7 +111,7 @@ No registry lookup; see [Developer mock](../api/authorities/developer-mock.md).
 
 ## Examples
 
-Each credential is refused where it does not belong. All run against EU-EE.
+Each credential is refused where it does not belong. All run against G1.
 
 Admin JWT on the gate-internal authority API:
 
@@ -178,7 +178,7 @@ content-length: 159
 edelivery's send API without the internal token:
 
 ```bash
-curl -s -i -X POST http://127.0.0.1:27081/api/v1/send/EU-LV -d '<x/>'
+curl -s -i -X POST http://127.0.0.1:27081/api/v1/send/G2 -d '<x/>'
 ```
 
 ```http
@@ -186,12 +186,12 @@ HTTP/1.1 401 Unauthorized
 Transfer-encoding: chunked
 Content-type: application/json; charset=UTF-8
 
-{"detail":"Missing or invalid X-Internal-Service-Token","instance":"/api/v1/send/EU-LV","message":"Missing or invalid X-Internal-Service-Token","status":401,"title":"Unauthorized"}
+{"detail":"Missing or invalid X-Internal-Service-Token","instance":"/api/v1/send/G2","message":"Missing or invalid X-Internal-Service-Token","status":401,"title":"Unauthorized"}
 ```
 
 Status codes checked the same way (`curl -o /dev/null -w '%{http_code}'`): `GET /efti/api/v1/test/lubatud`
 200, `GET /efti/api/v1/status` without token 401, `GET /xroad/provide/v1/subsets` without headers
-401, with `EE/GOV/70000099/testSubsystem` 200, with unknown member `12345678` 403,
+401, with `DEV/GOV/70000099/testSubsystem` 200, with unknown member `12345678` 403,
 `GET /xroad/provide/openapi` 200, `POST /services/msh` on ruuter with `application/json` 415,
 `GET /mock-platform/v1/dataset/…` without key 401, `POST /mock-platform/health` 200, xml-mapper
 `/api/v1/` without token 401, ReSql `/efti/get_users` without token 401, registry `/platforms.json`

@@ -13,8 +13,8 @@ In this gate, FTI019 is sent by the cross-gate fan-out of an authority search
 
 ## FTI019SearchIdentifierRequest
 
-This request was built by EU-EE's xml-mapper from `{"mainTransportId":{"id":"LV-AB123","operator":"EQ"}}`
-and sent to EU-LV (`X-Request-Id: 78ce1c60-05ca-4708-a022-7504a9f82a05`). Indentation added; the
+This request was built by G1's xml-mapper from `{"mainTransportId":{"id":"G2-AB123","operator":"EQ"}}`
+and sent to G2 (`X-Request-Id: 78ce1c60-05ca-4708-a022-7504a9f82a05`). Indentation added; the
 gate writes it on one line plus two indented lines.
 
 ```xml
@@ -41,7 +41,7 @@ gate writes it on one line plus two indented lines.
     <ParameterSearchCriteria>
       <MainCarriageTransportMeansIDParameterScope>
         <SubtypeCode>EQ</SubtypeCode>
-        <ID>LV-AB123</ID>
+        <ID>G2-AB123</ID>
       </MainCarriageTransportMeansIDParameterScope>
     </ParameterSearchCriteria>
   </rsm:EFTIIDInformation>
@@ -90,7 +90,7 @@ sends it to a peer it becomes `MainCarriageTransportMeansIDParameterScope`, so e
 matched only by the gate's own register. What each criterion matches in the register is in
 [Search criteria](../../data/search-criteria.md).
 
-Two criteria give, for example (EU-EE, `{"mainTransportId":{"id":"TST-001"},"deliveryCountry":{"country":"LV"}}`):
+Two criteria give, for example (G1, `{"mainTransportId":{"id":"TST-001"},"deliveryCountry":{"country":"LV"}}`):
 
 ```xml
 <rsm:EFTIIDInformation><ParameterSearchCriteria><DeliveryCountryParameterScope><SubtypeCode>EQ</SubtypeCode><CountryID>LV</CountryID></DeliveryCountryParameterScope><MainCarriageTransportMeansIDParameterScope><SubtypeCode>EQ</SubtypeCode><ID>TST-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterSearchCriteria></rsm:EFTIIDInformation>
@@ -100,7 +100,7 @@ The elements are always written in the order of the table above.
 
 ## FTI021SearchIdentifierResponse
 
-EU-LV's answer to the request above, as returned by EU-EE's send API (indentation added):
+G2's answer to the request above, as returned by G1's send API (indentation added):
 
 ```xml
 <rsm:FTI021SearchIdentifierResponse xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI021SearchIdentifierResponse:1" xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
@@ -125,12 +125,12 @@ EU-LV's answer to the request above, as returned by EU-EE's send API (indentatio
   </rsm:ExchangedDocument>
   <rsm:EFTIIDInformation>
     <UniqueIDSetUniqueIDSet>
-      <GateID>EU-LV</GateID>
+      <GateID>G2</GateID>
       <PlatformID>mock</PlatformID>
       <DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID>
       <ParameterIDSetCriteria>
         <MainCarriageTransportMeansIDParameterScope>
-          <ID>LV-AB123</ID>
+          <ID>G2-AB123</ID>
         </MainCarriageTransportMeansIDParameterScope>
       </ParameterIDSetCriteria>
     </UniqueIDSetUniqueIDSet>
@@ -151,14 +151,14 @@ EU-LV's answer to the request above, as returned by EU-EE's send API (indentatio
 ### No consignments found
 
 When nothing matches, the answer has no `UniqueIDSetUniqueIDSet` and an `IncludedNote` with
-`ContentCode` `404`. This is EU-LV's answer to a search for `TST-002`, which only EU-EE has:
+`ContentCode` `404`. This is G2's answer to a search for `TST-002`, which only G1 has:
 
 ```bash
 RID=$(cat /proc/sys/kernel/random/uuid)
 T='X-Internal-Service-Token: dev-internal-service-token-change-me'
 curl -s http://127.0.0.1:27082/api/v1/search/request-to-xml -H "$T" -H "X-Request-Id: $RID" \
   -H 'Content-Type: application/json' -d '{"mainTransportId":{"id":"TST-002","operator":"EQ"}}' > fti019-empty.xml
-curl -s -i http://127.0.0.1:27081/api/v1/send/EU-LV -H "$T" -H "X-Request-Id: $RID" \
+curl -s -i http://127.0.0.1:27081/api/v1/send/G2 -H "$T" -H "X-Request-Id: $RID" \
   -H 'Content-Type: text/xml' --data-binary @fti019-empty.xml
 ```
 

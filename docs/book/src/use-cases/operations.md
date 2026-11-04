@@ -25,7 +25,7 @@ flowchart LR
 1. Probe every service of both gates:
 
    ```bash
-   for g in "EU-EE 27" "EU-LV 28"; do
+   for g in "G1 27" "G2 28"; do
      set -- $g
      for u in "$2086/efti/health/ready" "$2087/xroad/health/ready" "$2081/health" \
               "$2082/health" "$2090/health" "$2080/health.json"; do
@@ -36,18 +36,18 @@ flowchart LR
    ```
 
    ```text
-   EU-EE  27086/efti/health/ready      200
-   EU-EE  27087/xroad/health/ready     200
-   EU-EE  27081/health                 200
-   EU-EE  27082/health                 200
-   EU-EE  27090/health                 200
-   EU-EE  27080/health.json            200
-   EU-LV  28086/efti/health/ready      200
-   EU-LV  28087/xroad/health/ready     200
-   EU-LV  28081/health                 200
-   EU-LV  28082/health                 200
-   EU-LV  28090/health                 200
-   EU-LV  28080/health.json            200
+   G1  27086/efti/health/ready      200
+   G1  27087/xroad/health/ready     200
+   G1  27081/health                 200
+   G1  27082/health                 200
+   G1  27090/health                 200
+   G1  27080/health.json            200
+   G2  28086/efti/health/ready      200
+   G2  28087/xroad/health/ready     200
+   G2  28081/health                 200
+   G2  28082/health                 200
+   G2  28090/health                 200
+   G2  28080/health.json            200
    ```
 
    `/efti/health/ready` and `/xroad/health/ready` answer `503 "Database unavailable"` when the
@@ -66,7 +66,7 @@ flowchart LR
      "gates": 2,
      "platforms": 2,
      "authorities": 10,
-     "trustViewGeneration": "sha256:2ff733ab1a61dc1bfae482b79f5b399a01d8b97388719ae448763deef9bbbf75"
+     "trustViewGeneration": "sha256:234763487465da2967dbd0518722fe11d969b1142052cd9edd2c42eb77087b84"
    }
    ```
 
@@ -77,7 +77,7 @@ flowchart LR
    `0` here fires the `NoOnlineEdeliveryPeers` alert in a deployment: edelivery has no one to talk to.
 
 3. Prove the full path end to end with one cheap call per gate, e.g. an authority search for a
-   local identifier ([Core authority API](../api/internal/core-authority.md#local-hit-tst-001-on-eu-ee)),
+   local identifier ([Core authority API](../api/internal/core-authority.md#local-hit-tst-001-on-g1)),
    or run the Postman folder **0. Health** ([Verify with Postman](../getting-started/postman.md)).
 
 ## Find why a request failed
@@ -96,7 +96,7 @@ You can also choose the trace id yourself: Ruuter takes an incoming `traceparent
 
 ### Example 1: a 404 on a dataset request
 
-The request asked EU-EE for a dataset on a platform `nope`:
+The request asked G1 for a dataset on a platform `nope`:
 
 ```http
 HTTP/1.1 404 Not Found
@@ -110,7 +110,7 @@ content-length: 59
 The Ruuter log shows each DSL step:
 
 ```bash
-docker logs --since 1h efti-ee-ruuter 2>&1 | grep -F 't=ca3fcecc'
+docker logs --since 1h efti-g1-ruuter 2>&1 | grep -F 't=ca3fcecc'
 ```
 
 ```text
@@ -134,7 +134,7 @@ data layer.
 `x-trace-id: 58afb798cd810fe94cff8b996669e36a`. ReSql logs the SQL error under the same id:
 
 ```bash
-docker logs --since 1h efti-ee-resql 2>&1 | grep -F 58afb798cd810fe94cff8b996669e36a
+docker logs --since 1h efti-g1-resql 2>&1 | grep -F 58afb798cd810fe94cff8b996669e36a
 ```
 
 ```text
@@ -148,38 +148,38 @@ The second line is the `FAILED` row in `jobs_execution_log`.
 
 ```mermaid
 flowchart TD
-  auth[authority] --> eer["EE ruuter authority/search (X-Request-Id R)"]
-  eer -- "trace.id = R" --> eexm["EE xml-mapper search/request-to-xml"]
-  eer -- "detached" --> eeed["EE edelivery send/EU-LV"]
-  eeed -- "AS4" --> lved["LV edelivery /services/msh (trace.id = R)"]
-  lved --> lvxm1["LV xml-mapper request-to-json"]
-  lved --> lvru["LV ruuter consignments/search-xml"]
-  lved --> lvxm2["LV xml-mapper response-to-xml"]
+  auth[authority] --> eer["G1 ruuter authority/search (X-Request-Id R)"]
+  eer -- "trace.id = R" --> eexm["G1 xml-mapper search/request-to-xml"]
+  eer -- "detached" --> eeed["G1 edelivery send/G2"]
+  eeed -- "AS4" --> lved["G2 edelivery /services/msh (trace.id = R)"]
+  lved --> lvxm1["G2 xml-mapper request-to-json"]
+  lved --> lvru["G2 ruuter consignments/search-xml"]
+  lved --> lvxm2["G2 xml-mapper response-to-xml"]
   lved -- "AS4 FTI021" --> eeed
-  eer -- "trace.id = R" --> eexm2["EE xml-mapper search/response-to-json"]
+  eer -- "trace.id = R" --> eexm2["G1 xml-mapper search/response-to-json"]
 ```
 
 One `X-Request-Id` follows the request through both gates:
 
 ```bash
 R=1a72acca-31ca-436b-ab4c-73241d456b78
-for c in efti-ee-edelivery efti-ee-xml-mapper efti-lv-edelivery efti-lv-xml-mapper; do
+for c in efti-g1-edelivery efti-g1-xml-mapper efti-g2-edelivery efti-g2-xml-mapper; do
   echo "== $c"; docker logs --since 1h $c 2>&1 | grep -F "$R"
 done
 ```
 
 ```text
-== efti-ee-edelivery
-{"@timestamp":"2026-11-03T16:02:44.414Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78","log.level":"info","log.logger":"edelivery.EDeliveryClient","message":"Sending message to http://lv-edelivery:8081/services/msh: conversationId=EU-LV:1a72acca-31ca-436b-ab4c-73241d456b78:EU-EE payload_size_bytes=1134",…}
-{"@timestamp":"2026-11-03T16:02:44.427Z",…,"message":"eDelivery accepted message to http://lv-edelivery:8081/services/msh: status=200, conversationId=EU-LV:1a72acca-31ca-436b-ab4c-73241d456b78:EU-EE",…}
-{"@timestamp":"2026-11-03T16:02:44.460Z",…,"log.logger":"edelivery.EDeliveryRoutes","message":"Handling 'FTI021SearchIdentifierResponse' from EU-LV:1a72acca-31ca-436b-ab4c-73241d456b78:EU-EE",…}
-== efti-ee-xml-mapper
+== efti-g1-edelivery
+{"@timestamp":"2026-11-03T16:02:44.414Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78","log.level":"info","log.logger":"edelivery.EDeliveryClient","message":"Sending message to http://g2-edelivery:8081/services/msh: conversationId=G2:1a72acca-31ca-436b-ab4c-73241d456b78:G1 payload_size_bytes=1134",…}
+{"@timestamp":"2026-11-03T16:02:44.427Z",…,"message":"eDelivery accepted message to http://g2-edelivery:8081/services/msh: status=200, conversationId=G2:1a72acca-31ca-436b-ab4c-73241d456b78:G1",…}
+{"@timestamp":"2026-11-03T16:02:44.460Z",…,"log.logger":"edelivery.EDeliveryRoutes","message":"Handling 'FTI021SearchIdentifierResponse' from G2:1a72acca-31ca-436b-ab4c-73241d456b78:G1",…}
+== efti-g1-xml-mapper
 {"@timestamp":"2026-11-03T16:02:44.394Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.24.0.7 POST /api/v1/search/request-to-xml: 200 in 1 ms - null",…}
 {"@timestamp":"2026-11-03T16:02:44.475Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.24.0.7 POST /api/v1/search/response-to-json: 200 in 1 ms - null",…}
-== efti-lv-edelivery
-{"@timestamp":"2026-11-03T16:02:44.424Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"Handling 'FTI019SearchIdentifierRequest' from EU-EE:1a72acca-31ca-436b-ab4c-73241d456b78:EU-LV",…}
-{"@timestamp":"2026-11-03T16:02:44.447Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78handler",…,"message":"POST http://ruuter:8086/efti/api/v1/consignments/search-xml?gateId=EU-LV in 20ms - 200",…}
-== efti-lv-xml-mapper
+== efti-g2-edelivery
+{"@timestamp":"2026-11-03T16:02:44.424Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"Handling 'FTI019SearchIdentifierRequest' from G1:1a72acca-31ca-436b-ab4c-73241d456b78:G2",…}
+{"@timestamp":"2026-11-03T16:02:44.447Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78handler",…,"message":"POST http://ruuter:8086/efti/api/v1/consignments/search-xml?gateId=G2 in 20ms - 200",…}
+== efti-g2-xml-mapper
 {"@timestamp":"2026-11-03T16:02:44.433Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.25.0.7 POST /api/v1/search/request-to-json: 200 in 1 ms - null",…}
 {"@timestamp":"2026-11-03T16:02:44.444Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.25.0.7 POST /api/v1/search/response-to-xml: 200 in 1 ms - null",…}
 ```
@@ -266,7 +266,7 @@ flowchart LR
 4. Check the job log:
 
    ```bash
-   docker exec efti-ee-database psql -U efti efti -c \
+   docker exec efti-g1-database psql -U efti efti -c \
      "select job_name,status,details,finished_at from jobs_execution_log order by finished_at desc limit 3"
    ```
 

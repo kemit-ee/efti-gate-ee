@@ -50,7 +50,7 @@ The platform must limit the content to the requested subsets. The gate does not 
 A request from a peer gate is not checked by this gate, so `subsets` can be empty or hold codes the
 platform does not know. See [eFTI subsets](../../data/subsets.md).
 
-Real call, captured in the EU-EE Ruuter log while `dataset-local` ran:
+Real call, captured in the G1 Ruuter log while `dataset-local` ran:
 
 ```text
 16:04:51.812 INFO  [t=18d3a15a mock-platform] ⏹ GET /mock-platform/v1/dataset/803dab72-dc75-4879-8386-50127588196b 200 6.6ms  from 172.24.0.7
@@ -71,7 +71,7 @@ POST <baseUrl>/v1/dataset/{datasetId}/follow-up
 
 ```json
 {
-  "uil": { "gateId": "EU-EE", "platformId": "mock", "datasetId": "803dab72-dc75-4879-8386-50127588196b" },
+  "uil": { "gateId": "G1", "platformId": "mock", "datasetId": "803dab72-dc75-4879-8386-50127588196b" },
   "referenceIds": ["c9243fb0-3690-4434-9309-4b8d75174d47"],
   "message": "Please send the CMR scan."
 }
@@ -84,7 +84,7 @@ gets a `FAILED` row with reason `forward_status_<status>`.
 Real call (mock platform log):
 
 ```text
-16:06:52.118 INFO  [t=5d8b4d3a mock-platform] ▸ log_request (log) → msg="Follow-up request for datasetId=803dab72-dc75-4879-8386-50127588196b: {"message":"Please send the CMR scan.","referenceIds":["c9243fb0-3690-4434-9309-4b8d75174d47"],"uil":{"datasetId":"803dab72-…","gateId":"EU-EE","platformId":"mo…"
+16:06:52.118 INFO  [t=5d8b4d3a mock-platform] ▸ log_request (log) → msg="Follow-up request for datasetId=803dab72-dc75-4879-8386-50127588196b: {"message":"Please send the CMR scan.","referenceIds":["c9243fb0-3690-4434-9309-4b8d75174d47"],"uil":{"datasetId":"803dab72-…","gateId":"G1","platformId":"mo…"
 16:06:52.119 INFO  [t=5d8b4d3a mock-platform] ⏹ POST /mock-platform/v1/dataset/803dab72-dc75-4879-8386-50127588196b/follow-up 201 8.0ms  from 172.24.0.7
 ```
 
@@ -150,9 +150,9 @@ The X-Road layer then answers `502 GATEWAY_UNAVAILABLE` and carries core's statu
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"nope","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"nope","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -175,15 +175,14 @@ of `mock` are fixed and the mock never answers an error to the gate.
 curl -i -X POST http://127.0.0.1:27086/efti/api/v1/dataset-local \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H 'Content-Type: application/json' -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"subsets":["EU01","EU02"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"subsets":["EU01","EU02"]}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 872
-
-{"subsets":["EU01","EU02"],"uil":{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock"},"xml":"<rsm:SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n …  <ID schemeAgencyID=\"5\">MOCK-PLATE-1</ID>\n …</rsm:SpecifiedSupplyChainConsignment>\n"}
+content-length: 869
+{"subsets":["EU01","EU02"],"uil":{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock"},"xml":"<rsm:SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n …  <ID schemeAgencyID=\"5\">MOCK-PLATE-1</ID>\n …</rsm:SpecifiedSupplyChainConsignment>\n"}
 ```
 
 ### Dataset from the AS4 platform
@@ -192,26 +191,25 @@ content-length: 872
 curl -i -X POST http://127.0.0.1:27086/efti/api/v1/dataset-local \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H 'Content-Type: application/json' -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock-edelivery","datasetId":"5a313ebf-25f6-4a97-bfc7-b951fe70da38"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock-edelivery","datasetId":"5a313ebf-25f6-4a97-bfc7-b951fe70da38"},"subsets":["EU01"]}'
 ```
 
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 2298
-
-{"subsets":["EU01"],"uil":{"datasetId":"5a313ebf-25f6-4a97-bfc7-b951fe70da38","gateId":"EU-EE","platformId":"mock-edelivery"},"xml":"<rsm:FTI010GetCmdsResponse\n …<TypeCode>010</TypeCode>\n …<RequestedSpecifiedQuery>\n    <ID schemeID=\"RFC 9562-4\">1f52e663-174d-4995-9b58-cf93a182b5be</ID>\n …<GateID>POC</GateID>\n      <PlatformID>demo</PlatformID>\n …"}
+content-length: 2295
+{"subsets":["EU01"],"uil":{"datasetId":"5a313ebf-25f6-4a97-bfc7-b951fe70da38","gateId":"G1","platformId":"mock-edelivery"},"xml":"<rsm:FTI010GetCmdsResponse\n …<TypeCode>010</TypeCode>\n …<RequestedSpecifiedQuery>\n    <ID schemeID=\"RFC 9562-4\">1f52e663-174d-4995-9b58-cf93a182b5be</ID>\n …<GateID>POC</GateID>\n      <PlatformID>demo</PlatformID>\n …"}
 ```
 
 The round trip took 0.16 s through the AS4 loopback (edelivery log: `GET http://ruuter:8086/mock-platform/v1/dataset-edelivery … 200`,
-then `Handling 'FTI010GetCmdsResponse' from mock-edelivery:1f52e663-…:EU-EE`).
+then `Handling 'FTI010GetCmdsResponse' from mock-edelivery:1f52e663-…:G1`).
 
 ### Unknown platform, missing field, no token
 
 ```bash
 T='X-Internal-Service-Token: dev-internal-service-token-change-me'
 curl -i -X POST http://127.0.0.1:27086/efti/api/v1/dataset-local -H "$T" -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"nope","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"nope","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -247,15 +245,14 @@ content-length: 176
 ```bash
 curl -i -X POST http://127.0.0.1:27086/efti/api/v1/follow-up-local -H "$T" -H 'Content-Type: application/json' \
   -H 'X-Request-Id: 0dbc175e-61b6-493a-8d89-d78aea0f865b' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"referenceIds":["c9243fb0-3690-4434-9309-4b8d75174d47"],"message":"Please send the CMR scan."}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"803dab72-dc75-4879-8386-50127588196b"},"referenceIds":["c9243fb0-3690-4434-9309-4b8d75174d47"],"message":"Please send the CMR scan."}'
 ```
 
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
-content-length: 89
-
-{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock"}
+content-length: 86
+{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock"}
 ```
 
 The same request again (same `X-Request-Id`, same content) is not forwarded:
@@ -263,9 +260,8 @@ The same request again (same `X-Request-Id`, same content) is not forwarded:
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 89
-
-{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock"}
+content-length: 86
+{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock"}
 ```
 
 ### Follow-up to the AS4 platform
@@ -273,9 +269,8 @@ content-length: 89
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 99
-
-{"datasetId":"5a313ebf-25f6-4a97-bfc7-b951fe70da38","gateId":"EU-EE","platformId":"mock-edelivery"}
+content-length: 96
+{"datasetId":"5a313ebf-25f6-4a97-bfc7-b951fe70da38","gateId":"G1","platformId":"mock-edelivery"}
 ```
 
 ### Follow-up errors

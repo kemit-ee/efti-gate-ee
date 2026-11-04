@@ -9,7 +9,7 @@ behaviour as it is and link back here.
 
 | # | Issue | Where | Details |
 |---|---|---|---|
-| S1 | **Ruuter logs secrets.** The INFO step log prints guard expressions after constant substitution: one hour of EU-EE's ruuter log held the internal service token 229 times and the ops token 14 times. | Ruuter step logging, every guard that compares `[#…_TOKEN]` | [Operations](../api/operations/index.md) |
+| S1 | **Ruuter logs secrets.** The INFO step log prints guard expressions after constant substitution: one hour of G1's ruuter log held the internal service token 229 times and the ops token 14 times. | Ruuter step logging, every guard that compares `[#…_TOKEN]` | [Operations](../api/operations/index.md) |
 | S2 | **The admin API returns a platform credential.** `GET /admin/v1/platforms[/{id}]` removes `apiKey` but returns `headers` unchanged. For `mock` that is `X-Api-Key: mock-secret-key`, the very key the stripping hides. | `DSL/Ruuter/admin/GET/v1/platforms.yml` | [Registries](../api/admin/registries.md) |
 | S3 | **`/mock-platform/**` ships in every Ruuter image.** `docker/ruuter/Dockerfile` copies all of `DSL/Ruuter/`, so the routes with the hard-coded `mock-secret-key` are served by production builds too. | `docker/ruuter/Dockerfile` | [Mock platform](../api/platforms/mock-platform.md) |
 | S4 | **The UI nginx proxies the gate-internal authority API.** `docker/ui/nginx.conf` forwards `/efti/api/v1/authority/` to ruuter, although `constants.ini` says the path must not be publicly reachable. Only the internal token protects it. | `docker/ui/nginx.conf` | [Gate internals](../api/internal/index.md) |
@@ -48,7 +48,7 @@ behaviour as it is and link back here.
 | W2 | **Search is capped at 20 rows with no paging**, locally and over FTI019. | `get_consignments.sql`, `search-xml.yml` | [search](../api/authorities/search.md) |
 | W3 | **The transport-means poll echoes the poll body**: `identifier` and `countryCode` come back as `""`. | `transport-means.yml` | [transport-means](../api/authorities/transport-means.md) |
 | W4 | **`search` and `transport-means` share stored searches.** A transport-means poll can collect a search started by the same authority. | both X-Road routes | [transport-means](../api/authorities/transport-means.md) |
-| W5 | **The local/remote decision is case-sensitive.** `uil.gateId` `eu-ee` sent to EU-EE goes out over AS4 to itself (and works, because edelivery's lookup is case-insensitive). | `authority/dataset.yml`, `authority/follow-up.yml` | [UIL](../data/uil.md) |
+| W5 | **The local/remote decision is case-sensitive.** `uil.gateId` `g1` sent to G1 goes out over AS4 to itself (and works, because edelivery's lookup is case-insensitive). | `authority/dataset.yml`, `authority/follow-up.yml` | [UIL](../data/uil.md) |
 | W6 | **`follow_up_log` stores the wrong gate.** `requesting_gate_id` holds `uil.gateId` (the destination), and `dataset_request_id` the dataset id. | `follow-up-local.yml` | [follow-up](../api/authorities/follow-up.md) |
 | W7 | **FTI021 has a nested `<IncludedNote><IncludedNote>`** when empty, which does not match the schema. | xml-mapper `ExchangedDocument.render()` | [Identifier search](../api/gates/search-fti019.md) |
 | W8 | **edelivery writes `aes128-gcm` for a 256-bit key.** Confirmed by decrypting a captured message. | `EDeliveryMessageGenerator.kt` | [AS4 endpoint](../api/gates/as4-endpoint.md) |
@@ -88,7 +88,7 @@ the linked pages:
 ## Not a bug: the `gateId` on `search-xml`
 
 On the receiving gate, edelivery calls `POST /efti/api/v1/consignments/search-xml?gateId=<own gate>`.
-The edelivery log line `Handling 'FTI019SearchIdentifierRequest' from EU-EE:<id>:EU-LV` reads as
-if `EU-EE` were the gate being searched. It isn't: the key prints as
+The edelivery log line `Handling 'FTI019SearchIdentifierRequest' from G1:<id>:G2` reads as
+if `G1` were the gate being searched. It isn't: the key prints as
 `receiverId:requestId:senderId` and is built from the reply's point of view. So the search runs on
 the receiving gate's own rows, as it should.

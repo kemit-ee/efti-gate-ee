@@ -1,6 +1,6 @@
 # An administrator manages the gate
 
-**Goal:** an administrator of EU-EE logs in, checks the gate's own entry and the registries, gives
+**Goal:** an administrator of G1 logs in, checks the gate's own entry and the registries, gives
 a colleague access, takes it away again, looks at the registered consignments and the audit log,
 and logs out.
 
@@ -9,7 +9,7 @@ and logs out.
 - the administrator (dev admin, personal code `60001019906`, public in the repository)
 - a colleague (personal code `38505050039`, created in step 5)
 - the admin UI or, here, curl
-- EU-EE ruuter (`http://127.0.0.1:27086`), with TIM and ReSql behind it
+- G1 ruuter (`http://127.0.0.1:27086`), with TIM and ReSql behind it
 
 In a deployment the UI does step 1 through TARA ([`POST /auth/callback`](../api/admin/auth.md#post-authcallback)).
 Locally [`POST /auth/dev-login`](../api/admin/auth.md#post-authdev-login) stands in for TARA. All
@@ -18,7 +18,7 @@ requests below were run in one sequence against the local stack.
 ```mermaid
 sequenceDiagram
   participant A as Admin
-  participant R as ruuter (EU-EE)
+  participant R as ruuter (G1)
   participant T as TIM
   participant S as ReSql / registry
   A->>R: POST /auth/dev-login
@@ -84,12 +84,11 @@ curl -s -i http://127.0.0.1:27086/admin/v1/gates/own -H "Authorization: Bearer $
 ```http
 HTTP/1.1 200 OK
 content-type: application/json
-content-length: 1247
-
-{"countryCode":"EE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://ee-edelivery:8081/services/msh","id":"EU-EE","status":"ONLINE"}
+content-length: 1234
+{"countryCode":"XA","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…\n-----END CERTIFICATE-----\n","eDeliveryUrl":"http://g1-edelivery:8081/services/msh","id":"G1","status":"ONLINE"}
 ```
 
-The certificate is the one peers check on AS4 messages from EU-EE. See
+The certificate is the one peers check on AS4 messages from G1. See
 [Gates, platforms, authorities](../api/admin/registries.md#get-adminv1gatesown).
 
 ## 4. Look at the registries
@@ -103,7 +102,7 @@ curl -s http://127.0.0.1:27086/admin/v1/authorities/auth-xroad-test -H "Authoriz
 Reduced to the interesting fields:
 
 ```text
-gates:      [('EU-EE', 'ONLINE'), ('EU-LV', 'ONLINE')]
+gates:      [('G1', 'ONLINE'), ('G2', 'ONLINE')]
 platforms:  [('mock', 'ONLINE', hasApiKey=True), ('mock-edelivery', 'ONLINE', hasApiKey=False)]
 ```
 
@@ -200,7 +199,7 @@ curl -s "http://127.0.0.1:27086/admin/v1/consignments?limit=1" -H "Authorization
 Shortened (`xml` cut):
 
 ```json
-[{"acceptanceCountry":null,"acceptanceDate":null,"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"createdAt":"2026-11-03T16:04:03.528827Z","dangerousGoods":null,"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","deliveryCountry":null,"deliveryDate":null,"gateId":"EU-EE","loadingCountry":null,"loadingDate":null,"mainTransportId":"DOC-E-001","mainTransportType":null,"platformId":"mock","rowId":"aa400902-8fcf-4388-8a56-2d8dfb1e6307","status":"ACTIVE","transportMode":null,"transportRegCountry":null,"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParamet…"}]
+[{"acceptanceCountry":null,"acceptanceDate":null,"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"createdAt":"2026-11-03T16:04:03.528827Z","dangerousGoods":null,"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","deliveryCountry":null,"deliveryDate":null,"gateId":"G1","loadingCountry":null,"loadingDate":null,"mainTransportId":"DOC-E-001","mainTransportType":null,"platformId":"mock","rowId":"aa400902-8fcf-4388-8a56-2d8dfb1e6307","status":"ACTIVE","transportMode":null,"transportRegCountry":null,"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParamet…"}]
 ```
 
 And the counts (from the read model, refreshed by the `refresh-read-models` job):
@@ -210,7 +209,7 @@ curl -s http://127.0.0.1:27086/admin/v1/consignment-counts -H "Authorization: Be
 ```
 
 ```json
-[{"consignmentCount":39,"createdAt":"2026-11-03T16:02:37.038267Z","gateId":"EU-EE","generation":5,"platformId":"mock","status":"ACTIVE"}]
+[{"consignmentCount":39,"createdAt":"2026-11-03T16:02:37.038267Z","gateId":"G1","generation":5,"platformId":"mock","status":"ACTIVE"}]
 ```
 
 The counts are only as fresh as the last refresh; before the first refresh they are `[]`. See

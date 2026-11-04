@@ -12,7 +12,7 @@ There are no roles (permissions matrix v1.5). An active `users` row for the call
 is full admin access, so both routes check the same things. The admin variant adds one check
 (`loginExpireDate`, see below).
 
-`POST /efti/internal/check-admin-authority` and `POST /efti/internal/check-user-authority` · on ruuter (EU-EE :27086) · Bearer JWT, no service credential · source above
+`POST /efti/internal/check-admin-authority` and `POST /efti/internal/check-user-authority` · on ruuter (G1 :27086) · Bearer JWT, no service credential · source above
 
 ## Reachability
 

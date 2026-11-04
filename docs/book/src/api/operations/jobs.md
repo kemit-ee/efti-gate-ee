@@ -6,7 +6,7 @@ purge of short-lived state. CronManager calls them on a timer (schedules on the
 
 All seven share:
 
-- `POST` on ruuter (EU-EE :27086, EU-LV :28086), source `DSL/Ruuter/ops/POST/v1/<name>.yml`;
+- `POST` on ruuter (G1 :27086, G2 :28086), source `DSL/Ruuter/ops/POST/v1/<name>.yml`;
 - the ops guard: `Authorization: Bearer <ARCHIVE_OPS_TOKEN>` (local value
   `dev-archive-ops-token-change-me`, public in the repository);
 - an optional JSON body. CronManager sends none, so the route defaults apply;
@@ -59,7 +59,7 @@ The four steps, all through ReSql:
 
 One batch per call. Call again until `candidates` is `0`.
 
-`POST /ops/v1/archive-consignments` · on ruuter (EU-EE :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/archive-consignments.yml`
+`POST /ops/v1/archive-consignments` · on ruuter (G1 :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/archive-consignments.yml`
 
 | Body field | Required | Type | Meaning |
 |---|---|---|---|
@@ -96,7 +96,7 @@ latest row `ACTIVE`) whose carrier acceptance date is more than 14 days ago gets
 appended as its new latest row. Nothing is updated or deleted. At most 1000 per call; `more: true`
 means call again.
 
-`POST /ops/v1/expire-identifiers` · on ruuter (EU-EE :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/expire-identifiers.yml`
+`POST /ops/v1/expire-identifiers` · on ruuter (G1 :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/expire-identifiers.yml`
 
 | Body field | Required | Type | Meaning |
 |---|---|---|---|
@@ -145,7 +145,7 @@ Not run locally: `dryRun: false` (it would expire seed consignments once they ar
 Cold-storage retention. Permanently deletes rows of the **archive** database older than
 `keepDays` (by `archived_at`). The live database is not touched.
 
-`POST /ops/v1/purge-archive` · on ruuter (EU-EE :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-archive.yml`
+`POST /ops/v1/purge-archive` · on ruuter (G1 :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-archive.yml`
 
 | Body field | Required | Type | Meaning |
 |---|---|---|---|
@@ -199,7 +199,7 @@ WARN http_request{http.request.method=POST http.route=/archive/purge_archived_co
 Deletes AS4 hand-off rows (`async_responses`) older than `keepMinutes`. They are useless once the
 authority call that waited for them has ended.
 
-`POST /ops/v1/purge-async-responses` · on ruuter (EU-EE :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-async-responses.yml`
+`POST /ops/v1/purge-async-responses` · on ruuter (G1 :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-async-responses.yml`
 
 | Body field | Required | Type | Meaning |
 |---|---|---|---|
@@ -230,7 +230,7 @@ content-length: 12
 Deletes inbound AS4 duplicate-elimination rows (`inbound_messages`, #336) older than
 `keepHours`. A peer stops retrying long before that.
 
-`POST /ops/v1/purge-inbound-messages` · on ruuter (EU-EE :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-inbound-messages.yml`
+`POST /ops/v1/purge-inbound-messages` · on ruuter (G1 :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-inbound-messages.yml`
 
 | Body field | Required | Type | Meaning |
 |---|---|---|---|
@@ -261,7 +261,7 @@ content-length: 12
 Deletes cross-gate search state (`search_results`, ADR-013) older than `keepMinutes`. A caller's
 polling window is long over by then.
 
-`POST /ops/v1/purge-search-results` · on ruuter (EU-EE :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-search-results.yml`
+`POST /ops/v1/purge-search-results` · on ruuter (G1 :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/purge-search-results.yml`
 
 | Body field | Required | Type | Meaning |
 |---|---|---|---|
@@ -326,7 +326,7 @@ advisory lock serialises overlapping runs. Then `efti/purge_read_model_generatio
 generations older than `keepGenerations`. The source tables stay canonical. The admin counts
 ([Consignments](../admin/consignments.md)) are at most one interval (15 min) stale.
 
-`POST /ops/v1/refresh-read-models` · on ruuter (EU-EE :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/refresh-read-models.yml`
+`POST /ops/v1/refresh-read-models` · on ruuter (G1 :27086) · ops token · source `DSL/Ruuter/ops/POST/v1/refresh-read-models.yml`
 
 | Body field | Required | Type | Meaning |
 |---|---|---|---|
@@ -373,7 +373,7 @@ content-length: 40
 Each run appends a row. Read it with psql (password `01234`):
 
 ```bash
-docker exec efti-ee-database psql -U efti efti -c \
+docker exec efti-g1-database psql -U efti efti -c \
   "select job_name,status,details,started_at,finished_at from jobs_execution_log order by finished_at desc limit 6"
 ```
 

@@ -10,36 +10,36 @@ authority finds it: at the same gate, and through the other gate.
 | Actor | Here |
 |---|---|
 | Platform | `mock`, key `X-Api-Key: mock-secret-key` (dev value, public in the repository) |
-| Gate of the platform | EU-EE, ruuter `127.0.0.1:27086`, X-Road provider `127.0.0.1:27087` |
-| Other gate | EU-LV, X-Road provider `127.0.0.1:28087` |
-| Authority | X-Road client `EE/GOV/70000099/testSubsystem` (`auth-xroad-test`) |
+| Gate of the platform | G1, ruuter `127.0.0.1:27086`, X-Road provider `127.0.0.1:27087` |
+| Other gate | G2, X-Road provider `127.0.0.1:28087` |
+| Authority | X-Road client `DEV/GOV/70000099/testSubsystem` (`auth-xroad-test`) |
 
 ## Sequence
 
 ```mermaid
 sequenceDiagram
   participant P as platform mock
-  participant EE as EU-EE
-  participant LV as EU-LV
+  participant G1
+  participant G2
   participant A as authority
-  P->>EE: 1. POST /platforms/v1/consignments/{id} (short)
-  EE-->>P: 201
-  P->>EE: 2. POST /platforms/v1/consignments (full FTI004)
-  EE-->>P: 201
-  A->>EE: 3. X-Road search IMO9000001
-  EE-->>A: 200 [row], x-poll-more: false
-  P->>EE: 4. POST .../consignments/{id} (same id, MOCK-456)
-  EE-->>P: 201 (new row)
-  A->>EE: 5. search MOCK-456
-  EE-->>A: 200 [new row]
-  A->>EE: search MOCK-123 (old value)
-  EE-->>A: 200 [], x-search-id, fan-out
-  A->>LV: 6. search MOCK-456
-  LV->>EE: AS4 FTI019
-  LV-->>A: 200 [], x-search-id
-  EE->>LV: AS4 FTI021 (EE row)
-  A->>LV: poll
-  LV-->>A: 200 [EE row]
+  P->>G1: 1. POST /platforms/v1/consignments/{id} (short)
+  G1-->>P: 201
+  P->>G1: 2. POST /platforms/v1/consignments (full FTI004)
+  G1-->>P: 201
+  A->>G1: 3. X-Road search IMO9000001
+  G1-->>A: 200 [row], x-poll-more: false
+  P->>G1: 4. POST .../consignments/{id} (same id, MOCK-456)
+  G1-->>P: 201 (new row)
+  A->>G1: 5. search MOCK-456
+  G1-->>A: 200 [new row]
+  A->>G1: search MOCK-123 (old value)
+  G1-->>A: 200 [], x-search-id, fan-out
+  A->>G2: 6. search MOCK-456
+  G2->>G1: AS4 FTI019
+  G2-->>A: 200 [], x-search-id
+  G1->>G2: AS4 FTI021 (G1 row)
+  A->>G2: poll
+  G2-->>A: 200 [G1 row]
 ```
 
 ## Steps
@@ -58,13 +58,12 @@ curl -i -X POST http://127.0.0.1:27086/platforms/v1/consignments/803dab72-dc75-4
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
-content-length: 196
-
-{"createdAt":"2026-11-03T16:01:34.661681Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock","rowId":"135a4065-4bb6-44e3-8d75-a7b7605fc495","status":"ACTIVE"}
+content-length: 193
+{"createdAt":"2026-11-03T16:01:34.661681Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock","rowId":"135a4065-4bb6-44e3-8d75-a7b7605fc495","status":"ACTIVE"}
 ```
 
 `short-upload.xml` registers road transport means `MOCK-123`, accepted in `DE` on 2026-09-24. The
-gate filled in `gateId` (`EU-EE`) and `platformId` (`mock`) itself. Use a fresh UUID when you
+gate filled in `gateId` (`G1`) and `platformId` (`mock`) itself. Use a fresh UUID when you
 repeat this.
 
 ### 2. Register with a full FTI004
@@ -84,21 +83,20 @@ curl -i -X POST http://127.0.0.1:27086/platforms/v1/consignments \
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
-content-length: 196
-
-{"createdAt":"2026-11-03T16:09:57.742760Z","datasetId":"83c51c22-1bbf-4d47-9312-64ecc20aa202","gateId":"EU-EE","platformId":"mock","rowId":"91ab36a4-3cc7-4dca-bfed-1214a4cc1514","status":"ACTIVE"}
+content-length: 193
+{"createdAt":"2026-11-03T16:09:57.742760Z","datasetId":"83c51c22-1bbf-4d47-9312-64ecc20aa202","gateId":"G1","platformId":"mock","rowId":"91ab36a4-3cc7-4dca-bfed-1214a4cc1514","status":"ACTIVE"}
 ```
 
-`GateID` must be `EU-EE` and `PlatformID` must be `mock`. With `<GateID>EU-LV</GateID>` the answer
+`GateID` must be `G1` and `PlatformID` must be `mock`. With `<GateID>G2</GateID>` the answer
 is `403` `Consignment UIL must belong to the authenticated platform and this gate`.
 
-### 3. The authority finds it at EU-EE
+### 3. The authority finds it at G1
 
 Reference: [search](../api/authorities/search.md), criteria: [Search criteria](../data/search-criteria.md).
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"mainTransportId":{"operator":"EQ","id":"IMO9000001"}}'
 ```
@@ -107,9 +105,8 @@ curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
 HTTP/1.1 200 OK
 content-type: application/json
 x-poll-more: false
-content-length: 734
-
-[{"acceptanceCountry":"DE","acceptanceDate":"2021-09-24T00:00:00Z","carriedEquipmentCategories":["BPR","BPR"],"carriedEquipmentIds":["TE-003","TE-004"],"createdAt":"2026-11-03T16:09:57.742760Z","dangerousGoods":"2","deliveryCountry":"EE","deliveryDate":"2026-09-24T00:00:00Z","loadingCountry":"FI","loadingDate":"2021-09-24T00:00:00Z","mainTransportId":"IMO9000001","mainTransportType":"1513","status":"ACTIVE","transportMode":"1","transportRegCountry":"DE","uil":{"datasetId":"83c51c22-1bbf-4d47-9312-64ecc20aa202","gateId":"EU-EE","platformId":"mock"},"unloadingCountry":"AE","unloadingDate":"2021-09-24T00:00:00Z","usedEquipmentCategories":["T10","T10"],"usedEquipmentCountries":["DE","DE"],"usedEquipmentIds":["TE-001","TE-002"]}]
+content-length: 731
+[{"acceptanceCountry":"DE","acceptanceDate":"2021-09-24T00:00:00Z","carriedEquipmentCategories":["BPR","BPR"],"carriedEquipmentIds":["TE-003","TE-004"],"createdAt":"2026-11-03T16:09:57.742760Z","dangerousGoods":"2","deliveryCountry":"EE","deliveryDate":"2026-09-24T00:00:00Z","loadingCountry":"FI","loadingDate":"2021-09-24T00:00:00Z","mainTransportId":"IMO9000001","mainTransportType":"1513","status":"ACTIVE","transportMode":"1","transportRegCountry":"DE","uil":{"datasetId":"83c51c22-1bbf-4d47-9312-64ecc20aa202","gateId":"G1","platformId":"mock"},"unloadingCountry":"AE","unloadingDate":"2021-09-24T00:00:00Z","usedEquipmentCategories":["T10","T10"],"usedEquipmentCountries":["DE","DE"],"usedEquipmentIds":["TE-001","TE-002"]}]
 ```
 
 A local hit: `x-poll-more: false`, no fan-out.
@@ -134,9 +131,8 @@ curl -i -X POST http://127.0.0.1:27086/platforms/v1/consignments/803dab72-dc75-4
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
-content-length: 196
-
-{"createdAt":"2026-11-03T16:02:57.379687Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock","rowId":"874e84c9-f7b9-4ea2-821b-713f0d77fc2b","status":"ACTIVE"}
+content-length: 193
+{"createdAt":"2026-11-03T16:02:57.379687Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock","rowId":"874e84c9-f7b9-4ea2-821b-713f0d77fc2b","status":"ACTIVE"}
 ```
 
 Both rows are in the table:
@@ -154,7 +150,7 @@ New value:
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"mainTransportId":{"operator":"EQ","id":"MOCK-456"}}'
 ```
@@ -163,9 +159,8 @@ curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
 HTTP/1.1 200 OK
 content-type: application/json
 x-poll-more: false
-content-length: 612
-
-[{"acceptanceCountry":"DE","acceptanceDate":"2026-09-24T00:00:00Z","carriedEquipmentCategories":[],"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:02:57.379687Z","dangerousGoods":null,"deliveryCountry":null,"deliveryDate":null,"loadingCountry":null,"loadingDate":null,"mainTransportId":"MOCK-456","mainTransportType":null,"status":"ACTIVE","transportMode":"3","transportRegCountry":null,"uil":{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock"},"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[]}]
+content-length: 609
+[{"acceptanceCountry":"DE","acceptanceDate":"2026-09-24T00:00:00Z","carriedEquipmentCategories":[],"carriedEquipmentIds":[],"createdAt":"2026-11-03T16:02:57.379687Z","dangerousGoods":null,"deliveryCountry":null,"deliveryDate":null,"loadingCountry":null,"loadingDate":null,"mainTransportId":"MOCK-456","mainTransportType":null,"status":"ACTIVE","transportMode":"3","transportRegCountry":null,"uil":{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock"},"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[]}]
 ```
 
 Old value, `-d '{"mainTransportId":{"operator":"EQ","id":"MOCK-123"}}'`:
@@ -180,11 +175,11 @@ content-length: 2
 []
 ```
 
-No local row matches any more, so the gate asks EU-LV. The poll finds nothing there either:
+No local row matches any more, so the gate asks G2. The poll finds nothing there either:
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"poll":true,"searchId":"4b4c111d-1454-472d-b902-91725f109230"}'
 ```
@@ -198,14 +193,14 @@ content-length: 2
 []
 ```
 
-### 6. The authority finds it through EU-LV
+### 6. The authority finds it through G2
 
-The same authority asks EU-LV. EU-LV has no local row, sends an FTI019 over AS4 to EU-EE and
+The same authority asks G2. G2 has no local row, sends an FTI019 over AS4 to G1 and
 returns a search id. Reference: [Identifier search: FTI019 / FTI021](../api/gates/search-fti019.md).
 
 ```bash
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/search \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"mainTransportId":{"operator":"EQ","id":"MOCK-456"}}'
 ```
@@ -224,7 +219,7 @@ A few seconds later:
 
 ```bash
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/search \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"poll":true,"searchId":"e149a9d7-5f8b-4ab3-b68e-374d88af8b8d"}'
 ```
@@ -233,12 +228,11 @@ curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/search \
 HTTP/1.1 200 OK
 content-type: application/json
 x-poll-more: false
-content-length: 583
-
-[{"acceptanceCountry":"DE","acceptanceDate":"2026-09-24T00:00:00Z","carriedEquipmentCategories":[],"carriedEquipmentIds":[],"createdAt":null,"dangerousGoods":null,"deliveryCountry":null,"deliveryDate":null,"loadingCountry":null,"loadingDate":null,"mainTransportId":"MOCK-456","mainTransportType":null,"status":null,"transportMode":"3","transportRegCountry":null,"uil":{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock"},"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[]}]
+content-length: 580
+[{"acceptanceCountry":"DE","acceptanceDate":"2026-09-24T00:00:00Z","carriedEquipmentCategories":[],"carriedEquipmentIds":[],"createdAt":null,"dangerousGoods":null,"deliveryCountry":null,"deliveryDate":null,"loadingCountry":null,"loadingDate":null,"mainTransportId":"MOCK-456","mainTransportType":null,"status":null,"transportMode":"3","transportRegCountry":null,"uil":{"datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock"},"unloadingCountry":null,"unloadingDate":null,"usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[]}]
 ```
 
-The row comes from EU-EE: `uil.gateId` is `EU-EE`. `createdAt` and `status` are `null` because
+The row comes from G1: `uil.gateId` is `G1`. `createdAt` and `status` are `null` because
 FTI021 does not carry them.
 
 ## What next
@@ -252,7 +246,7 @@ FTI021 does not carry them.
 
 ## Notes
 
-- Postman: folder **5. Platform -> Gate** with the EU-EE environment, then the searches in folder
+- Postman: folder **5. Platform -> Gate** with the G1 environment, then the searches in folder
   **1**.
 - The dataset ids above were created for this page. Use your own fresh UUIDs; never upload to the
   seeded ids in [Sample data](../reference/sample-data.md).

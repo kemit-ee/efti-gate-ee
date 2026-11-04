@@ -2,7 +2,7 @@
 
 Every request of `local/postman/eFTI-Gate.postman_collection.json`, by folder, and of the known-issues
 collection. The collection is gate-agnostic: it runs against the gate whose environment is selected
-(`EU-EE.postman_environment.json`, `EU-LV.postman_environment.json`), and cross-gate requests go to
+(`G1.postman_environment.json`, `G2.postman_environment.json`), and cross-gate requests go to
 that environment's `peer_gate`.
 
 `{{…}}` are environment variables ([Ports and credentials](./ports-and-credentials.md));

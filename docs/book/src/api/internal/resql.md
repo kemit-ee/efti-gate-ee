@@ -4,7 +4,7 @@ ReSql runs named SQL files over HTTP. Every gate database access goes through it
 database driver, and edelivery uses it for AS4 bookkeeping. Each file under `DSL/Resql/<project>/POST/`
 is one endpoint.
 
-`POST /<project>/<name>` · on resql (EU-EE :27090, EU-LV :28090, inside `resql:8090`) · `Authorization: Bearer <RESQL_TOKEN>` · source `DSL/Resql/<project>/POST/<name>.sql`, config `resql.yaml`
+`POST /<project>/<name>` · on resql (G1 :27090, G2 :28090, inside `resql:8090`) · `Authorization: Bearer <RESQL_TOKEN>` · source `DSL/Resql/<project>/POST/<name>.sql`, config `resql.yaml`
 
 ## How it works
 
@@ -134,7 +134,7 @@ content-length: 2
 
 ### A cross-gate search result
 
-The search from [Core authority API](./core-authority.md#cross-gate-lv-ab123-exists-only-at-eu-lv):
+The search from [Core authority API](./core-authority.md#cross-gate-g2-ab123-exists-only-at-g2):
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:27090/efti/get_search_result -H "$A" -H 'Content-Type: application/json' \
@@ -145,9 +145,8 @@ curl -s -i -X POST http://127.0.0.1:27090/efti/get_search_result -H "$A" -H 'Con
 HTTP/1.1 200 OK
 content-type: application/json
 x-trace-id: 826e33c250f04a5f8a9f26f46afb2bd5
-content-length: 566
-
-[{"status":"complete","body":[{"xml":"<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><MainCarriageTransportMeansIDParameterScope><ID>LV-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>","gateId":"EU-LV","datasetId":"22222222-0000-4000-8000-000000000001","platformId":"mock","mainTransportId":"LV-AB123","usedEquipmentIds":[],"usedEquipmentSeq":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"usedEquipmentCountries":[],"usedEquipmentCategories":[],"carriedEquipmentCategories":[]}]}]
+content-length: 563
+[{"status":"complete","body":[{"xml":"<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><MainCarriageTransportMeansIDParameterScope><ID>G2-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>","gateId":"G2","datasetId":"22222222-0000-4000-8000-000000000001","platformId":"mock","mainTransportId":"G2-AB123","usedEquipmentIds":[],"usedEquipmentSeq":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"usedEquipmentCountries":[],"usedEquipmentCategories":[],"carriedEquipmentCategories":[]}]}]
 ```
 
 ### Latest row wins
@@ -156,7 +155,7 @@ The test user of [Auth helpers](./auth-helpers.md) was created and then had its 
 The table has two rows for the id:
 
 ```bash
-docker exec efti-ee-database psql -U efti efti -c \
+docker exec efti-g1-database psql -U efti efti -c \
   "select row_id, tara_sub, token_revoked_at, is_active, created_at from users where id='2a70be0b-c95c-4ccf-af3e-45a0f48219e5' order by created_at"
 ```
 

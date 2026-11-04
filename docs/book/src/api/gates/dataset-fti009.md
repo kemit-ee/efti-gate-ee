@@ -13,9 +13,9 @@ the inbound handler [`dataset-xml`](./inbound-handlers.md#post-eftiapiv1dataset-
 
 ## FTI009GetCmdsRequest
 
-Built by EU-EE's xml-mapper from
-`{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01","EU02"]}`
-and sent to EU-LV (indentation added):
+Built by G1's xml-mapper from
+`{"uil":{"gateId":"G2","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01","EU02"]}`
+and sent to G2 (indentation added):
 
 ```xml
 <rsm:FTI009GetCmdsRequest xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI009GetCmdsRequest:1" xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
@@ -43,7 +43,7 @@ and sent to EU-LV (indentation added):
   </rsm:MessageInformation>
   <rsm:EFTIIDInformation>
     <UniqueIDSetUniqueIDSet>
-      <GateID>EU-LV</GateID>
+      <GateID>G2</GateID>
       <PlatformID>mock</PlatformID>
       <DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID>
     </UniqueIDSetUniqueIDSet>
@@ -62,7 +62,7 @@ and sent to EU-LV (indentation added):
 
 ## FTI010GetCmdsResponse
 
-EU-LV's answer, as returned by EU-EE's send API (indentation added):
+G2's answer, as returned by G1's send API (indentation added):
 
 ```xml
 <rsm:FTI010GetCmdsResponse xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
@@ -91,7 +91,7 @@ EU-LV's answer, as returned by EU-EE's send API (indentation added):
   </rsm:MessageInformation>
   <rsm:EFTIIDInformation>
     <UniqueIDSetUniqueIDSet>
-      <GateID>EU-LV</GateID>
+      <GateID>G2</GateID>
       <PlatformID>mock</PlatformID>
       <DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID>
     </UniqueIDSetUniqueIDSet>
@@ -127,7 +127,7 @@ the gate passes it through unchanged.
 The content above is the mock platform's minimal fixture: the mock returns `MOCK-PLATE-1` for any
 dataset id except four fixed ones, and it does not apply the subsets (see
 [Mock platform](../platforms/mock-platform.md)). The values in the gate's register for
-`22222222-…-0001` (`LV-AB123`) play no part.
+`22222222-…-0001` (`G2-AB123`) play no part.
 
 ## How the receiving gate handles FTI009
 
@@ -164,9 +164,9 @@ RID=$(cat /proc/sys/kernel/random/uuid)
 T='X-Internal-Service-Token: dev-internal-service-token-change-me'
 curl -s http://127.0.0.1:27082/api/v1/dataset/request-to-xml -H "$T" -H "X-Request-Id: $RID" \
   -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"nope","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01"]}' \
+  -d '{"uil":{"gateId":"G2","platformId":"nope","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01"]}' \
   > fti009-unknownpf.xml
-time curl -s -i http://127.0.0.1:27081/api/v1/send/EU-LV -H "$T" -H "X-Request-Id: $RID" \
+time curl -s -i http://127.0.0.1:27081/api/v1/send/G2 -H "$T" -H "X-Request-Id: $RID" \
   -H 'Content-Type: text/xml' --data-binary @fti009-unknownpf.xml
 ```
 
@@ -176,26 +176,26 @@ Date: Tue, 03 Nov 2026 16:02:00 GMT
 Transfer-encoding: chunked
 Content-type: application/json; charset=UTF-8
 
-{"detail":"No data received after 1m","instance":"/api/v1/send/EU-LV","message":"No data received after 1m","status":504,"title":"Gateway Timeout"}
+{"detail":"No data received after 1m","instance":"/api/v1/send/G2","message":"No data received after 1m","status":504,"title":"Gateway Timeout"}
 real	1m0,097s
 ```
 
 What happened, from the two logs (`15b5c0cf-…` is the request id):
 
 ```text
-EU-LV  info  Handling 'FTI009GetCmdsRequest' from EU-EE:15b5c0cf-9a21-4df9-be12-ad6853a18164:EU-LV
-EU-LV  info  POST /services/msh: 200 in 41 ms
-EU-LV  info  POST http://ruuter:8086/efti/api/v1/dataset-xml in 111ms - 200
-EU-LV  info  Sending message to http://ee-edelivery:8081/services/msh: conversationId=EU-EE:15b5c0cf-9a21-4df9-be12-ad6853a18164:EU-LV payload_size_bytes=206
-EU-EE  error Error when processing message: audit_ref=2fc4d604-41a2-4d98-bcf5-48a0ef6bd3b6 reason=UNSUPPORTED_MESSAGE … multipart_part_count=2
-EU-LV  warn  eDelivery SOAP fault from http://ee-edelivery:8081/services/msh: status=500, conversationId=EU-EE:15b5c0cf-…:EU-LV, reason=EBMS:0002 - UNSUPPORTED_MESSAGE, …
-EU-LV  error handler-dispatch failure: audit_ref=661ff595-ebb7-4e6d-bef8-f26e600905d4 name=handler reason=UNAVAILABLE
-EU-EE  error POST /api/v1/send/EU-LV: 504 in 60069 ms - curl/8.5.0 - java.util.concurrent.TimeoutException: No data received after 1m
+G2  info  Handling 'FTI009GetCmdsRequest' from G1:15b5c0cf-9a21-4df9-be12-ad6853a18164:G2
+G2  info  POST /services/msh: 200 in 41 ms
+G2  info  POST http://ruuter:8086/efti/api/v1/dataset-xml in 111ms - 200
+G2  info  Sending message to http://g1-edelivery:8081/services/msh: conversationId=G1:15b5c0cf-9a21-4df9-be12-ad6853a18164:G2 payload_size_bytes=206
+G1  error Error when processing message: audit_ref=2fc4d604-41a2-4d98-bcf5-48a0ef6bd3b6 reason=UNSUPPORTED_MESSAGE … multipart_part_count=2
+G2  warn  eDelivery SOAP fault from http://g1-edelivery:8081/services/msh: status=500, conversationId=G1:15b5c0cf-…:G2, reason=EBMS:0002 - UNSUPPORTED_MESSAGE, …
+G2  error handler-dispatch failure: audit_ref=661ff595-ebb7-4e6d-bef8-f26e600905d4 name=handler reason=UNAVAILABLE
+G1  error POST /api/v1/send/G2: 504 in 60069 ms - curl/8.5.0 - java.util.concurrent.TimeoutException: No data received after 1m
 ```
 
-EU-LV's `dataset-xml` answered `200` with a 206-byte body that is not an FTI010 but xml-mapper's
+G2's `dataset-xml` answered `200` with a 206-byte body that is not an FTI010 but xml-mapper's
 error JSON (see [Inbound handlers](./inbound-handlers.md#post-eftiapiv1dataset-xml)). edelivery
-sent that JSON to EU-EE as the answer; EU-EE refused it as `UNSUPPORTED_MESSAGE` because its root
+sent that JSON to G1 as the answer; G1 refused it as `UNSUPPORTED_MESSAGE` because its root
 is not an FTI element; so no answer reached the waiting call. There is no FTI010 error answer
 (`StatusCode` `E`) in this gate.
 
@@ -212,5 +212,5 @@ platform case, so the requester would also see `504` after 60 s.
 
 ## Notes
 
-- Also run LV → EE (dataset `11111111-0000-4000-8000-000000000003`): `200` with an FTI010.
+- Also run G2 → G1 (dataset `11111111-0000-4000-8000-000000000003`): `200` with an FTI010.
 - Postman: **2. G2G -> peer gate / FTI009 dataset**; run it with each gate's environment for both directions.

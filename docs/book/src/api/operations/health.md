@@ -23,7 +23,7 @@ them (both answer `404`).
 
 Liveness. Answers as soon as Ruuter runs; it calls nothing.
 
-`GET /efti/health/live` · on ruuter (EU-EE :27086) · no auth · source `DSL/Ruuter/efti/GET/health/live.yml`
+`GET /efti/health/live` · on ruuter (G1 :27086) · no auth · source `DSL/Ruuter/efti/GET/health/live.yml`
 
 ### Request
 
@@ -55,7 +55,7 @@ content-length: 4
 
 Readiness. Ruuter calls ReSql `get_db_status`; the database must answer.
 
-`GET /efti/health/ready` · on ruuter (EU-EE :27086) · no auth · source `DSL/Ruuter/efti/GET/health/ready.yml`
+`GET /efti/health/ready` · on ruuter (G1 :27086) · no auth · source `DSL/Ruuter/efti/GET/health/ready.yml`
 
 ### Request
 
@@ -84,7 +84,7 @@ content-length: 4
 "OK"
 ```
 
-The same call on EU-LV (`http://127.0.0.1:28086/efti/health/ready`) answers the same.
+The same call on G2 (`http://127.0.0.1:28086/efti/health/ready`) answers the same.
 
 Not run locally: the `503` case. It needs the database or ReSql down, and this book does not stop
 containers.
@@ -114,7 +114,7 @@ Readiness of the X-Road provider. Same logic as `/efti/health/ready`. It is publ
 `xroad/GET/health/.guard.yml` overrides the X-Road guard, so no `X-Road-Client` is needed. The
 Security Server can use it as its own probe.
 
-`GET /xroad/health/ready` · on ruuter-xroad (EU-EE :27087) · no auth · source `DSL/Ruuter-xroad/xroad/GET/health/ready.yml`
+`GET /xroad/health/ready` · on ruuter-xroad (G1 :27087) · no auth · source `DSL/Ruuter-xroad/xroad/GET/health/ready.yml`
 
 ### Responses
 
@@ -240,7 +240,7 @@ requests_active 1
 The `http_requests_total_<method>_<class>`, `http_request_errors_total` and
 `http_request_duration_ms_avg` counters come from `RequestMetrics`. They carry no labels, so the
 alert rules match on the metric name. `edelivery_parties_online_total` counts the ONLINE gates and
-platforms edelivery took from the registry (here 3: EU-EE, EU-LV, `mock-edelivery`).
+platforms edelivery took from the registry (here 3: G1, G2, `mock-edelivery`).
 
 ## ResQL
 
@@ -283,7 +283,7 @@ Cache-Control: no-store
   "gates": 2,
   "platforms": 2,
   "authorities": 10,
-  "trustViewGeneration": "sha256:2ff733ab1a61dc1bfae482b79f5b399a01d8b97388719ae448763deef9bbbf75"
+  "trustViewGeneration": "sha256:234763487465da2967dbd0518722fe11d969b1142052cd9edd2c42eb77087b84"
 }
 ```
 
@@ -293,7 +293,7 @@ More on the registry documents: [Registry documents](../internal/registry.md).
 
 Database diagnostic. Returns the ReSql `get_db_status` row: PostgreSQL version, start time, uptime.
 
-`GET /efti/api/v1/test/baasikontoroll` · on ruuter (EU-EE :27086) · no auth · source `DSL/Ruuter/efti/GET/api/v1/test/baasikontoroll.yml`
+`GET /efti/api/v1/test/baasikontoroll` · on ruuter (G1 :27086) · no auth · source `DSL/Ruuter/efti/GET/api/v1/test/baasikontoroll.yml`
 
 The parent guard `efti/GET/api/v1/.guard.yml` asks for `X-Internal-Service-Token`. The
 `efti/GET/api/v1/test/.guard.yml` overrides it (`override_ancestors: true`), so all three `test/`
@@ -331,7 +331,7 @@ content-length: 201
 Public session probe ("lubatud" = allowed). With a valid session cookie it returns what TIM knows
 about the token; without one it answers anonymously with `200`.
 
-`GET /efti/api/v1/test/lubatud` · on ruuter (EU-EE :27086) · no auth, optional cookie · source `DSL/Ruuter/efti/GET/api/v1/test/lubatud.yml`
+`GET /efti/api/v1/test/lubatud` · on ruuter (G1 :27086) · no auth, optional cookie · source `DSL/Ruuter/efti/GET/api/v1/test/lubatud.yml`
 
 ### Request
 
@@ -409,7 +409,7 @@ content-length: 51
 Restricted session probe ("piiratud" = restricted). Same as `lubatud`, but answers `401` without a
 valid cookie.
 
-`GET /efti/api/v1/test/piiratud` · on ruuter (EU-EE :27086) · `eftiJwtCookie` cookie · source `DSL/Ruuter/efti/GET/api/v1/test/piiratud.yml`
+`GET /efti/api/v1/test/piiratud` · on ruuter (G1 :27086) · `eftiJwtCookie` cookie · source `DSL/Ruuter/efti/GET/api/v1/test/piiratud.yml`
 
 ### Request
 

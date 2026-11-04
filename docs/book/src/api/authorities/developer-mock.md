@@ -5,7 +5,7 @@ build and test their client before they have X-Road access, a Security Server or
 registration. It is a separate Ruuter project (`ruuter-xroad-mock`) with no database, no core and
 no link to the gate, so it cannot leak consignment data.
 
-Paths: `/developer/**` · on ruuter-xroad-mock (EU-EE :27088, EU-LV :28088; both serve the same
+Paths: `/developer/**` · on ruuter-xroad-mock (G1 :27088, G2 :28088; both serve the same
 files) · public URL `https://eftidev.kemitaws.ee/developer/` · source `DSL/Ruuter-xroad-mock/developer/`
 
 | Mock route | Real route | Source |
@@ -43,6 +43,7 @@ guard uses `application/problem+json`). Nothing is audited.
 | Authority | `id: auth-mock`, `name: Mock Competent Authority`, `status: ACTIVE` |
 | Known identifiers | `MOCK-PLATE-1` and its container `CONT-MOCK-01` → 1 consignment (`…0001`); `MOCK-PLATE-3`, trailer `MOCK-TRAILER-3`, container `MOCK-CONTAINER-3` → 3 consignments (`…0011`, `…0012`, `…0013`); anything else → nothing |
 | Registration country | `EE` for all; any other `countryCode` → nothing |
+| Gate | the canned answers name gate `EU-EE` (the public mock's own gate), whichever local gate serves them |
 | Datasets | `EU-EE/mock/550e8400-e29b-41d4-a716-446655440002` (every FTI010 field, 36 KB of XML), `…0011`–`…0013` (the MOCK-PLATE-3 shipments); every other UIL gets the small `MOCK-PLATE-1` fixture |
 
 The dataset UUIDs are `550e8400-e29b-41d4-a716-4466554400NN`. `docs/developer/x_road_developer_mock.md`
@@ -68,7 +69,7 @@ The dataset UUIDs are `550e8400-e29b-41d4-a716-4466554400NN`. `docs/developer/x_
 
 ## Examples
 
-All examples run against EU-EE's mock on `127.0.0.1:27088`. The same requests work on
+All examples run against G1's mock on `127.0.0.1:27088`. The same requests work on
 `https://eftidev.kemitaws.ee/developer/…` (not run from here).
 
 ### health
@@ -89,7 +90,7 @@ content-type: application/json
 ```bash
 curl -i -X POST http://127.0.0.1:27088/developer/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000097/test' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"hello":"world"}'
 ```
@@ -107,13 +108,13 @@ content-type: application/json
     "subsets": ["EU01", "EU02", "EU03", "EU05"]
   },
   "echo": {"hello": "world"},
-  "xRoadClient": "EE/GOV/70000097/test",
+  "xRoadClient": "DEV/GOV/70000097/test",
   "xRoadId": "9f547372-0200-4638-87f9-580f25d1b1c7",
   "xRoadUserId": null
 }
 ```
 
-With `X-Road-Client: EE/GOV/00000000/x`:
+With `X-Road-Client: DEV/GOV/00000000/x`:
 
 ```http
 HTTP/1.1 403 Forbidden
@@ -132,7 +133,7 @@ content-type: application/json
 
 ```bash
 curl -s http://127.0.0.1:27088/developer/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/70000097/test' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
@@ -147,7 +148,7 @@ With member code `70000000`: `{"authorityId": "auth-mock", "registryCode": "7000
 ```bash
 curl -i -X POST http://127.0.0.1:27088/developer/v1/transport-means \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000097/test' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"identifier":"MOCK-PLATE-1","countryCode":"EE","scope":"local"}'
 ```
@@ -210,7 +211,7 @@ Other answers from the same route:
 ```bash
 curl -i -X POST http://127.0.0.1:27088/developer/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000097/test' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"mainTransportId":{"operator":"EQ","id":"MOCK-PLATE-3"}}'
 ```
@@ -245,7 +246,7 @@ x-poll-more: false
 
 The mock filters its four rows with the same criteria rules as `get_consignments.sql`
 ([Search criteria](../../data/search-criteria.md)). `{}` returns all four.
-`{"usedEquipmentId":{"operator":"EQ","id":"CONT-MOCK-01"}}` at EU-LV's mock
+`{"usedEquipmentId":{"operator":"EQ","id":"CONT-MOCK-01"}}` at G2's mock
 (`127.0.0.1:28088`) returns `…0001`.
 
 A miss:
@@ -253,7 +254,7 @@ A miss:
 ```bash
 curl -i -X POST http://127.0.0.1:27088/developer/v1/search \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000097/test' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"mainTransportId":{"operator":"EQ","id":"TST-001"}}'
 ```
@@ -274,7 +275,7 @@ The poll `{"poll":true}` answers `200`, `x-poll-more: false`, `[]`.
 ```bash
 curl -i -X POST http://127.0.0.1:27088/developer/v1/dataset \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000097/test' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"550e8400-e29b-41d4-a716-446655440001"},"subsets":["EU01","EU05"]}'
 ```
@@ -322,7 +323,7 @@ This is the same fixture the gate's `mock` platform serves, so the real gate's l
 ```bash
 curl -i -X POST http://127.0.0.1:27088/developer/v1/follow-up \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000097/test' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"550e8400-e29b-41d4-a716-446655440001"},"message":"Please confirm the gross weight.","referenceIds":["REF-1"]}'
 ```

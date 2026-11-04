@@ -5,7 +5,7 @@ X-Road headers it received and the request body. Call it once when you set up th
 check that your registry code and subsets are what you expect. It is also the simplest way to
 see every guard error.
 
-`POST /xroad/provide/v1/echo` · on ruuter-xroad (EU-EE :27087, EU-LV :28087) · X-Road guard ·
+`POST /xroad/provide/v1/echo` · on ruuter-xroad (G1 :27087, G2 :28087) · X-Road guard ·
 source `DSL/Ruuter-xroad/xroad/POST/provide/v1/echo.yml`
 
 The X-Road clients below are development fixtures and public in the repo.
@@ -43,9 +43,9 @@ The X-Road clients below are development fixtures and public in the repo.
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -H 'X-Road-UserId: EE30101010007' \
+  -H 'X-Road-UserId: DEV30101010007' \
   -d '{"hello":"world"}'
 ```
 
@@ -61,18 +61,18 @@ content-type: application/json
     "subsets": ["EU01"]
   },
   "echo": {"hello": "world"},
-  "xRoadClient": "EE/GOV/70000099/testSubsystem",
+  "xRoadClient": "DEV/GOV/70000099/testSubsystem",
   "xRoadId": "d221c931-1a4c-448c-980e-e0dfca21d6b7",
-  "xRoadUserId": "EE30101010007"
+  "xRoadUserId": "DEV30101010007"
 }
 ```
 
-### Member-level client (3 parts), at EU-LV
+### Member-level client (3 parts), at G2
 
 ```bash
 curl -i -X POST http://127.0.0.1:28087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000093' \
+  -H 'X-Road-Client: DEV/GOV/70000093' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '{}'
 ```
@@ -89,13 +89,13 @@ content-type: application/json
     "subsets": ["EU01", "EU02"]
   },
   "echo": {},
-  "xRoadClient": "EE/GOV/70000093",
+  "xRoadClient": "DEV/GOV/70000093",
   "xRoadId": "c5518925-b4b4-49f3-bec3-ca6b40ca445c",
   "xRoadUserId": null
 }
 ```
 
-EU-LV loads the same authority files as EU-EE, so both gates resolve the same client the same
+G2 loads the same authority files as G1, so both gates resolve the same client the same
 way.
 
 ### A non-object body
@@ -103,7 +103,7 @@ way.
 ```bash
 curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d '[1,2]'
 ```
@@ -112,7 +112,7 @@ curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
 {
   "authority": {"id": "auth-xroad-test", "name": "X-Road Test Authority", "registryCode": "70000099", "subsets": ["EU01"]},
   "echo": {"value": [1, 2]},
-  "xRoadClient": "EE/GOV/70000099/testSubsystem",
+  "xRoadClient": "DEV/GOV/70000099/testSubsystem",
   "xRoadId": "1276e97b-d147-4c3f-866c-d9f03841e6e2",
   "xRoadUserId": null
 }
@@ -139,7 +139,7 @@ content-type: application/problem+json
 }
 ```
 
-`X-Road-Client: EE/GOV/70000099/` (trailing slash) and `EE/GOV/70000099/a/b` (5 parts) give the
+`X-Road-Client: DEV/GOV/70000099/` (trailing slash) and `DEV/GOV/70000099/a/b` (5 parts) give the
 same `401`.
 
 ### Unknown client → 403
@@ -147,7 +147,7 @@ same `401`.
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/99999999/x' \
+  -H 'X-Road-Client: DEV/GOV/99999999/x' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{}'
 ```
 
@@ -171,7 +171,7 @@ The fixtures `auth-xroad-ambig-a` and `auth-xroad-ambig-b` both declare `7000009
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000091/x' \
+  -H 'X-Road-Client: DEV/GOV/70000091/x' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{}'
 ```
 
@@ -193,7 +193,7 @@ content-type: application/problem+json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' -d '{}'
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' -d '{}'
 ```
 
 ```http
@@ -214,7 +214,7 @@ content-type: application/problem+json
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H 'X-Road-Id: not-a-uuid' -d '{}'
 ```
 
@@ -238,7 +238,7 @@ An upper-case UUID is accepted.
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/echo \
   -H 'Content-Type: application/json' \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{oops'
 ```
 
@@ -253,7 +253,7 @@ content-type: application/json
 
 ```bash
 curl -i http://127.0.0.1:27087/xroad/provide/v1/echo \
-  -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 

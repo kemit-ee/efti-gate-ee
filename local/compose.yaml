@@ -3,9 +3,9 @@
 # country, AS4 keystore, sample data and host ports.
 #
 #   cd local
-#   docker compose --env-file gates/ee.env up -d --wait      # start gate EU-EE
-#   docker compose --env-file gates/lv.env up -d --wait      # start gate EU-LV
-#   docker compose --env-file gates/ee.env run --rm newman   # test EU-EE (also on initial setup)
+#   docker compose --env-file gates/g1.env up -d --wait      # start gate G1
+#   docker compose --env-file gates/g2.env up -d --wait      # start gate G2
+#   docker compose --env-file gates/g1.env run --rm newman   # test G1 (also on initial setup)
 #
 # Gates reach each other only over AS4: every gate's edelivery joins the shared network efti-g2g
 # under the alias <slug>-edelivery, and the registry entries in network/ point there. All other
@@ -98,7 +98,7 @@ services:
     command:
       - --defaultsFile=/liquibase/changelog/liquibase.properties
       - --search-path=/liquibase/changelog
-      - --changeLogFile=${GATE_SEED_CHANGELOG:-test/db.changelog-test.yaml}
+      - --changeLogFile=${GATE_SEED_CHANGELOG:-}
       - update
       - -DAUDIT_SALT=${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
 
@@ -474,7 +474,8 @@ services:
           echo "kept the existing key pair of $$GATE_ID"
         fi
         chmod 644 own.key own.crt own.p12
-        chown "$$OWNER" own.key own.crt own.p12
+        # Docker creates a missing bind-mount directory as root; hand it to the host user.
+        chown "$$OWNER" . own.key own.crt own.p12 /network
         {
           echo "id: $$GATE_ID"
           echo "countryCode: $$GATE_COUNTRY"

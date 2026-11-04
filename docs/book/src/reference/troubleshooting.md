@@ -3,8 +3,8 @@
 Start with the gate's status and the logs of the service that answered (in `local/`):
 
 ```bash
-docker compose --env-file gates/ee.env ps -a
-docker compose --env-file gates/ee.env logs --tail 50 edelivery
+docker compose --env-file gates/g1.env ps -a
+docker compose --env-file gates/g1.env logs --tail 50 edelivery
 ```
 
 ## `up` fails or hangs
@@ -35,16 +35,16 @@ docker compose --env-file gates/ee.env logs --tail 50 edelivery
 Find the reason code quickly:
 
 ```bash
-docker logs --since 10m efti-ee-edelivery 2>&1 | grep -oE 'reason=[A-Z_]+' | sort | uniq -c
+docker logs --since 10m efti-g1-edelivery 2>&1 | grep -oE 'reason=[A-Z_]+' | sort | uniq -c
 ```
 
 ## Newman and Postman
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| Newman: "a row from EU-LV" (or EU-EE) fails on a poll | the peer gate was down or still starting during the search | start both gates with `up -d --wait`, then run the tests again |
+| Newman: "a row from G2" (or G1) fails on a poll | the peer gate was down or still starting during the search | start both gates with `up -d --wait`, then run the tests again |
 | Newman: `ENOTFOUND ruuter` or similar | the newman service ran in another gate's project | pass the same `--env-file` as the gate you test |
-| Postman: every request `Could not send request` / `ECONNREFUSED` | the gate isn't running, or the wrong environment is selected | `… ps`; select **eFTI EU-EE (local)** or **eFTI EU-LV (local)** |
+| Postman: every request `Could not send request` / `ECONNREFUSED` | the gate isn't running, or the wrong environment is selected | `… ps`; select **eFTI G1 (local)** or **eFTI G2 (local)** |
 | Postman: `{{ruuter}}` appears in the URL | no environment selected | select a gate's environment |
 | a poll returns `x-poll-more: true` again | the peer hasn't answered yet | press Send again; the Runner retries by itself |
 | a poll returns 400 | the search request before it didn't run, so `{{search_id}}` is empty | send the "… starts fan-out" request first |

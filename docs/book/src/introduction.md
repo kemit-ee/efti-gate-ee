@@ -15,15 +15,15 @@ This book is the complete reference for the gate's interfaces:
 - end-to-end use cases;
 - the data and message formats.
 
-Every example was run on a local network of **two gates**, EU-EE and EU-LV, exchanging AS4 messages.
+Every example was run on a local network of **two gates**, G1 and G2, exchanging AS4 messages.
 The network is plain Docker Compose, and a Postman collection lets you run every example yourself.
 In `local/`:
 
 ```bash
-docker compose --env-file gates/ee.env up -d --wait      # gate EU-EE
-docker compose --env-file gates/lv.env up -d --wait      # gate EU-LV
-docker compose --env-file gates/ee.env run --rm newman   # test EU-EE, and AS4 to EU-LV
-docker compose --env-file gates/lv.env run --rm newman   # test EU-LV, and AS4 to EU-EE
+docker compose --env-file gates/g1.env up -d --wait      # gate G1
+docker compose --env-file gates/g2.env up -d --wait      # gate G2
+docker compose --env-file gates/g1.env run --rm newman   # test G1, and AS4 to G2
+docker compose --env-file gates/g2.env run --rm newman   # test G2, and AS4 to G1
 ```
 
 ```text
@@ -69,30 +69,30 @@ Every endpoint on one page: [Endpoint map](./api/index.md). Who may call what:
 
 ```mermaid
 flowchart LR
-  authorityEE["authority"] -- X-Road provider API --> rxEE["ruuter-xroad :27087"]
-  platformEE["platform"] --> rEE["ruuter :27086<br/>(+ /admin, /auth, /ops)"]
-  authorityLV["authority"] -- X-Road provider API --> rxLV["ruuter-xroad :28087"]
-  platformLV["platform"] --> rLV["ruuter :28086"]
+  authorityG1["authority"] -- X-Road provider API --> rxG1["ruuter-xroad :27087"]
+  platformG1["platform"] --> rG1["ruuter :27086<br/>(+ /admin, /auth, /ops)"]
+  authorityG2["authority"] -- X-Road provider API --> rxG2["ruuter-xroad :28087"]
+  platformG2["platform"] --> rG2["ruuter :28086"]
 
-  subgraph EE["EU-EE (Compose project efti-ee)"]
-    rxEE
-    rEE
-    edEE["edelivery :27081"]
-    infraEE["resql · postgres · registry · xml-mapper<br/>TIM · developer mock :27088"]
-    rEE --- edEE
-    edEE --- infraEE
+  subgraph G1["G1 (Compose project efti-g1)"]
+    rxG1
+    rG1
+    edG1["edelivery :27081"]
+    infraG1["resql · postgres · registry · xml-mapper<br/>TIM · developer mock :27088"]
+    rG1 --- edG1
+    edG1 --- infraG1
   end
 
-  subgraph LV["EU-LV (Compose project efti-lv)"]
-    rxLV
-    rLV
-    edLV["edelivery :28081"]
-    infraLV["resql · postgres · registry · xml-mapper<br/>TIM · developer mock :28088"]
-    rLV --- edLV
-    edLV --- infraLV
+  subgraph G2["G2 (Compose project efti-g2)"]
+    rxG2
+    rG2
+    edG2["edelivery :28081"]
+    infraG2["resql · postgres · registry · xml-mapper<br/>TIM · developer mock :28088"]
+    rG2 --- edG2
+    edG2 --- infraG2
   end
 
-  edEE <-- "AS4 over efti-g2g" --> edLV
+  edG1 <-- "AS4 over efti-g2g" --> edG2
 ```
 
 - **One Compose file, one env file per gate.** Each gate is `local/compose.yaml` started as its own
@@ -105,6 +105,12 @@ flowchart LR
 
 - **Real output.** Every response block is what the local stack answered on 3 November 2026 (branch
   `dev` at PR #380), shortened with `…` where long. Ids and timestamps differ on your run.
+- **Demo gates, no countries.** The local gates are G1 and G2, with registry country codes `XA` and
+  `XB` (ISO 3166 user-assigned codes, which no country has). Most examples were first recorded with
+  the gates named after countries and then renamed; the setup, sample-data, certificate and registry
+  examples, and the full Postman run, were repeated on G1 and G2 on 4 November 2026. The dataset
+  contents keep real country codes (`EE`, `LV`, `DE`, …), because the eFTI data model accepts only
+  those.
 - **Not run locally.** Some behaviours need a component to fail (a database down, a platform that
   times out) or something the stack doesn't have (an X-Road Security Server). The pages describe
   them from the code and say so.

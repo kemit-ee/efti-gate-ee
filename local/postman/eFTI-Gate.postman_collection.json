@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "6f0e2a7c-2d1b-4c55-9a51-efa0e7a7e001",
     "name": "eFTI Gate",
-    "description": "Every external and gate-internal endpoint of one eFTI gate, with tests. Runs against any gate of the local network (`local/compose.yaml`): select that gate's environment (EU-EE, EU-LV). Cross-gate requests go to the environment's `peer_gate` over AS4.\n\nFrom the command line: `docker compose --env-file gates/<gate>.env run --rm newman` (in `local/`).\n\nEvery request gets a fresh UUID in `{{rid}}` (X-Road-Id / X-Request-Id). Search and allgates transport-means are asynchronous: the first request stores `x-search-id`, the poll request uses it. In the Runner the poll repeats itself until `x-poll-more: false`; by hand, press Send again.",
+    "description": "Every external and gate-internal endpoint of one eFTI gate, with tests. Runs against any gate of the local network (`local/compose.yaml`): select that gate's environment (G1, G2). Cross-gate requests go to the environment's `peer_gate` over AS4.\n\nFrom the command line: `docker compose --env-file gates/<gate>.env run --rm newman` (in `local/`).\n\nEvery request gets a fresh UUID in `{{rid}}` (X-Road-Id / X-Request-Id). Search and allgates transport-means are asynchronous: the first request stores `x-search-id`, the poll request uses it. In the Runner the poll repeats itself until `x-poll-more: false`; by hand, press Send again.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "event": [
@@ -237,7 +237,7 @@
                   },
                   {
                     "key": "X-Road-Client",
-                    "value": "EE/GOV/99999999/x"
+                    "value": "DEV/GOV/99999999/x"
                   },
                   {
                     "key": "X-Road-Id",
@@ -4257,7 +4257,7 @@
             "url": "{{devmock}}/developer/v1/dataset",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"uil\": {\n    \"gateId\": \"EU-EE\",\n    \"platformId\": \"mock\",\n    \"datasetId\": \"550e8400-e29b-41d4-a716-446655440001\"\n  },\n  \"subsets\": [\n    \"EU01\"\n  ]\n}",
+              "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"mock\",\n    \"datasetId\": \"550e8400-e29b-41d4-a716-446655440001\"\n  },\n  \"subsets\": [\n    \"EU01\"\n  ]\n}",
               "options": {
                 "raw": {
                   "language": "json"
@@ -4300,7 +4300,7 @@
             "url": "{{devmock}}/developer/v1/follow-up",
             "body": {
               "mode": "raw",
-              "raw": "{\n  \"uil\": {\n    \"gateId\": \"EU-EE\",\n    \"platformId\": \"mock\",\n    \"datasetId\": \"550e8400-e29b-41d4-a716-446655440001\"\n  },\n  \"referenceIds\": [\n    \"{{$guid}}\"\n  ],\n  \"message\": \"Developer mock follow-up\"\n}",
+              "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"mock\",\n    \"datasetId\": \"550e8400-e29b-41d4-a716-446655440001\"\n  },\n  \"referenceIds\": [\n    \"{{$guid}}\"\n  ],\n  \"message\": \"Developer mock follow-up\"\n}",
               "options": {
                 "raw": {
                   "language": "json"

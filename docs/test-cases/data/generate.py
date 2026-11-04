@@ -4,11 +4,12 @@
     python3 docs/test-cases/data/generate.py
 
 One changeset per gate:
-  test-consignments.sql      gate EU-EE (docs/test-cases/, and gate EU-EE of the local gate network)
-  test-consignments-lv.sql   gate EU-LV (the second gate of the local gate network, local/)
+  test-consignments.sql      gate EU-EE (docs/test-cases/)
+  test-consignments-g1.sql   gate G1 of the local gate network (local/): the cases of EU-EE
+  test-consignments-g2.sql   gate G2 of the local gate network (local/)
 
 Edit the CASES of a gate, regenerate, commit the SQL, and update the expected answers in
-docs/test-cases/*.md and local/postman/. Never change an applied changeset in place (Liquibase
+docs/test-cases/*.md, local/postman/ and docs/book/. Never change an applied changeset in place (Liquibase
 checksum): add a new changeset instead.
 """
 import pathlib
@@ -45,23 +46,23 @@ CASES = {
         loading=("20261029", "LV"), unloading=("20261030", "EE"), dangerous="0"),
 }
 
-# The second gate of the local gate network (local/). TST-001 is also in EU-EE's data, so a cross-gate search for it
-# answers from both gates; the other identifiers exist only here.
-CASES_LV = {
-    "22222222-0000-4000-8000-000000000001": dict(  # road, LV plate, LV -> EE
-        plate="LV-AB123", mode="3", type_code="31", reg="LV",
+# The second gate of the local gate network (local/). TST-001 is also in G1's data (CASES), so a cross-gate
+# search for it answers from both gates; the other identifiers exist only here.
+CASES_G2 = {
+    "22222222-0000-4000-8000-000000000001": dict(  # road, LV-registered vehicle, LV -> EE
+        plate="G2-AB123", mode="3", type_code="31", reg="LV",
         accept=("20261102", "LV"), delivery=("20261103", "EE"),
         loading=("20261102", "LV"), unloading=("20261103", "EE"), dangerous="0"),
-    "22222222-0000-4000-8000-000000000002": dict(  # road, the EE truck TST-001 on a third trip, LV -> LT
+    "22222222-0000-4000-8000-000000000002": dict(  # road, the truck TST-001 on a third trip, LV -> LT
         plate="TST-001", mode="3", type_code="31", reg="EE",
         accept=("20261102", "LV"), delivery=("20261103", "LT"),
         loading=("20261102", "LV"), unloading=("20261103", "LT"), dangerous="1"),
-    "22222222-0000-4000-8000-000000000003": dict(  # road, LT plate with a trailer container
-        plate="LT-XY987", mode="3", type_code="31", reg="LT",
+    "22222222-0000-4000-8000-000000000003": dict(  # road, LT-registered vehicle with a trailer container
+        plate="G2-XY987", mode="3", type_code="31", reg="LT",
         accept=("20261101", "LT"), delivery=("20261102", "LV"),
         loading=("20261101", "LT"), unloading=("20261102", "LV"), dangerous="0",
         used=["CONT-300"], used_cat="T10", used_reg="LT"),
-    "22222222-0000-4000-8000-000000000004": dict(  # sea, Riga -> Tallinn with carried containers
+    "22222222-0000-4000-8000-000000000004": dict(  # sea, LV -> EE with carried containers
         plate="IMO9876543", mode="1", type_code="1513", reg="LV",
         accept=("20261101", "LV"), delivery=("20261102", "EE"),
         loading=("20261101", "LV"), unloading=("20261102", "EE"), dangerous="0",
@@ -76,10 +77,14 @@ TARGETS = [
      """-- Test consignments for docs/test-cases/. NOT part of the default run: db.changelog-master.yaml does
 -- not include this file, only test/db.changelog-test.yaml does. How to load it:
 -- docs/test-cases/data/README.md."""),
-    ("EU-LV", CASES_LV, "DSL/Liquibase/test/test-consignments-lv.sql", "efti:test-consignments-lv-1",
-     """-- Test consignments of the second gate (EU-LV) of the local gate network, local/. NOT part
+    ("G1", CASES, "DSL/Liquibase/test/test-consignments-g1.sql", "efti:test-consignments-g1-1",
+     """-- Test consignments of gate G1 of the local gate network, local/ (the cases of EU-EE). NOT part
 -- of the default run: db.changelog-master.yaml does not include this file, only
--- test/db.changelog-test-lv.yaml does. How to load it: local/README.md."""),
+-- test/db.changelog-local-g1.yaml does. How to load it: local/README.md."""),
+    ("G2", CASES_G2, "DSL/Liquibase/test/test-consignments-g2.sql", "efti:test-consignments-g2-1",
+     """-- Test consignments of gate G2 of the local gate network, local/. NOT part of the default
+-- run: db.changelog-master.yaml does not include this file, only
+-- test/db.changelog-local-g2.yaml does. How to load it: local/README.md."""),
 ]
 
 

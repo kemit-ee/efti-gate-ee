@@ -5,7 +5,7 @@ them. You need them to debug a gate, to write a new DSL route, or to replace one
 
 ## The containers
 
-One gate is one Compose project (`efti-ee`, `efti-lv` locally). The containers:
+One gate is one Compose project (`efti-g1`, `efti-g2` locally). The containers:
 
 | Container | Image / source | Inside port | Role |
 |---|---|---|---|
@@ -110,7 +110,7 @@ In the local two-gate stack all of them are published on `127.0.0.1` for testing
 
 ## Endpoints
 
-| Endpoint | Service (EU-EE port) | Auth | Page |
+| Endpoint | Service (G1 port) | Auth | Page |
 |---|---|---|---|
 | `POST /efti/api/v1/authority/search` | ruuter (27086) | internal token | [Core authority API](./core-authority.md#post-eftiapiv1authoritysearch) |
 | `POST /efti/api/v1/authority/dataset` | ruuter (27086) | internal token | [Core authority API](./core-authority.md#post-eftiapiv1authoritydataset) |

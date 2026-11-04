@@ -5,7 +5,7 @@ A stand-in for a freight platform, written in Ruuter DSL and served by the gate'
 and edelivery's dev client uses it for the AS4 platform `mock-edelivery`. It lets the gate answer
 dataset and follow-up requests without a real platform.
 
-`/mock-platform/**` · on ruuter (EU-EE `:27086`, EU-LV `:28086`) · `X-Api-Key: mock-secret-key`
+`/mock-platform/**` · on ruuter (G1 `:27086`, G2 `:28086`) · `X-Api-Key: mock-secret-key`
 (hard-coded in each route; `health` has no check) · source `DSL/Ruuter/mock-platform/`
 
 For development only. The key `mock-secret-key` is public in the repository.
@@ -219,8 +219,7 @@ curl -i -X POST http://127.0.0.1:27086/mock-platform/v1/dataset-edelivery/803dab
 ```http
 HTTP/1.1 200 OK
 content-type: text/xml
-content-length: 1313
-
+content-length: 1310
 <rsm:FTI030LodgeFollowUpCommResponse
   xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI030LodgeFollowUpCommResponse:1"
   …
@@ -229,7 +228,7 @@ content-length: 1313
     …
     <ID schemeID="RFC 9562-4">a2206e8e-d96f-4e9d-9bf0-901892766253</ID>
     …
-      <GateID>EU-EE</GateID>
+      <GateID>G1</GateID>
       <PlatformID>demo-edelivery</PlatformID>
       <DatasetID schemeID="RFC 9562-4">803dab72-dc75-4879-8386-50127588196b</DatasetID>
   …

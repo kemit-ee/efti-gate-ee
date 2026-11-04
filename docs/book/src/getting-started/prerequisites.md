@@ -18,7 +18,7 @@ with `content:`, optional dependencies with `required: false`). The book was run
 - **Memory:** about **4 GB of free RAM** for two gates, and about 2 GB more for each extra gate.
   Per gate, edelivery is capped at 768 MB, xml-mapper at 384 MB, TIM at 256 MB and the developer mock
   at 128 MB; PostgreSQL, Ruuter and ReSql take the rest.
-- **Ports:** each gate uses 8 host ports on `127.0.0.1` with its own prefix: EU-EE 27xxx, EU-LV
+- **Ports:** each gate uses 8 host ports on `127.0.0.1` with its own prefix: G1 27xxx, G2
   28xxx. They avoid the standard Ruuter (8086), ReSql (8090) and PostgreSQL (5432) ports, so the gates
   run next to other local containers. The full list is in
   [Ports and credentials](../reference/ports-and-credentials.md).

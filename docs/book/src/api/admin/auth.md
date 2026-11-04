@@ -10,7 +10,7 @@ them. Everything else in the admin API expects the token they hand out.
 | [`POST /auth/logout`](#post-authlogout) | Blacklist the presented JWT at TIM | none (the token itself) |
 | [`GET /auth/user`](#get-authuser) | Return the caller's own user row | gate JWT |
 
-All four are served by ruuter (EU-EE :27086, EU-LV :28086). In a deployment the UI nginx proxies
+All four are served by ruuter (G1 :27086, G2 :28086). In a deployment the UI nginx proxies
 `/auth/` to ruuter (`docker/ui/nginx.conf`). The `POST` routes share the public guard
 `DSL/Ruuter/auth/POST/.guard.yml`; `GET /auth/user` sits behind `DSL/Ruuter/auth/GET/.guard.yml`,
 which calls `efti/internal/check-user-authority`.
@@ -53,7 +53,7 @@ How the UI gets there (`code/ui/src/App.svelte`, `AuthCallbackPage.svelte`):
 4. The callback page posts `{code, state}` to `/auth/callback`, stores the returned token in
    `sessionStorage` and opens `/gates`.
 
-`POST /auth/callback` · on ruuter (EU-EE :27086) · no credential · source `DSL/Ruuter/auth/POST/callback.yml`
+`POST /auth/callback` · on ruuter (G1 :27086) · no credential · source `DSL/Ruuter/auth/POST/callback.yml`
 
 ### Request
 
@@ -151,7 +151,7 @@ response has the same shape as dev-login: `200` with `{"token":"eyJ…"}`.
 Mints a gate JWT for any valid Estonian personal code, with no TARA round trip. Local development
 and CI only.
 
-`POST /auth/dev-login` · on ruuter (EU-EE :27086) · no credential · only when `DEV_LOGIN_ENABLED=true` · source `DSL/Ruuter/auth/POST/dev-login.yml`
+`POST /auth/dev-login` · on ruuter (G1 :27086) · no credential · only when `DEV_LOGIN_ENABLED=true` · source `DSL/Ruuter/auth/POST/dev-login.yml`
 
 ### Request
 
@@ -293,7 +293,7 @@ content-length: 92
 Blacklists the presented token at TIM. From then on TIM's `/jwt/userinfo` rejects it, so the next
 request with it fails. The UI (`Navbar.svelte`) calls it and then drops its `sessionStorage` copy.
 
-`POST /auth/logout` · on ruuter (EU-EE :27086) · no guard; the token to end is the `Authorization` header · source `DSL/Ruuter/auth/POST/logout.yml`
+`POST /auth/logout` · on ruuter (G1 :27086) · no guard; the token to end is the `Authorization` header · source `DSL/Ruuter/auth/POST/logout.yml`
 
 ### Request
 
@@ -370,7 +370,7 @@ TIM:
 Returns the caller's own identity as the gate resolved it. The admin UI uses it to show who is
 logged in.
 
-`GET /auth/user` · on ruuter (EU-EE :27086) · gate JWT of an active user · source `DSL/Ruuter/auth/GET/user.yml`
+`GET /auth/user` · on ruuter (G1 :27086) · gate JWT of an active user · source `DSL/Ruuter/auth/GET/user.yml`
 
 ### Request
 

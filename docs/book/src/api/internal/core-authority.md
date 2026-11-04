@@ -4,7 +4,7 @@ The core side of every authority request. ruuter-xroad checks the X-Road caller 
 then forwards to these routes on the main Ruuter. They decide local versus remote, call the local
 platform or the peer gate over AS4, and map the XML back to JSON.
 
-All routes are on ruuter (EU-EE :27086, EU-LV :28086) and need the gate-internal token. They are
+All routes are on ruuter (G1 :27086, G2 :28086) and need the gate-internal token. They are
 identity-blind: they trust that the caller has already authorised the request.
 
 ## Common request headers
@@ -44,7 +44,7 @@ gate is authoritative for its own consignments. With no local match the route re
 search, starts a background broadcast to every ONLINE peer gate, and answers `[]` with
 `x-poll-more: true`. The caller collects the peers' result with a poll.
 
-`POST /efti/api/v1/authority/search` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/authority/search.yml`
+`POST /efti/api/v1/authority/search` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/authority/search.yml`
 
 ### Request
 
@@ -100,7 +100,7 @@ With `X-Request-Id` and `X-Poll`, the route reads `get_search_result` for the id
 
 ### Examples
 
-#### Local hit (TST-001 on EU-EE)
+#### Local hit (TST-001 on G1)
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/authority/search \
@@ -115,12 +115,11 @@ HTTP/1.1 200 OK
 content-type: application/json
 x-poll-more: false
 x-trace-id: ad2b12e295fc4ceea0349a6393c3c29c
-content-length: 1853
-
-[{"acceptanceCountry":"EE","acceptanceDate":"2026-11-03T00:00:00Z","carriedEquipmentCategories":null,"carriedEquipmentIds":null,"carriedEquipmentSeq":null,"createdAt":"2026-11-03T12:03:37.807711Z","dangerousGoods":"0","datasetId":"11111111-0000-4000-8000-000000000005","deliveryCountry":"FI","deliveryDate":"2026-11-03T00:00:00Z","gateId":"EU-EE","loadingCountry":"EE","loadingDate":"2026-11-03T00:00:00Z","mainTransportId":"TST-001","mainTransportType":"31","platformId":"mock","rowId":"50c68f4a-6f59-4089-8375-2aff992bc7b3","status":"ACTIVE","transportMode":"3","transportRegCountry":"EE","unloadingCountry":"FI","unloadingDate":"2026-11-03T00:00:00Z","usedEquipmentCategories":null,"usedEquipmentCountries":null,"usedEquipmentIds":null,"usedEquipmentSeq":null,"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>TST-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"},{"acceptanceCountry":"EE","acceptanceDate":"2026-11-01T00:00:00Z",…,"datasetId":"11111111-0000-4000-8000-000000000001",…}]
+content-length: 1850
+[{"acceptanceCountry":"EE","acceptanceDate":"2026-11-03T00:00:00Z","carriedEquipmentCategories":null,"carriedEquipmentIds":null,"carriedEquipmentSeq":null,"createdAt":"2026-11-03T12:03:37.807711Z","dangerousGoods":"0","datasetId":"11111111-0000-4000-8000-000000000005","deliveryCountry":"FI","deliveryDate":"2026-11-03T00:00:00Z","gateId":"G1","loadingCountry":"EE","loadingDate":"2026-11-03T00:00:00Z","mainTransportId":"TST-001","mainTransportType":"31","platformId":"mock","rowId":"50c68f4a-6f59-4089-8375-2aff992bc7b3","status":"ACTIVE","transportMode":"3","transportRegCountry":"EE","unloadingCountry":"FI","unloadingDate":"2026-11-03T00:00:00Z","usedEquipmentCategories":null,"usedEquipmentCountries":null,"usedEquipmentIds":null,"usedEquipmentSeq":null,"xml":"<ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>TST-001</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"},{"acceptanceCountry":"EE","acceptanceDate":"2026-11-01T00:00:00Z",…,"datasetId":"11111111-0000-4000-8000-000000000001",…}]
 ```
 
-#### Cross-gate: LV-AB123 exists only at EU-LV
+#### Cross-gate: G2-AB123 exists only at G2
 
 First call:
 
@@ -129,7 +128,7 @@ RID=$(cat /proc/sys/kernel/random/uuid)
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/authority/search \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $RID" -H 'Content-Type: application/json' \
-  -d '{"mainTransportId":{"operator":"EQ","id":"LV-AB123"}}'
+  -d '{"mainTransportId":{"operator":"EQ","id":"G2-AB123"}}'
 ```
 
 ```http
@@ -156,9 +155,8 @@ HTTP/1.1 200 OK
 content-type: application/json
 x-poll-more: false
 x-trace-id: 7d975eb5a5030af4b1b421251d9f1f37
-content-length: 535
-
-[{"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"datasetId":"22222222-0000-4000-8000-000000000001","gateId":"EU-LV","mainTransportId":"LV-AB123","platformId":"mock","usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><MainCarriageTransportMeansIDParameterScope><ID>LV-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"}]
+content-length: 532
+[{"carriedEquipmentCategories":[],"carriedEquipmentIds":[],"carriedEquipmentSeq":[],"datasetId":"22222222-0000-4000-8000-000000000001","gateId":"G2","mainTransportId":"G2-AB123","platformId":"mock","usedEquipmentCategories":[],"usedEquipmentCountries":[],"usedEquipmentIds":[],"usedEquipmentSeq":[],"xml":"<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><MainCarriageTransportMeansIDParameterScope><ID>G2-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"}]
 ```
 
 The poll took 0.5 s: the broadcast had already finished.
@@ -254,7 +252,7 @@ Fetches one dataset by UIL. If `uil.gateId` is this gate, the `api/v1/dataset-lo
 the platform. Otherwise xml-mapper builds an FTI009, edelivery sends it to the peer gate and waits
 for the FTI010. Both paths end in xml-mapper `dataset/response-to-json`.
 
-`POST /efti/api/v1/authority/dataset` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/authority/dataset.yml`
+`POST /efti/api/v1/authority/dataset` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/authority/dataset.yml`
 
 ### Request
 
@@ -277,13 +275,13 @@ for the FTI010. Both paths end in xml-mapper `dataset/response-to-json`.
 
 ### Examples
 
-#### Local (EU-EE)
+#### Local (G1)
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/authority/dataset \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -295,13 +293,13 @@ content-length: 1021
 {"consignment":{"grossWeightMeasure":"15000.00","grossWeightMeasure@unitCode":"KGM","mainCarriageLogisticsTransportMovement":{"modeCode":"3","usedLogisticsTransportMeans":{"Id":"MOCK-PLATE-1","Id@schemeAgencyId":"5","registrationTradeCountry":{"Id":"EE"}}},"packageQuantity":"120"},"xml":"<SpecifiedSupplyChainConsignment\n    xmlns:rsm=\"urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1\"\n    xmlns=\"urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34\"\n    xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\">\n  <GrossWeightMeasure unitCode=\"KGM\">15000.00</GrossWeightMeasure>\n  <PackageQuantity>120</PackageQuantity>\n  …</SpecifiedSupplyChainConsignment>\n"}
 ```
 
-#### Remote (EU-LV, over AS4)
+#### Remote (G2, over AS4)
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/authority/dataset \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -316,7 +314,7 @@ content-length: 844
 #### Subset not in EU01…EU07, or an empty body
 
 ```bash
-curl … -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU09"]}'
+curl … -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU09"]}'
 curl … -d '{}'
 ```
 
@@ -331,7 +329,7 @@ content-length: 236
 #### Unknown platform on this gate
 
 ```bash
-curl … -d '{"uil":{"gateId":"EU-EE","platformId":"nope","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+curl … -d '{"uil":{"gateId":"G1","platformId":"nope","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -364,7 +362,7 @@ Not run locally: the 502 cases (xml-mapper or edelivery down).
 
 The same request as the POST form, with the UIL in the path and the subsets in the query.
 
-`GET /efti/api/v1/authority/dataset/{gateId}/{platformId}/{datasetId}?subsets=EU01[,EU02…]` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/GET/api/v1/authority/dataset.yml`
+`GET /efti/api/v1/authority/dataset/{gateId}/{platformId}/{datasetId}?subsets=EU01[,EU02…]` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/GET/api/v1/authority/dataset.yml`
 
 ### Request
 
@@ -388,7 +386,7 @@ As for the POST form, except the validation error:
 #### Remote, path form
 
 ```bash
-curl -s -i 'http://127.0.0.1:27086/efti/api/v1/authority/dataset/EU-LV/mock/22222222-0000-4000-8000-000000000001?subsets=EU01' \
+curl -s -i 'http://127.0.0.1:27086/efti/api/v1/authority/dataset/G2/mock/22222222-0000-4000-8000-000000000001?subsets=EU01' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
@@ -402,12 +400,12 @@ content-length: 844
 {"consignment":{"grossWeightMeasure":"15000.00",…},"xml":"<SpecifiedSupplyChainConsignment xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\">…"}
 ```
 
-`?subsets=EU01,EU02` and `?subsets=EU01&subsets=EU03` on EU-EE also answered `200`.
+`?subsets=EU01,EU02` and `?subsets=EU01&subsets=EU03` on G1 also answered `200`.
 
 #### Without subsets
 
 ```bash
-curl -s -i 'http://127.0.0.1:27086/efti/api/v1/authority/dataset/EU-EE/mock/11111111-0000-4000-8000-000000000001' \
+curl -s -i 'http://127.0.0.1:27086/efti/api/v1/authority/dataset/G1/mock/11111111-0000-4000-8000-000000000001' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
@@ -424,7 +422,7 @@ content-length: 209
 #### Query form (not supported)
 
 ```bash
-curl -s -i 'http://127.0.0.1:27086/efti/api/v1/authority/dataset?gateId=EU-EE&platformId=mock&datasetId=11111111-0000-4000-8000-000000000001&subsets=EU01' \
+curl -s -i 'http://127.0.0.1:27086/efti/api/v1/authority/dataset?gateId=G1&platformId=mock&datasetId=11111111-0000-4000-8000-000000000001&subsets=EU01' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
@@ -447,7 +445,7 @@ Sends a follow-up message (FTI025) to the platform that holds the dataset. Local
 `api/v1/follow-up-local` template. Other gate: xml-mapper builds the FTI025, edelivery sends it,
 xml-mapper maps the FTI030 answer.
 
-`POST /efti/api/v1/authority/follow-up` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/authority/follow-up.yml`
+`POST /efti/api/v1/authority/follow-up` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/POST/api/v1/authority/follow-up.yml`
 
 ### Request
 
@@ -475,7 +473,7 @@ content is recognised (see [follow-up-local](./local-handlers.md#post-eftiapiv1f
 
 ### Examples
 
-These use datasets uploaded for this page (`f8e61aaf-…` on EU-EE, `d82c6c61-…` on EU-LV), not the
+These use datasets uploaded for this page (`f8e61aaf-…` on G1, `d82c6c61-…` on G2), not the
 seed data.
 
 #### Local
@@ -484,42 +482,40 @@ seed data.
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/authority/follow-up \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H 'X-Request-Id: 621cf68e-2d68-4074-97cf-b6e377ace605' -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"referenceIds":["<uuid>"],"message":"Please show the CMR"}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7"},"referenceIds":["<uuid>"],"message":"Please show the CMR"}'
 ```
 
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
 x-trace-id: e2af4aaff643b969e98e6aab44eb3036
-content-length: 89
-
-{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"EU-EE","platformId":"mock"}
+content-length: 86
+{"datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"G1","platformId":"mock"}
 ```
 
 The same request again (same `X-Request-Id`, same content) answered the same `201`.
 
-#### Remote (EU-LV)
+#### Remote (G2)
 
 ```bash
 curl -s -i -X POST http://127.0.0.1:27086/efti/api/v1/authority/follow-up \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a"},"referenceIds":["<uuid>"],"message":"Please show the CMR"}'
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a"},"referenceIds":["<uuid>"],"message":"Please show the CMR"}'
 ```
 
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
 x-trace-id: 313ecadc3848694fabd5ef87df1c44b8
-content-length: 89
-
-{"datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a","gateId":"EU-LV","platformId":"mock"}
+content-length: 86
+{"datasetId":"d82c6c61-fb5a-4eed-8b30-59b05066918a","gateId":"G2","platformId":"mock"}
 ```
 
 #### Missing fields
 
 ```bash
-curl … -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"x"}}'
+curl … -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"x"}}'
 ```
 
 ```http
@@ -548,7 +544,7 @@ Not run locally: the `409` (it needs a repeat within 120 s of a still-`PENDING` 
 
 Lists the follow-up log rows of a dataset, newest first.
 
-`GET /efti/api/v1/follow-up/{datasetId}` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/GET/api/v1/follow-up.yml`
+`GET /efti/api/v1/follow-up/{datasetId}` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/GET/api/v1/follow-up.yml`
 
 ### Request
 
@@ -578,9 +574,8 @@ curl -s -i http://127.0.0.1:27086/efti/api/v1/follow-up/f8e61aaf-ad38-4875-935d-
 HTTP/1.1 200 OK
 content-type: application/json
 x-trace-id: 1d044a3fddebe15a5a1f900e0a1303d4
-content-length: 2406
-
-[{"createdAt":"2026-11-03T16:04:27.494128Z","datasetRequestId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","destinationGateId":"EU-EE","destinationPlatformId":"nope","failureReason":"platform_lookup_failed","followUpId":"d7a2eaf6-7212-4772-a0e6-16c5ee335770","payload":"x","receivedAt":"2026-11-03T16:04:27.494128Z","requestingGateId":"EU-EE","rowId":"8829cbd0-3c13-41f9-a51b-61d760ac1848","status":"FAILED"},{"createdAt":"2026-11-03T16:04:27.477755Z",…,"status":"PENDING"},{"createdAt":"2026-11-03T16:04:27.367855Z",…,"destinationPlatformId":"mock",…,"followUpId":"7b0edc9a-76e7-4ad3-a1c6-fd26798102d0","payload":"Direct local follow-up",…,"status":"DELIVERED"},…]
+content-length: 2400
+[{"createdAt":"2026-11-03T16:04:27.494128Z","datasetRequestId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","destinationGateId":"G1","destinationPlatformId":"nope","failureReason":"platform_lookup_failed","followUpId":"d7a2eaf6-7212-4772-a0e6-16c5ee335770","payload":"x","receivedAt":"2026-11-03T16:04:27.494128Z","requestingGateId":"G1","rowId":"8829cbd0-3c13-41f9-a51b-61d760ac1848","status":"FAILED"},{"createdAt":"2026-11-03T16:04:27.477755Z",…,"status":"PENDING"},{"createdAt":"2026-11-03T16:04:27.367855Z",…,"destinationPlatformId":"mock",…,"followUpId":"7b0edc9a-76e7-4ad3-a1c6-fd26798102d0","payload":"Direct local follow-up",…,"status":"DELIVERED"},…]
 ```
 
 ```bash
@@ -592,9 +587,8 @@ curl -s -i 'http://127.0.0.1:27086/efti/api/v1/follow-up/f8e61aaf-ad38-4875-935d
 HTTP/1.1 200 OK
 content-type: application/json
 x-trace-id: 5f4cd136337f83aa04a3e6629a6d3608
-content-length: 408
-
-[{"createdAt":"2026-11-03T16:04:27.367855Z","datasetRequestId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","destinationGateId":"EU-EE","destinationPlatformId":"mock","failureReason":null,"followUpId":"7b0edc9a-76e7-4ad3-a1c6-fd26798102d0","payload":"Direct local follow-up","receivedAt":"2026-11-03T16:04:27.367855Z","requestingGateId":"EU-EE","rowId":"2d104369-059c-4d05-8f59-808736d41ac4","status":"DELIVERED"}]
+content-length: 402
+[{"createdAt":"2026-11-03T16:04:27.367855Z","datasetRequestId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","destinationGateId":"G1","destinationPlatformId":"mock","failureReason":null,"followUpId":"7b0edc9a-76e7-4ad3-a1c6-fd26798102d0","payload":"Direct local follow-up","receivedAt":"2026-11-03T16:04:27.367855Z","requestingGateId":"G1","rowId":"2d104369-059c-4d05-8f59-808736d41ac4","status":"DELIVERED"}]
 ```
 
 `?limit=1&offset=1` returned the second row only. An unknown UUID returns `[]`.
@@ -619,7 +613,7 @@ content-length: 34
 Tells whether a dataset is registered at this gate and its current status. One current row per
 platform.
 
-`GET /efti/api/v1/status/{datasetId}` · on ruuter (EU-EE :27086) · internal token · source `DSL/Ruuter/efti/GET/api/v1/status.yml`
+`GET /efti/api/v1/status/{datasetId}` · on ruuter (G1 :27086) · internal token · source `DSL/Ruuter/efti/GET/api/v1/status.yml`
 
 ### Request
 
@@ -649,15 +643,14 @@ curl -s -i http://127.0.0.1:27086/efti/api/v1/status/f8e61aaf-ad38-4875-935d-b15
 HTTP/1.1 200 OK
 content-type: application/json
 x-trace-id: ad0da3e294a17c38d8fb5d2c2cf5e657
-content-length: 198
-
-[{"createdAt":"2026-11-03T16:04:03.528827Z","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"EU-EE","platformId":"mock","rowId":"aa400902-8fcf-4388-8a56-2d8dfb1e6307","status":"ACTIVE"}]
+content-length: 195
+[{"createdAt":"2026-11-03T16:04:03.528827Z","datasetId":"f8e61aaf-ad38-4875-935d-b155dc47c6e7","gateId":"G1","platformId":"mock","rowId":"aa400902-8fcf-4388-8a56-2d8dfb1e6307","status":"ACTIVE"}]
 ```
 
-`?platformId=mock&gateId=EU-EE` gives the same row.
+`?platformId=mock&gateId=G1` gives the same row.
 
 ```bash
-curl -s -i 'http://127.0.0.1:27086/efti/api/v1/status/f8e61aaf-ad38-4875-935d-b155dc47c6e7?gateId=EU-LV' \
+curl -s -i 'http://127.0.0.1:27086/efti/api/v1/status/f8e61aaf-ad38-4875-935d-b155dc47c6e7?gateId=G2' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me'
 ```
 
@@ -690,7 +683,7 @@ content-length: 34
   `incoming.body == null`, but Ruuter hands an absent body or a JSON `null` to the DSL as `{}`. A
   first call with no criteria therefore returns this gate's first 20 consignments with
   `x-poll-more: false`. ruuter-xroad has the same `== null` check, so the X-Road path is affected
-  too: `POST /xroad/provide/v1/search` with body `{}` (client `EE/GOV/70000099/testSubsystem`)
+  too: `POST /xroad/provide/v1/search` with body `{}` (client `DEV/GOV/70000099/testSubsystem`)
   answered `200`, `x-poll-more: false` and 12 588 bytes of unfiltered consignments.
 - Local and remote search rows have different shapes. Local rows are raw `get_consignments` rows
   (`rowId`, `status`, dates, `null` arrays). Remote rows are xml-mapper `ConsignmentRow`s (no

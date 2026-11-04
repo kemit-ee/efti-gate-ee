@@ -81,15 +81,15 @@ Fixtures in this repo:
 
 | X-Road client (memberCode) | Authority | `subsets` |
 |---|---|---|
-| `EE/GOV/70000099/…` | `auth-xroad-test` | `EU01` |
-| `EE/GOV/70000093/…` | `auth-xroad-tm` | `EU01`, `EU02` |
-| `EE/GOV/70000094/…` | `auth-xroad-fwd` | `EU01`, `EU02` |
-| `EE/GOV/70000097/…` | `auth-xroad-subsets` | `EU01`, `EU05` |
-| `EE/GOV/70000092/…` | `auth-xroad-tm-no-eu02` | `EU01` |
-| `EE/GOV/70000096/…` | `auth-xroad-empty` | none |
-| `EE/GOV/70000771/…` | `auth-summary-eu03` | `EU03` |
-| `EE/GOV/70000772/…` | `auth-summary-none` | none |
-| `EE/GOV/70000091/…` | `auth-xroad-ambig-a` and `auth-xroad-ambig-b` | ambiguous, always `403` |
+| `DEV/GOV/70000099/…` | `auth-xroad-test` | `EU01` |
+| `DEV/GOV/70000093/…` | `auth-xroad-tm` | `EU01`, `EU02` |
+| `DEV/GOV/70000094/…` | `auth-xroad-fwd` | `EU01`, `EU02` |
+| `DEV/GOV/70000097/…` | `auth-xroad-subsets` | `EU01`, `EU05` |
+| `DEV/GOV/70000092/…` | `auth-xroad-tm-no-eu02` | `EU01` |
+| `DEV/GOV/70000096/…` | `auth-xroad-empty` | none |
+| `DEV/GOV/70000771/…` | `auth-summary-eu03` | `EU03` |
+| `DEV/GOV/70000772/…` | `auth-summary-none` | none |
+| `DEV/GOV/70000091/…` | `auth-xroad-ambig-a` and `auth-xroad-ambig-b` | ambiguous, always `403` |
 
 ## Where the gate checks subsets
 
@@ -116,7 +116,7 @@ to the permitted part.
 
 ```bash
 curl -i http://127.0.0.1:27087/xroad/provide/v1/subsets \
-  -H 'X-Road-Client: EE/GOV/70000093/ants' -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
+  -H 'X-Road-Client: DEV/GOV/70000093/ants' -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)"
 ```
 
 ```http
@@ -132,11 +132,11 @@ Other clients, same request:
 
 | `X-Road-Client` | Answer |
 |---|---|
-| `EE/GOV/70000099/testSubsystem` | `200 {"authorityId":"auth-xroad-test","registryCode":"70000099","subsets":["EU01"]}` |
-| `EE/GOV/70000097` (member level, no subsystem) | `200 {"authorityId":"auth-xroad-subsets","registryCode":"70000097","subsets":["EU01","EU05"]}` |
-| `EE/GOV/70000096/x` | `200 {"authorityId":"auth-xroad-empty","registryCode":"70000096","subsets":[]}` |
-| `EE/GOV/12345678/x` | `403 FORBIDDEN` "The X-Road client does not resolve to an active competent authority." |
-| `EE/GOV/70000091/x` | `403 FORBIDDEN` "…resolves to more than one active competent authority…" |
+| `DEV/GOV/70000099/testSubsystem` | `200 {"authorityId":"auth-xroad-test","registryCode":"70000099","subsets":["EU01"]}` |
+| `DEV/GOV/70000097` (member level, no subsystem) | `200 {"authorityId":"auth-xroad-subsets","registryCode":"70000097","subsets":["EU01","EU05"]}` |
+| `DEV/GOV/70000096/x` | `200 {"authorityId":"auth-xroad-empty","registryCode":"70000096","subsets":[]}` |
+| `DEV/GOV/12345678/x` | `403 FORBIDDEN` "The X-Road client does not resolve to an active competent authority." |
+| `DEV/GOV/70000091/x` | `403 FORBIDDEN` "…resolves to more than one active competent authority…" |
 
 More in [subsets](../api/authorities/subsets.md).
 
@@ -146,9 +146,9 @@ More in [subsets](../api/authorities/subsets.md).
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01","EU06","EU06"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01","EU06","EU06"]}'
 ```
 
 ```http
@@ -166,9 +166,9 @@ No authority can hold `EE05b`, so the X-Road route always denies it.
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EE05b"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EE05b"]}'
 ```
 
 ```http
@@ -184,9 +184,9 @@ x-trace-id: a687acce438fe6daa5e89418c016ed15
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000096/x' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000096/x' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
 ```
 
 ```http
@@ -202,9 +202,9 @@ x-trace-id: 5ed199ba4986335c2423439734709fcb
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/dataset \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000093/ants' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000093/ants' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":[]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":[]}'
 ```
 
 ```http
@@ -223,7 +223,7 @@ x-trace-id: 6e8b574d0ba93d96ce36326f3bf1e895
 
 ```bash
 curl -i -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d '{"identifier":"TST-001"}'
 ```
 
@@ -236,7 +236,7 @@ x-trace-id: 545f0a47c6ed15db15d0dc142ab3f948
 {"authorityId":"auth-xroad-test","code":"FORBIDDEN_SUBSET","deniedSubsets":["EU02"],"detail":"A transport-means lookup returns means-of-transport data (EU02), which this authority is not permitted to access.","permittedSubsets":["EU01"],"status":403,"title":"Subset Access Denied","type":"https://api.efti.ee/errors/forbidden-subset"}
 ```
 
-`EE/GOV/70000096/x` gets the same with `"authorityId":"auth-xroad-empty"` and
+`DEV/GOV/70000096/x` gets the same with `"authorityId":"auth-xroad-empty"` and
 `"permittedSubsets":[]`.
 
 ### Core: a code outside EU01…EU07 → 400
@@ -246,7 +246,7 @@ curl -i -X POST http://127.0.0.1:27086/efti/api/v1/authority/dataset \
   -H 'Content-Type: application/json' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-EE","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EE05b"]}'
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EE05b"]}'
 ```
 
 ```http
@@ -258,7 +258,7 @@ x-trace-id: 3fae35eb12621fbaf9569bb58a24ccc6
 {"code":"BAD_REQUEST_GENERAL","detail":"The request body must be a JSON object with 'uil' (object) and a non-empty 'subsets' array of EU01..EU07 codes.","status":400,"title":"Bad Request","type":"https://api.efti.ee/errors/bad-request"}
 ```
 
-The path form `GET /efti/api/v1/authority/dataset/EU-EE/mock/11111111-0000-4000-8000-000000000001?subsets=EU99`
+The path form `GET /efti/api/v1/authority/dataset/G1/mock/11111111-0000-4000-8000-000000000001?subsets=EU99`
 answers `400` with "The query parameter 'subsets' must list at least one subset, each one of
 EU01..EU07.". `["EU01","EU07"]` is accepted (`200`) by core, because core checks only the code
 list.
@@ -269,25 +269,25 @@ In the gate-to-gate messages the subsets are `SubsetID` elements in `rsm:Message
 per code, in the order requested. FTI010 repeats the list of the FTI009 it answers.
 
 FTI009, built by xml-mapper (`POST /api/v1/dataset/request-to-xml`, body
-`{"uil":{…EU-LV…},"subsets":["EU01","EE05b"]}`), excerpt:
+`{"uil":{…G2…},"subsets":["EU01","EE05b"]}`), excerpt:
 
 ```xml
     <rsm:MessageInformation><SubsetID>EU01</SubsetID><SubsetID>EE05b</SubsetID></rsm:MessageInformation>
 ```
 
-FTI010 from EU-LV for an FTI009 with `EU01`, `EU02` (sent with
-`POST http://127.0.0.1:27081/api/v1/send/EU-LV`, consignment cut):
+FTI010 from G2 for an FTI009 with `EU01`, `EU02` (sent with
+`POST http://127.0.0.1:27081/api/v1/send/G2`, consignment cut):
 
 ```xml
 <rsm:FTI010GetCmdsResponse xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34"><rsm:ExchangedDocumentContext>…</rsm:ExchangedDocumentContext><rsm:ExchangedDocument><ID schemeID="RFC 9562-4">e0c9c1bd-794f-4d31-9095-37b854f91c2e</ID><TypeCode>010</TypeCode><StatusCode>C</StatusCode><IssueDateTime><udt:DateTimeString format="207">20261103162954Z</udt:DateTimeString></IssueDateTime><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">c301c37f-e1ce-4fd6-bdad-4ec29d598631</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
     <rsm:MessageInformation><SubsetID>EU01</SubsetID><SubsetID>EU02</SubsetID></rsm:MessageInformation>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-LV</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G2</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
     <rsm:SpecifiedSupplyChainConsignment>…</rsm:SpecifiedSupplyChainConsignment>
   </rsm:FTI010GetCmdsResponse>
 ```
 
 The receiving gate does not check `SubsetID` against anything. An FTI009 with
-`<SubsetID>EE05b</SubsetID>` sent from EU-EE to EU-LV answered `200`, and EU-LV's log shows the
+`<SubsetID>EE05b</SubsetID>` sent from G1 to G2 answered `200`, and G2's log shows the
 code passed to the platform as is:
 
 ```text
@@ -301,7 +301,7 @@ curl -i -X POST http://127.0.0.1:27082/api/v1/dataset/request-to-xml \
   -H 'Content-Type: application/json' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H "X-Request-Id: $(cat /proc/sys/kernel/random/uuid)" \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["XX01"]}'
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"22222222-0000-4000-8000-000000000001"},"subsets":["XX01"]}'
 ```
 
 ```http

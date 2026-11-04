@@ -4,7 +4,7 @@ A platform registers a consignment at its gate: the UIL plus the search criteria
 search for. The gate stores one identifier row. It does not store the dataset itself.
 
 `POST /platforms/v1/consignments/{datasetId}` · `POST /platforms/v1/consignments` · on ruuter
-(EU-EE `:27086`, EU-LV `:28086`) · `X-Api-Key` of an `ONLINE` platform · source
+(G1 `:27086`, G2 `:28086`) · `X-Api-Key` of an `ONLINE` platform · source
 `DSL/Ruuter/platforms/POST/v1/consignments.yml`, guard `DSL/Ruuter/platforms/.guard.yml`, mapper
 `code/xml-mapper/src/efti/UploadRoutes.kt`
 
@@ -139,16 +139,15 @@ curl -i -X POST "http://127.0.0.1:27086/platforms/v1/consignments/$(cat /proc/sy
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
-content-length: 196
-
-{"createdAt":"2026-11-03T16:01:34.661681Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock","rowId":"135a4065-4bb6-44e3-8d75-a7b7605fc495","status":"ACTIVE"}
+content-length: 193
+{"createdAt":"2026-11-03T16:01:34.661681Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock","rowId":"135a4065-4bb6-44e3-8d75-a7b7605fc495","status":"ACTIVE"}
 ```
 
-The stored row (`docker exec efti-ee-database psql -U efti efti -x -c "select … from consignments where dataset_id='803dab72-…'"`):
+The stored row (`docker exec efti-g1-database psql -U efti efti -x -c "select … from consignments where dataset_id='803dab72-…'"`):
 
 ```text
 platform_id                  | mock
-gate_id                      | EU-EE
+gate_id                      | G1
 status                       | ACTIVE
 transport_mode               | 3
 acceptance_date              | 2026-09-24 00:00:00+00
@@ -174,9 +173,8 @@ curl -i -X POST http://127.0.0.1:27086/platforms/v1/consignments \
 ```http
 HTTP/1.1 201 Created
 content-type: application/json
-content-length: 196
-
-{"createdAt":"2026-11-03T16:01:47.236241Z","datasetId":"1f86eecd-dec7-4644-8531-649682b1157c","gateId":"EU-EE","platformId":"mock","rowId":"5ec1636b-3a6c-4c3e-9516-aa0b561916df","status":"ACTIVE"}
+content-length: 193
+{"createdAt":"2026-11-03T16:01:47.236241Z","datasetId":"1f86eecd-dec7-4644-8531-649682b1157c","gateId":"G1","platformId":"mock","rowId":"5ec1636b-3a6c-4c3e-9516-aa0b561916df","status":"ACTIVE"}
 ```
 
 Stored criteria:
@@ -215,7 +213,7 @@ curl -i -X POST "http://127.0.0.1:27086/platforms/v1/consignments/$(cat /proc/sy
 ```http
 HTTP/1.1 201 Created
 
-{"createdAt":"2026-11-03T16:08:38.214798Z","datasetId":"6d474e98-699c-4594-98ec-bb99ff13697c","gateId":"EU-EE","platformId":"mock","rowId":"3ceb0434-a2cd-41b8-b319-df753bc2eefe","status":"ACTIVE"}
+{"createdAt":"2026-11-03T16:08:38.214798Z","datasetId":"6d474e98-699c-4594-98ec-bb99ff13697c","gateId":"G1","platformId":"mock","rowId":"3ceb0434-a2cd-41b8-b319-df753bc2eefe","status":"ACTIVE"}
 ```
 
 ### A new version of the same dataset
@@ -237,7 +235,7 @@ curl -i -X POST http://127.0.0.1:27086/platforms/v1/consignments/803dab72-dc75-4
 ```http
 HTTP/1.1 201 Created
 
-{"createdAt":"2026-11-03T16:02:57.379687Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"EU-EE","platformId":"mock","rowId":"874e84c9-f7b9-4ea2-821b-713f0d77fc2b","status":"ACTIVE"}
+{"createdAt":"2026-11-03T16:02:57.379687Z","datasetId":"803dab72-dc75-4879-8386-50127588196b","gateId":"G1","platformId":"mock","rowId":"874e84c9-f7b9-4ea2-821b-713f0d77fc2b","status":"ACTIVE"}
 ```
 
 ```text
@@ -271,7 +269,7 @@ content-length: 159
 
 ### Full FTI004 for another gate or another platform
 
-`full-upload.xml` with `<GateID>EU-LV</GateID>`, sent to EU-EE (or with
+`full-upload.xml` with `<GateID>G2</GateID>`, sent to G1 (or with
 `<PlatformID>mock-edelivery</PlatformID>`, sent with the key of `mock`):
 
 ```http
@@ -282,8 +280,8 @@ content-length: 96
 {"error":"Consignment UIL must belong to the authenticated platform and this gate","status":403}
 ```
 
-`<GateID>eu-ee</GateID>` with `<PlatformID>MOCK</PlatformID>` is accepted (`201`, stored as
-`eu-ee` / `MOCK`).
+`<GateID>g1</GateID>` with `<PlatformID>MOCK</PlatformID>` is accepted (`201`, stored as
+`g1` / `MOCK`).
 
 ### Invalid values
 

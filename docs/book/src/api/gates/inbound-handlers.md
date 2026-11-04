@@ -10,8 +10,8 @@ routes are gate-internal: only edelivery calls them, with the internal service t
 | `POST /efti/api/v1/dataset-xml` | FTI009 | FTI010 | `DSL/Ruuter/efti/POST/api/v1/dataset-xml.yml` |
 | `POST /efti/api/v1/follow-up-xml` | FTI025 | FTI030 | `DSL/Ruuter/efti/POST/api/v1/follow-up-xml.yml` |
 
-All three are on ruuter (EU-EE :27086, EU-LV :28086) and behind
-`DSL/Ruuter/efti/POST/api/v1/.guard.yml`. The examples call EU-LV (`:28086`) directly, the way its
+All three are on ruuter (G1 :27086, G2 :28086) and behind
+`DSL/Ruuter/efti/POST/api/v1/.guard.yml`. The examples call G2 (`:28086`) directly, the way its
 edelivery does. The token is the public dev value.
 
 ## How edelivery dispatches
@@ -41,12 +41,12 @@ the body: the peer gets no answer and its caller times out after 60 s. A `2xx` b
 peer whatever it contains.
 
 `gateId` on `search-xml` is `RequestKey.senderId`. On an inbound message the key is built for the
-reply (`receiverId` = the peer, `senderId` = this gate), so `gateId` is this gate's own id: EU-LV's
-edelivery calls `search-xml?gateId=EU-LV` for a request from EU-EE (log line below). See
+reply (`receiverId` = the peer, `senderId` = this gate), so `gateId` is this gate's own id: G2's
+edelivery calls `search-xml?gateId=G2` for a request from G1 (log line below). See
 [Known issues](../../reference/known-issues.md).
 
 In a non-production build edelivery uses `RuuterClientDev`: if the gate's own party id in the key
-is `mock-edelivery` (the eDelivery mock platform, whose `eDeliveryUrl` points at EU-EE's
+is `mock-edelivery` (the eDelivery mock platform, whose `eDeliveryUrl` points at G1's
 edelivery), FTI009 and FTI025 go to `/mock-platform/v1/dataset-edelivery…` instead.
 
 ## Common request
@@ -89,29 +89,28 @@ Steps: xml-mapper `/api/v1/search/request-to-json` → ReSql `get_consignments` 
 
 ```bash
 T='X-Internal-Service-Token: dev-internal-service-token-change-me'
-curl -s -i "http://127.0.0.1:28086/efti/api/v1/consignments/search-xml?gateId=EU-LV" -H "$T" \
+curl -s -i "http://127.0.0.1:28086/efti/api/v1/consignments/search-xml?gateId=G2" -H "$T" \
   -H 'Content-Type: text/xml' -H "x-request-id: $(cat /proc/sys/kernel/random/uuid)" --data-binary @fti019.xml
 ```
 
-`fti019.xml` is the FTI019 for `LV-AB123` from [Identifier search](./search-fti019.md).
+`fti019.xml` is the FTI019 for `G2-AB123` from [Identifier search](./search-fti019.md).
 
 ```http
 HTTP/1.1 200 OK
 content-type: text/xml
-content-length: 1313
-
+content-length: 1310
 <rsm:FTI021SearchIdentifierResponse …><rsm:ExchangedDocumentContext>…</rsm:ExchangedDocumentContext><rsm:ExchangedDocument><ID schemeID="RFC 9562-4">a6dda0ac-2930-48ab-b7e9-559b394a926f</ID><TypeCode>021</TypeCode><StatusCode>C</StatusCode><IssueDateTime><udt:DateTimeString format="207">20261103160252Z</udt:DateTimeString></IssueDateTime><RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">899a228d-5846-4846-90d4-28ea1a99b964</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-LV</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID><ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>LV-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G2</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID><ParameterIDSetCriteria><MainCarriageTransportMeansIDParameterScope><ID>G2-AB123</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI021SearchIdentifierResponse>
 ```
 
 `RequestedSpecifiedQuery/ID` is the `x-request-id` of this call (`899a228d-…`), not the query id
-inside `fti019.xml`. Without `gateId` the answer is the same (default `[#OWN_GATE_ID]` = `EU-LV`).
+inside `fti019.xml`. Without `gateId` the answer is the same (default `[#OWN_GATE_ID]` = `G2`).
 
 ### Search with another gate id
 
 ```bash
-curl -s -i "http://127.0.0.1:28086/efti/api/v1/consignments/search-xml?gateId=EU-EE" -H "$T" \
+curl -s -i "http://127.0.0.1:28086/efti/api/v1/consignments/search-xml?gateId=G1" -H "$T" \
   -H 'Content-Type: text/xml' -H "x-request-id: $(cat /proc/sys/kernel/random/uuid)" --data-binary @fti019.xml
 ```
 
@@ -125,7 +124,7 @@ content-length: 1121
   </rsm:FTI021SearchIdentifierResponse>
 ```
 
-EU-LV's register has no rows with `gate_id` `EU-EE`. This is why the `gateId` edelivery passes
+G2's register has no rows with `gate_id` `G1`. This is why the `gateId` edelivery passes
 must be the own id.
 
 ### Body that is not XML
@@ -151,7 +150,7 @@ search ends with an empty FTI021.
 ### Wrong content type → 400
 
 ```bash
-curl -s -i "http://127.0.0.1:28086/efti/api/v1/consignments/search-xml?gateId=EU-LV" -H "$T" \
+curl -s -i "http://127.0.0.1:28086/efti/api/v1/consignments/search-xml?gateId=G2" -H "$T" \
   -H 'Content-Type: application/xml' --data-binary @fti019.xml
 ```
 
@@ -202,17 +201,16 @@ curl -s -i http://127.0.0.1:28086/efti/api/v1/dataset-xml -H "$T" -H 'Content-Ty
   -H "x-request-id: $(cat /proc/sys/kernel/random/uuid)" --data-binary @fti009.xml
 ```
 
-`fti009.xml` is the FTI009 for `EU-LV/mock/22222222-0000-4000-8000-000000000001`, subsets `EU01`,
+`fti009.xml` is the FTI009 for `G2/mock/22222222-0000-4000-8000-000000000001`, subsets `EU01`,
 `EU02`, from [Dataset](./dataset-fti009.md).
 
 ```http
 HTTP/1.1 200 OK
 content-type: text/xml
-content-length: 1721
-
+content-length: 1718
 <rsm:FTI010GetCmdsResponse …>…<TypeCode>010</TypeCode><StatusCode>C</StatusCode>…<RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">f5c77827-81be-4cea-9353-69d215fad033</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
     <rsm:MessageInformation><SubsetID>EU01</SubsetID><SubsetID>EU02</SubsetID></rsm:MessageInformation>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-LV</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G2</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">22222222-0000-4000-8000-000000000001</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
     <rsm:SpecifiedSupplyChainConsignment><GrossWeightMeasure unitCode="KGM">15000.00</GrossWeightMeasure>
   <PackageQuantity>120</PackageQuantity>
   …</rsm:SpecifiedSupplyChainConsignment>
@@ -289,13 +287,13 @@ same id with the same content is delivered once ([Follow-up](./follow-up-fti025.
 
 ### Delivered
 
-A follow-up for a new dataset id at EU-LV's `mock`, built with EU-LV's xml-mapper:
+A follow-up for a new dataset id at G2's `mock`, built with G2's xml-mapper:
 
 ```bash
 RID=$(cat /proc/sys/kernel/random/uuid); DS=$(cat /proc/sys/kernel/random/uuid)
 curl -s http://127.0.0.1:28082/api/v1/followup/request-to-xml -H "$T" -H "X-Request-Id: $RID" \
   -H 'Content-Type: application/json' \
-  -d '{"uil":{"gateId":"EU-LV","platformId":"mock","datasetId":"'$DS'"},"referenceIds":[],"message":"Direct call test"}' \
+  -d '{"uil":{"gateId":"G2","platformId":"mock","datasetId":"'$DS'"},"referenceIds":[],"message":"Direct call test"}' \
   > fti025-direct.xml
 curl -s -i http://127.0.0.1:28086/efti/api/v1/follow-up-xml -H "$T" -H 'Content-Type: text/xml' \
   -H "x-request-id: $(cat /proc/sys/kernel/random/uuid)" --data-binary @fti025-direct.xml
@@ -304,10 +302,9 @@ curl -s -i http://127.0.0.1:28086/efti/api/v1/follow-up-xml -H "$T" -H 'Content-
 ```http
 HTTP/1.1 201 Created
 content-type: text/xml
-content-length: 1161
-
+content-length: 1158
 <rsm:FTI030LodgeFollowUpCommResponse …>…<TypeCode>030</TypeCode><StatusCode>C</StatusCode>…<RequestedSpecifiedQuery><ID schemeID="RFC 9562-4">29e7170a-dc15-4401-92b7-c9f101f33df4</ID></RequestedSpecifiedQuery></rsm:ExchangedDocument>
-    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>EU-LV</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">29ee5aeb-051a-40ce-859f-c232d32b9093</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><UniqueIDSetUniqueIDSet><GateID>G2</GateID><PlatformID>mock</PlatformID><DatasetID schemeID="RFC 9562-4">29ee5aeb-051a-40ce-859f-c232d32b9093</DatasetID></UniqueIDSetUniqueIDSet></rsm:EFTIIDInformation>
   </rsm:FTI030LodgeFollowUpCommResponse>
 ```
 

@@ -3,7 +3,7 @@
 The admin UI posts uncaught JavaScript errors here so they end up in the gate's log. The gate
 stores nothing and returns nothing.
 
-`POST /admin/v1/js-error` · on ruuter (EU-EE :27086) · admin JWT · source `DSL/Ruuter/admin/POST/v1/js-error.yml`
+`POST /admin/v1/js-error` · on ruuter (G1 :27086) · admin JWT · source `DSL/Ruuter/admin/POST/v1/js-error.yml`
 
 ## Request
 
@@ -42,7 +42,7 @@ content-length: 2
 
 ```
 
-The ruuter log (`docker logs efti-ee-ruuter`) shows:
+The ruuter log (`docker logs efti-g1-ruuter`) shows:
 
 ```text
 16:04:13.585 INFO  [t=7743aac6 admin] ▸ log_error (log) 1.0ms → respond  msg="JS error: {"line":42,"message":"TypeError: x is undefined","source":"UsersPage.tsx","url":"/admin/users"}"

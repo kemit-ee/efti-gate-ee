@@ -95,8 +95,8 @@ Each scope element in the XML carries the operator as `<SubtypeCode>`. There is 
 
 ## Examples
 
-All requests go to the X-Road `search` on EU-EE with the dev client
-`EE/GOV/70000099/testSubsystem` (public in the repo). Each one pipes the answer through a
+All requests go to the X-Road `search` on G1 with the dev client
+`DEV/GOV/70000099/testSubsystem` (public in the repo). Each one pipes the answer through a
 one-liner that prints `gateId datasetId mainTransportId` per row. The local stack also holds rows
 uploaded by other tests, so extra rows may appear on yours.
 
@@ -104,7 +104,7 @@ uploaded by other tests, so extra rows may appear on yours.
 search() {
   curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
     -H 'Content-Type: application/json' \
-    -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+    -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
     -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" -d "$1" \
   | python3 -c 'import json,sys; [print(r["uil"]["gateId"], r["uil"]["datasetId"], r["mainTransportId"]) for r in json.load(sys.stdin)]'
 }
@@ -117,9 +117,9 @@ search '{"acceptanceDate":[{"operator":"GE","date":"2026-11-01T00:00:00Z"},{"ope
 ```
 
 ```text
-EU-EE 11111111-0000-4000-8000-000000000004 OH-LKA
-EU-EE 11111111-0000-4000-8000-000000000002 TST-002
-EU-EE 11111111-0000-4000-8000-000000000001 TST-001
+G1 11111111-0000-4000-8000-000000000004 OH-LKA
+G1 11111111-0000-4000-8000-000000000002 TST-002
+G1 11111111-0000-4000-8000-000000000001 TST-001
 ```
 
 ### Equipment
@@ -131,22 +131,22 @@ search '{"transportMeansOrEquipmentId":{"operator":"EQ","id":"CONT-200"}}'
 ```
 
 ```text
-EU-EE 11111111-0000-4000-8000-000000000002 TST-002
-EU-EE 11111111-0000-4000-8000-000000000003 IMO9321483
-EU-EE 11111111-0000-4000-8000-000000000003 IMO9321483
+G1 11111111-0000-4000-8000-000000000002 TST-002
+G1 11111111-0000-4000-8000-000000000003 IMO9321483
+G1 11111111-0000-4000-8000-000000000003 IMO9321483
 ```
 
 ### NE combined with EQ
 
-Road consignments accepted outside Estonia:
+Road consignments with an acceptance country other than `EE`:
 
 ```bash
 search '{"acceptanceCountry":{"operator":"NE","country":"EE"},"transportMode":{"operator":"EQ","mode":"3"}}'
 ```
 
 ```text
-EU-EE 803dab72-dc75-4879-8386-50127588196b MOCK-456
-EU-EE 11111111-0000-4000-8000-000000000002 TST-002
+G1 803dab72-dc75-4879-8386-50127588196b MOCK-456
+G1 11111111-0000-4000-8000-000000000002 TST-002
 ```
 
 (`MOCK-456` was uploaded by another test on this stack.)
@@ -160,12 +160,12 @@ search '{"dangerousGoodsCode":{"operator":"EQ","code":"1"}}'
 ```
 
 ```text
-EU-EE 11111111-0000-4000-8000-000000000004 OH-LKA
-EU-EE 11111111-0000-4000-8000-000000000003 IMO9321483
-EU-EE 11111111-0000-4000-8000-000000000005 TST-001
-EU-EE 11111111-0000-4000-8000-000000000002 TST-002
-EU-EE 11111111-0000-4000-8000-000000000001 TST-001
-EU-EE 11111111-0000-4000-8000-000000000001 TST-001
+G1 11111111-0000-4000-8000-000000000004 OH-LKA
+G1 11111111-0000-4000-8000-000000000003 IMO9321483
+G1 11111111-0000-4000-8000-000000000005 TST-001
+G1 11111111-0000-4000-8000-000000000002 TST-002
+G1 11111111-0000-4000-8000-000000000001 TST-001
+G1 11111111-0000-4000-8000-000000000001 TST-001
 ```
 
 ### The FTI019 rendering
@@ -177,7 +177,7 @@ curl -s -X POST http://127.0.0.1:27082/api/v1/search/request-to-xml \
   -H 'Content-Type: application/json' \
   -H 'X-Internal-Service-Token: dev-internal-service-token-change-me' \
   -H 'x-request-id: 0a11ce5e-0001-4d1d-8f1a-0ec100000001' \
-  -d '{"transportMeansOrEquipmentId":{"operator":"EQ","id":"LV-AB123"},
+  -d '{"transportMeansOrEquipmentId":{"operator":"EQ","id":"G2-AB123"},
        "transportRegCountry":{"operator":"EQ","country":"LV"},
        "status":{"operator":"EQ","status":"ACTIVE"},
        "usedEquipmentSeq":{"operator":"NE","sequence":2},
@@ -187,18 +187,18 @@ curl -s -X POST http://127.0.0.1:27082/api/v1/search/request-to-xml \
 
 ```xml
 <rsm:FTI019SearchIdentifierRequest …>…
-    <rsm:EFTIIDInformation><ParameterSearchCriteria><CarrierAcceptanceDateParameterScope><SubtypeCode>GE</SubtypeCode><SpecifiedDateTime><udt:DateTimeString format="102">20261101</udt:DateTimeString></SpecifiedDateTime></CarrierAcceptanceDateParameterScope><MainCarriageTransportMeansIDParameterScope><SubtypeCode>EQ</SubtypeCode><ID>LV-AB123</ID></MainCarriageTransportMeansIDParameterScope><MainCarriageModeCodeParameterScope><SubtypeCode>EQ</SubtypeCode><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope><TransportMeansRegistrationCountryParameterScope><SubtypeCode>EQ</SubtypeCode><CountryID>LV</CountryID></TransportMeansRegistrationCountryParameterScope><UsedTransportEquipmentSequenceNumberParameterScope><SubtypeCode>NE</SubtypeCode><SequenceNumeric>2</SequenceNumeric></UsedTransportEquipmentSequenceNumberParameterScope></ParameterSearchCriteria></rsm:EFTIIDInformation>
+    <rsm:EFTIIDInformation><ParameterSearchCriteria><CarrierAcceptanceDateParameterScope><SubtypeCode>GE</SubtypeCode><SpecifiedDateTime><udt:DateTimeString format="102">20261101</udt:DateTimeString></SpecifiedDateTime></CarrierAcceptanceDateParameterScope><MainCarriageTransportMeansIDParameterScope><SubtypeCode>EQ</SubtypeCode><ID>G2-AB123</ID></MainCarriageTransportMeansIDParameterScope><MainCarriageModeCodeParameterScope><SubtypeCode>EQ</SubtypeCode><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope><TransportMeansRegistrationCountryParameterScope><SubtypeCode>EQ</SubtypeCode><CountryID>LV</CountryID></TransportMeansRegistrationCountryParameterScope><UsedTransportEquipmentSequenceNumberParameterScope><SubtypeCode>NE</SubtypeCode><SequenceNumeric>2</SequenceNumeric></UsedTransportEquipmentSequenceNumberParameterScope></ParameterSearchCriteria></rsm:EFTIIDInformation>
   </rsm:FTI019SearchIdentifierRequest>
 ```
 
 `transportMeansOrEquipmentId` became `MainCarriageTransportMeansIDParameterScope`; `status`
 disappeared. The receiving gate's `request-to-json` turns this XML back into
-`{"acceptanceDate":[{"date":"2026-11-01T00:00:00Z","operator":"GE"}], "mainTransportId":{"id":"LV-AB123","operator":"EQ"}, …}`
-(run against EU-LV's xml-mapper, `127.0.0.1:28082`).
+`{"acceptanceDate":[{"date":"2026-11-01T00:00:00Z","operator":"GE"}], "mainTransportId":{"id":"G2-AB123","operator":"EQ"}, …}`
+(run against G2's xml-mapper, `127.0.0.1:28082`).
 
 ## Pitfalls
 
-These were all run against EU-EE. They return `200` without an error, so a caller does not see
+These were all run against G1. They return `200` without an error, so a caller does not see
 that the criterion was not applied.
 
 | Input | Local result | Cross-gate result |
@@ -219,18 +219,18 @@ When xml-mapper rejects the criteria, core's `authority/search.yml` does not che
 `criteria_to_xml` and broadcasts the error body; the peer answers `EBMS:0002 UNSUPPORTED_MESSAGE`
 and the search completes with no rows.
 
-The proof: `LV-AB123` is only at EU-LV. Asked at EU-EE without a date, the poll returns the
-EU-LV row ([search](../api/authorities/search.md)). With a date that the row satisfies:
+The proof: `G2-AB123` is only at G2. Asked at G1 without a date, the poll returns the
+G2 row ([search](../api/authorities/search.md)). With a date that the row satisfies:
 
 ```bash
 SID=$(cat /proc/sys/kernel/random/uuid)
 curl -si -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $SID" \
-  -d '{"mainTransportId":{"operator":"EQ","id":"LV-AB123"},"acceptanceDate":[{"operator":"GE","date":"2026-01-01T00:00:00Z"}]}'
+  -d '{"mainTransportId":{"operator":"EQ","id":"G2-AB123"},"acceptanceDate":[{"operator":"GE","date":"2026-01-01T00:00:00Z"}]}'
 # x-poll-more: true, body []
 curl -si -X POST http://127.0.0.1:27087/xroad/provide/v1/search \
-  -H 'Content-Type: application/json' -H 'X-Road-Client: EE/GOV/70000099/testSubsystem' \
+  -H 'Content-Type: application/json' -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' \
   -H "X-Road-Id: $(cat /proc/sys/kernel/random/uuid)" \
   -d "{\"poll\":true,\"searchId\":\"$SID\"}"
 ```

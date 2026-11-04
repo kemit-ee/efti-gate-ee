@@ -6,8 +6,8 @@ dataset, send the platform a follow-up question. It does this over X-Road. The g
 service provider; the authority's information system is the consumer.
 
 This chapter documents the provider side: the routes under `/xroad/provide/**` that the gate's
-X-Road Ruuter (`ruuter-xroad`) serves. Locally they are on EU-EE `http://127.0.0.1:27087/xroad`
-and EU-LV `http://127.0.0.1:28087/xroad`.
+X-Road Ruuter (`ruuter-xroad`) serves. Locally they are on G1 `http://127.0.0.1:27087/xroad`
+and G2 `http://127.0.0.1:28087/xroad`.
 
 ## How a call reaches the gate
 
@@ -17,7 +17,7 @@ sequenceDiagram
   participant ASS as Authority's Security Server
   participant GSS as Gate's Security Server
   participant RX as ruuter-xroad (provider, port 8087)
-  IS->>ASS: POST /r1/EE/GOV/70001231/efti-gate/efti/v1/search
+  IS->>ASS: POST /r1/DEV/GOV/70001231/efti-gate/efti/v1/search
   ASS->>GSS: X-Road (mTLS)
   GSS->>RX: POST /xroad/provide/v1/search + X-Road-Client + X-Road-Id ...
   Note over RX: guard
@@ -27,10 +27,10 @@ sequenceDiagram
 
 | Part | Value |
 |---|---|
-| Gate's X-Road member and subsystem | `EE/GOV/70001231/efti-gate` |
+| Gate's X-Road member and subsystem | `DEV/GOV/70001231/efti-gate` |
 | Service code | `efti` (the whole API is one X-Road OpenAPI service) |
 | Service URL registered at the gate's Security Server | `<gate host>/xroad/provide` |
-| Consumer URL | `POST /r1/EE/GOV/70001231/efti-gate/efti/v1/<operation>` on the consumer's own Security Server |
+| Consumer URL | `POST /r1/DEV/GOV/70001231/efti-gate/efti/v1/<operation>` on the consumer's own Security Server |
 | Provider path at the gate | `/xroad/provide/v1/<operation>` |
 
 `/r1/` is the X-Road REST protocol version. The consumer's Security Server consumes it; it never
@@ -48,7 +48,7 @@ there is no Security Server: you set the `X-Road-*` headers yourself.
 |---|---|---|---|
 | `X-Road-Client` | yes | `instance/memberClass/memberCode[/subsystemCode]`, 3 or 4 non-empty parts | The credential. Part 3 (`memberCode`, the business registry code) must match the `registryCode` of exactly one authority in `registry/authorities/*.yml`. |
 | `X-Road-Id` | yes | UUID, 8-4-4-4-12 hex, any case | Becomes the gate's internal `x-request-id`. For `search` and `transport-means` it is also the `searchId` of a fan-out. `dataset` and `follow-up` reject a repeated id (`409`). |
-| `X-Road-UserId` | no | the end user, e.g. `EE30101010007` | Echoed by `echo`. Not authenticated by X-Road, so it never grants access and is not used elsewhere. |
+| `X-Road-UserId` | no | the end user, e.g. `DEV30101010007` | Echoed by `echo`. Not authenticated by X-Road, so it never grants access and is not used elsewhere. |
 | `X-Road-Issue` | no | case or issue reference | Accepted. No DSL reads it; it is not echoed or stored. |
 | `X-Road-Represented-Party` | no | represented party | Accepted. No DSL reads it; it is not echoed or stored. |
 | `X-Request-Id` | no | correlation id | Logged by the guard as `rid=` and passed to the registry lookup. |
@@ -58,13 +58,13 @@ Local dev clients (from `registry/authorities/*.yml`, public in the repo):
 
 | `X-Road-Client` | Authority id | `subsets` | Use for |
 |---|---|---|---|
-| `EE/GOV/70000099/testSubsystem` | `auth-xroad-test` | `EU01` | search, dataset with EU01, the EU02 denial |
-| `EE/GOV/70000093/ants` | `auth-xroad-tm` | `EU01`, `EU02` | transport means, dataset with EU02 |
-| `EE/GOV/70000097/…` | `auth-xroad-subsets` | `EU01`, `EU05` | |
-| `EE/GOV/70000094/…` | `auth-xroad-fwd` | `EU01`, `EU02` | a second authority (poll ownership) |
-| `EE/GOV/70000092/…` | `auth-xroad-tm-no-eu02` | `EU01` | |
-| `EE/GOV/70000096/…` | `auth-xroad-empty` | none | a registered authority without entitlement |
-| `EE/GOV/70000091/…` | `auth-xroad-ambig-a` and `-b` | | the ambiguous-registry 403 |
+| `DEV/GOV/70000099/testSubsystem` | `auth-xroad-test` | `EU01` | search, dataset with EU01, the EU02 denial |
+| `DEV/GOV/70000093/ants` | `auth-xroad-tm` | `EU01`, `EU02` | transport means, dataset with EU02 |
+| `DEV/GOV/70000097/…` | `auth-xroad-subsets` | `EU01`, `EU05` | |
+| `DEV/GOV/70000094/…` | `auth-xroad-fwd` | `EU01`, `EU02` | a second authority (poll ownership) |
+| `DEV/GOV/70000092/…` | `auth-xroad-tm-no-eu02` | `EU01` | |
+| `DEV/GOV/70000096/…` | `auth-xroad-empty` | none | a registered authority without entitlement |
+| `DEV/GOV/70000091/…` | `auth-xroad-ambig-a` and `-b` | | the ambiguous-registry 403 |
 
 Both gates load the same authority files.
 
