@@ -171,4 +171,4 @@ Page: [Developer mock](./authorities/developer-mock.md).
 
 - `docs/specs/openapi.generated.yaml`: generated from the routes Ruuter serves (`scripts/generate-openapi.py`, checked in CI).
 - `GET /xroad/provide/openapi`: the X-Road provider contract, also in `docs/developer/x_road_openapi.yaml`.
-- `local/two-gate/postman/eFTI-Gate-two-gate.postman_collection.json`: runnable requests ([The Postman collection](../reference/collection.md)).
+- `local/postman/eFTI-Gate.postman_collection.json`: runnable requests for one gate, with one environment per gate ([The Postman collection](../reference/collection.md)).

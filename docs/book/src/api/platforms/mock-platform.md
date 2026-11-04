@@ -267,4 +267,4 @@ behaves like the production client.
   `RuuterClientDev`. A production deployment must remove the folder or block the path.
 - The mock never returns an error for a dataset, so it cannot show how the gate handles a failing
   platform.
-- Postman: "EE mock platform - GET dataset", "LV mock platform - GET dataset".
+- Postman: **5. Platform -> Gate / mock platform - GET dataset**.

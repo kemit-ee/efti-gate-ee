@@ -706,5 +706,5 @@ content-length: 34
   `follow_up_id`.
 - `status` and `follow-up` answer `502 Data layer unavailable` for a malformed id: ReSql answers
   `400` (invalid UUID), and the routes treat every status ≥ 300 as a data-layer failure.
-- Postman folders **4a**/**4b** hold these requests ("EE authority/search TST-001",
-  "EE GET status/{datasetId}", …).
+- Postman: folder **4. Core authority API (gate-internal)** ("authority/search TST-001",
+  "GET status/{datasetId}", …).

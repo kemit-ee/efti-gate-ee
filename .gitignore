@@ -37,5 +37,3 @@ code/ui/playwright-report/
 code/ui/blob-report/
 code/ui/playwright/.cache/
 
-# Local two-gate stack: generated per-gate config (local/two-gate/prepare.py)
-local/two-gate/.build/

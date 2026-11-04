@@ -129,8 +129,8 @@ The audit log then holds:
 
 #### Happy path
 
-Not run locally: tara-mock runs in the stack but has no host port, so a browser cannot complete the
-TARA redirect from the host, and there is no valid `code`/`state` pair to post. The success
+Not run locally: the local stack has no TARA (or TARA mock), so there is no valid `code`/`state`
+pair to post. Use `/auth/dev-login` there. The success
 response has the same shape as dev-login: `200` with `{"token":"eyJ…"}`.
 
 ### Notes
@@ -280,7 +280,8 @@ content-length: 92
   A checksum failure writes `{"dev_login":true,"failure_reason":"invalid_personal_code","outcome":"failure"}`.
   A missing `personalCode` and the disabled case write nothing. `userId` is always `null` on these
   rows; no user row is looked up.
-- Both local gates set `DEV_LOGIN_ENABLED=true` (`local/two-gate/.build/*/constants.ini`).
+- Both local gates set `DEV_LOGIN_ENABLED=true`: every local gate's Ruuter reads the repository's
+  `constants.ini` (`local/compose.yaml`).
   Production must set `false` (`docs/specs/deploy/resource-and-secrets-requirements.md`).
 - dev-login mints a token for any valid code. That is not a way in by itself: without an active
   user row the token is refused everywhere.

@@ -484,5 +484,5 @@ content-length: 86
   network in a deployment.
 - `docs/specs/api_endpoints.md` §3 says the live/ready probes answer `text/plain` and a 503 is
   RFC 7807. The DSL answers a JSON string (`"OK"`, `"Database unavailable"`); `live` has no 503.
-- Postman: folder **0. Health** has "EE ruuter health/ready", "EE ruuter-xroad health/ready",
-  "EE edelivery MSH up" and the LV versions.
+- Postman: folder **0. Health** ("ruuter health/ready", "ruuter-xroad health/ready",
+  "edelivery MSH up") and **7. Operations / Probes** (every other probe).

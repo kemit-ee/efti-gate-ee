@@ -4,11 +4,11 @@
     python3 docs/test-cases/data/generate.py
 
 One changeset per gate:
-  test-consignments.sql      gate EU-EE (docs/test-cases/, the local two-gate stack's first gate)
-  test-consignments-lv.sql   gate EU-LV (the local two-gate stack's second gate, local/two-gate/)
+  test-consignments.sql      gate EU-EE (docs/test-cases/, and gate EU-EE of the local gate network)
+  test-consignments-lv.sql   gate EU-LV (the second gate of the local gate network, local/)
 
 Edit the CASES of a gate, regenerate, commit the SQL, and update the expected answers in
-docs/test-cases/*.md and local/two-gate/. Never change an applied changeset in place (Liquibase
+docs/test-cases/*.md and local/postman/. Never change an applied changeset in place (Liquibase
 checksum): add a new changeset instead.
 """
 import pathlib
@@ -45,7 +45,7 @@ CASES = {
         loading=("20261029", "LV"), unloading=("20261030", "EE"), dangerous="0"),
 }
 
-# The second gate of local/two-gate/. TST-001 is also in EU-EE's data, so a cross-gate search for it
+# The second gate of the local gate network (local/). TST-001 is also in EU-EE's data, so a cross-gate search for it
 # answers from both gates; the other identifiers exist only here.
 CASES_LV = {
     "22222222-0000-4000-8000-000000000001": dict(  # road, LV plate, LV -> EE
@@ -77,9 +77,9 @@ TARGETS = [
 -- not include this file, only test/db.changelog-test.yaml does. How to load it:
 -- docs/test-cases/data/README.md."""),
     ("EU-LV", CASES_LV, "DSL/Liquibase/test/test-consignments-lv.sql", "efti:test-consignments-lv-1",
-     """-- Test consignments of the second gate (EU-LV) of the local two-gate stack, local/two-gate/. NOT part
+     """-- Test consignments of the second gate (EU-LV) of the local gate network, local/. NOT part
 -- of the default run: db.changelog-master.yaml does not include this file, only
--- test/db.changelog-test-lv.yaml does. How to load it: local/two-gate/README.md."""),
+-- test/db.changelog-test-lv.yaml does. How to load it: local/README.md."""),
 ]
 
 

@@ -94,5 +94,5 @@ allow: GET
     `application/problem+json`.
   - `dataset` and `follow-up` do not list `409 DUPLICATE_REQUEST_ID`; `follow-up` does not
     list `400`.
-- Postman: **1a / Identity guard / EE openapi (public)** and the `1b` twin.
+- Postman: **1. CA -> Gate / Identity guard / openapi (public)**.
 - The developer mock does not serve an OpenAPI document (`GET /developer/v1/openapi` is `404`).

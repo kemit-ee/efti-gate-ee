@@ -1,6 +1,6 @@
 # Opt-in test data of the second gate (EU-LV) of the local two-gate stack. Not included by
 # db.changelog-master.yaml, so a normal `update` never loads it. Loaded by the stack's own
-# `liquibase-seed` run (local/two-gate/README.md).
+# `liquibase-seed` run (local/README.md).
 databaseChangeLog:
   - include:
       file: test-consignments-lv.sql

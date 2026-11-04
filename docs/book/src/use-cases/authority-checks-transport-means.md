@@ -199,4 +199,4 @@ holds; the poll returns the EU-EE row `11111111-0000-4000-8000-000000000003`
   `allgates` at EU-EE returns EU-EE's two rows only, although EU-LV holds a third trip.
 - A container id found in `allgates` is matched on other gates only as a main transport means
   (FTI019 has no OR criterion), so `CONT-400`, carried at EU-LV, is not found from EU-EE.
-- Postman: folder **1a / Transport means (EU02)**.
+- Postman: folder **1. CA -> Gate / Transport means (EU02)**.

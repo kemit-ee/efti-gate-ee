@@ -271,6 +271,6 @@ More on health checks: [Health and diagnostics](../operations/health.md).
   matches the request (an FTI019 could be answered with any registered answer type).
 - edelivery rebuilds its outbound HTTP client on every registry refresh (every 10 s, once per
   party), as the repeated `Built TrustStore …` log lines show.
-- Postman: folders 2a/2b, "EE->LV FTI019 search TST-001", "EE->LV FTI009 dataset",
-  "EE->LV FTI025 follow-up", "EE->LV send without token -> 401", "EE send to unknown party -> 400"
-  and the LV->EE mirrors.
+- Postman: folder **2. G2G -> peer gate**: "FTI019 search TST-001", "FTI009 dataset", "FTI025 follow-up",
+  "send without token -> 401", "send to unknown party -> 400". The environment's `peer_gate` is the
+  receiver; run it with each gate's environment for both directions.

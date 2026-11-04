@@ -196,4 +196,4 @@ The whole request is denied, not narrowed to `EU01`. Ask again with `"subsets":[
   request to the platform. Errors for unknown gates and platforms are listed on
   [dataset](../api/authorities/dataset.md#responses).
 - The receiving side of step 5 is described in [A peer gate asks this gate](./peer-gate-request.md).
-- Postman: **1a / Dataset and follow-up / EE dataset - …**, `1b` for EU-LV.
+- Postman: **1. CA -> Gate / Dataset and follow-up / dataset - …**.

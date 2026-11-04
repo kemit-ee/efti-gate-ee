@@ -164,4 +164,4 @@ x-poll-more: false
   and unknown country codes match nothing remotely and the poll returns `[]` without an error
   ([Pitfalls](../data/search-criteria.md#pitfalls)).
 - The receiving side of step 2 is described in [A peer gate asks this gate](./peer-gate-request.md).
-- Postman: folders **1a / Search** and **1b / Search**.
+- Postman: folder **1. CA -> Gate / Search**, with the EU-EE and the EU-LV environment.

@@ -213,4 +213,4 @@ platform case, so the requester would also see `504` after 60 s.
 ## Notes
 
 - Also run LV → EE (dataset `11111111-0000-4000-8000-000000000003`): `200` with an FTI010.
-- Postman: "EE->LV FTI009 dataset", "LV->EE FTI009 dataset" (folders 2a/2b).
+- Postman: **2. G2G -> peer gate / FTI009 dataset**; run it with each gate's environment for both directions.

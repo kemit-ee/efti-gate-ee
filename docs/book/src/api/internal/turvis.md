@@ -8,7 +8,7 @@ Phase 1 is a contract plus a mock. The contract is `docs/specs/turvis/SPEC.md`; 
 `DSL/Ruuter-turvis-mock/turvis/**` (a Ruuter project, port 8091, `constants-turvis-mock.ini`).
 
 **Not run locally.** The turvis-mock is not part of the local two-gate stack, and edelivery there
-runs with `TURVIS_INTEGRATION_MODE=legacy` (checked with `docker exec efti-ee-edelivery-1 env`), so
+runs with `TURVIS_INTEGRATION_MODE=legacy` (checked with `docker exec efti-ee-edelivery env`), so
 Turvis is never called. This page is written from the SPEC, the mock DSL and
 `code/edelivery/src/edelivery/Turvis*.kt`. No example on this page was run.
 

@@ -405,6 +405,6 @@ again → `ACTIVE`. There is no database rule against it for consignments.
 - Doc/DSL differences in `docs/developer/platform_api_integration_guide.md`: it lists an optional
   `X-Gate-Id` header (the DSL ignores it; the gate id is always the gate's own) and `400` for XML
   that does not parse (the DSL answers `502`, because xml-mapper reports parse errors as `500`).
-- Postman: "EE upload - short ParameterIDSetCriteria", "EE upload - full FTI004",
-  "EE upload - FTI004 for another gate -> 403", "EE upload - no X-Api-Key -> 401",
-  "EE upload - wrong X-Api-Key -> 401" (and the same for LV).
+- Postman: folder **5. Platform -> Gate**: "upload - short ParameterIDSetCriteria", "upload - full FTI004",
+  "upload - FTI004 for another gate -> 403", "upload - no X-Api-Key -> 401",
+  "upload - wrong X-Api-Key -> 401".

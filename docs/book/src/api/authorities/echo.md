@@ -277,5 +277,4 @@ content-type: application/json
   A successful echo is not audited.
 - The developer mock's echo answers the same shape with a canned authority, see
   [Developer mock](./developer-mock.md).
-- Postman: **1a / Identity guard / EE echo** and the four error requests next to it; `1b` for
-  EU-LV.
+- Postman: **1. CA -> Gate / Identity guard / echo** and the four error requests next to it.

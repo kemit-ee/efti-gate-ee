@@ -1,16 +1,19 @@
 # Load the sample data
 
-**You don't need to do anything here on a first run.** `gate.sh up` already loaded the data. This
-chapter explains where it comes from and how to check, reload or change it.
+**You don't need to do anything here on a first run.** `up` already loaded the data. This chapter
+explains where it comes from and how to check, reload or change it.
 
 ## How it is loaded
 
-Each gate has its own **Liquibase run for sample data**: the Compose service `liquibase-seed`.
+Each gate has its own **Liquibase run for sample data**: the Compose service `liquibase-seed`, in
+the profile `seed`.
 
+- **Whether it runs:** the gate env file turns it on with `COMPOSE_PROFILES=seed`. A gate whose env
+  file leaves `COMPOSE_PROFILES` empty starts with an empty database.
 - **When it runs:** after the schema migration (`liquibase`). ReSql waits for it to finish, so the
-  gate never serves requests on an empty database.
-- **What it applies:** the gate's own test changelog, set by `GATE_SEED_CHANGELOG` in
-  `local/two-gate/<gate>.env`.
+  gate never serves requests on a half-seeded database.
+- **What it applies:** the gate's own test changelog, `GATE_SEED_CHANGELOG` in
+  `local/gates/<gate>.env`.
 
 | Gate | Changelog | Datasets |
 |---|---|---|
@@ -67,23 +70,33 @@ curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/transport-means \
 ## Reload or start clean
 
 The Postman upload requests (folder 5) add new datasets every time you run them. The store is
-append-only, so nothing ever gets deleted. To go back to *only* the sample data:
+append-only, so nothing ever gets deleted. To go back to *only* the sample data, delete the gate's
+volumes and start it again (in `local/`):
 
 ```bash
-local/two-gate/gate.sh reset      # deletes both gates' data volumes
-local/two-gate/gate.sh up         # migrates and seeds again
+docker compose --env-file gates/ee.env down -v      # deletes EU-EE's data volumes
+docker compose --env-file gates/ee.env up -d --wait  # migrates and seeds again
 ```
 
-`gate.sh seed` runs only the seed pipeline again. On a database that already has the changeset it
-applies nothing; it's for a gate whose seed run failed or was skipped.
+To run only the seed pipeline again, for a gate whose seed run failed:
+
+```bash
+docker compose --env-file gates/ee.env run --rm liquibase-seed
+```
+
+On a database that already has the changeset this applies nothing (`Run: 0, Previously run: 1`).
 
 ## Change the data
 
-Both SQL files are generated; don't edit them by hand.
+Both SQL files are written by the repository's test-data generator,
+`docs/test-cases/data/generate.py` (`CASES` for EU-EE, `CASES_LV` for EU-LV). Change the data there
+and regenerate, or edit the SQL directly if you keep it in step yourself.
 
-1. Edit `CASES` (EU-EE) or `CASES_LV` (EU-LV) in `docs/test-cases/data/generate.py`.
-2. `python3 docs/test-cases/data/generate.py`
-3. Liquibase refuses a changed changeset that was already applied (checksum). Either
-   `gate.sh reset && gate.sh up`, or add a new changeset instead of editing the old one.
+Liquibase refuses a changed changeset that was already applied (checksum). Either delete the gate's
+volumes (`down -v`, then `up`), or add a new changeset instead of editing the old one.
+
+**Sample data for a new gate:** write a changelog under `DSL/Liquibase/test/` (copy
+`db.changelog-test-lv.yaml` and its SQL, with the new gate id in `gate_id` and new dataset ids), and
+point `GATE_SEED_CHANGELOG` at it.
 
 Next: [Create and exchange gate certificates](./certificates.md).

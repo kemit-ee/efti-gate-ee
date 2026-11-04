@@ -212,4 +212,4 @@ calls: [Inbound handlers](./inbound-handlers.md). The end-to-end run with log li
   the FTI019. For two of these gates they are the same value. A peer that uses different values for
   the two gets its `ConversationId` back.
 - The fan-out uses one request id for all peers; the waiter keys differ by party id.
-- Postman: "EE->LV FTI019 search TST-001", "LV->EE FTI019 search TST-001" (folders 2a/2b).
+- Postman: **2. G2G -> peer gate / FTI019 search TST-001**; run it with each gate's environment for both directions.

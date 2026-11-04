@@ -56,10 +56,10 @@ Edit `CASES` in `docs/test-cases/data/generate.py`, run `python3 docs/test-cases
 commit the regenerated SQL, and update the expected answers in the case files. Do not edit an
 applied changeset in place (Liquibase checksum): add a second changeset instead.
 
-The same script also writes the second gate's data for the local two-gate stack: `CASES_LV` →
+The same script also writes the second gate's data for the local gate network: `CASES_LV` →
 `DSL/Liquibase/test/test-consignments-lv.sql` (gate `EU-LV`, datasets `22222222-0000-4000-8000-…`),
 loaded through `test/db.changelog-test-lv.yaml`. `TARGETS` lists the outputs. See
-[local/two-gate/README.md](../../../local/two-gate/README.md).
+[local/README.md](../../../local/README.md).
 
 ## Notes
 

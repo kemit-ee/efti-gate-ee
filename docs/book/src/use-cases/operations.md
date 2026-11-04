@@ -163,23 +163,23 @@ One `X-Request-Id` follows the request through both gates:
 
 ```bash
 R=1a72acca-31ca-436b-ab4c-73241d456b78
-for c in efti-ee-edelivery-1 efti-ee-xml-mapper-1 efti-lv-edelivery-1 efti-lv-xml-mapper-1; do
+for c in efti-ee-edelivery efti-ee-xml-mapper efti-lv-edelivery efti-lv-xml-mapper; do
   echo "== $c"; docker logs --since 1h $c 2>&1 | grep -F "$R"
 done
 ```
 
 ```text
-== efti-ee-edelivery-1
+== efti-ee-edelivery
 {"@timestamp":"2026-11-03T16:02:44.414Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78","log.level":"info","log.logger":"edelivery.EDeliveryClient","message":"Sending message to http://lv-edelivery:8081/services/msh: conversationId=EU-LV:1a72acca-31ca-436b-ab4c-73241d456b78:EU-EE payload_size_bytes=1134",…}
 {"@timestamp":"2026-11-03T16:02:44.427Z",…,"message":"eDelivery accepted message to http://lv-edelivery:8081/services/msh: status=200, conversationId=EU-LV:1a72acca-31ca-436b-ab4c-73241d456b78:EU-EE",…}
 {"@timestamp":"2026-11-03T16:02:44.460Z",…,"log.logger":"edelivery.EDeliveryRoutes","message":"Handling 'FTI021SearchIdentifierResponse' from EU-LV:1a72acca-31ca-436b-ab4c-73241d456b78:EU-EE",…}
-== efti-ee-xml-mapper-1
+== efti-ee-xml-mapper
 {"@timestamp":"2026-11-03T16:02:44.394Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.24.0.7 POST /api/v1/search/request-to-xml: 200 in 1 ms - null",…}
 {"@timestamp":"2026-11-03T16:02:44.475Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.24.0.7 POST /api/v1/search/response-to-json: 200 in 1 ms - null",…}
-== efti-lv-edelivery-1
+== efti-lv-edelivery
 {"@timestamp":"2026-11-03T16:02:44.424Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"Handling 'FTI019SearchIdentifierRequest' from EU-EE:1a72acca-31ca-436b-ab4c-73241d456b78:EU-LV",…}
 {"@timestamp":"2026-11-03T16:02:44.447Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78handler",…,"message":"POST http://ruuter:8086/efti/api/v1/consignments/search-xml?gateId=EU-LV in 20ms - 200",…}
-== efti-lv-xml-mapper-1
+== efti-lv-xml-mapper
 {"@timestamp":"2026-11-03T16:02:44.433Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.25.0.7 POST /api/v1/search/request-to-json: 200 in 1 ms - null",…}
 {"@timestamp":"2026-11-03T16:02:44.444Z","trace.id":"1a72acca-31ca-436b-ab4c-73241d456b78",…,"message":"172.25.0.7 POST /api/v1/search/response-to-xml: 200 in 1 ms - null",…}
 ```

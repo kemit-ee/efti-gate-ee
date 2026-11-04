@@ -252,6 +252,7 @@ FTI021 does not carry them.
 
 ## Notes
 
-- Postman: folder **5a. Platform -> Gate EU-EE**, then the searches in the authority folders.
+- Postman: folder **5. Platform -> Gate** with the EU-EE environment, then the searches in folder
+  **1**.
 - The dataset ids above were created for this page. Use your own fresh UUIDs; never upload to the
   seeded ids in [Sample data](../reference/sample-data.md).

@@ -74,7 +74,8 @@ The outbound timeout is `limits.request_timeout_secs: 120` in `docker/cronmanage
 CronManager's own admin API (`POST /execute/efti-ops/<job>` fires one job by hand) needs
 `CRONMANAGER_ADMIN_TOKEN`.
 
-**CronManager is not part of the local two-gate stack.** Nothing runs on a timer there. Call the
+**The ops CronManager is not part of the local two-gate stack.** None of these jobs runs on a timer
+there (the optional `test-scheduler` only runs the Postman collection). Call the
 endpoints by hand, as in [Run a scheduled job by hand](../../use-cases/operations.md#run-a-scheduled-job-by-hand).
 
 Every job run writes one row to `jobs_execution_log` (job name, `COMPLETED` or `FAILED`, a

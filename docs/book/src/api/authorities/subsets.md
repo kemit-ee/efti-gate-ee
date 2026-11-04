@@ -145,4 +145,4 @@ The bodies are the ones shown on [echo](./echo.md).
   `403`.
 - `subsets` is the list from `registry/authorities/<id>.yml`. Changing it means changing that file
   and rebuilding the registry image.
-- Postman: **1a / Identity guard / EE subsets** and **1b / … / LV subsets**.
+- Postman: **1. CA -> Gate / Identity guard / subsets**.

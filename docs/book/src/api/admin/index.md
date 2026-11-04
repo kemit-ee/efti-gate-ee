@@ -200,5 +200,5 @@ the whole gate is in the [Permissions matrix](../../data/permissions.md).
   write routes, `…/ping` routes and a break-glass `/api/v1/auth/local-token`. The served paths are
   `/admin/v1/…` and `/auth/…`; the registry writes, pings and break-glass login do not exist.
 - Postman: folder **6. Administrators**. It logs in with dev-login by itself. Creating, revoking
-  and deleting a user are in folder **9. Known issues**, because revoke and delete answer the broken
-  204 ([Known issues](../../reference/known-issues.md), H1).
+  and deleting a user are in the separate known-issues collection, because revoke and delete answer
+  the broken 204 ([Known issues](../../reference/known-issues.md), H1).

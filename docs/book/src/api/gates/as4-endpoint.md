@@ -272,7 +272,7 @@ A real AS4 message cannot be typed by hand: it has to be encrypted for the recei
 the sender. The message below was produced by EU-EE's edelivery for an FTI019 search
 ([send API](./send-api.md), `X-Request-Id: 7246eadc-25c8-41ea-bd45-8bf80c194d22`) and captured on
 the network of EU-LV's edelivery (a raw-socket capture in a throw-away container started with
-`docker run --rm --net container:efti-lv-edelivery-1 …`). Indentation was added for reading;
+`docker run --rm --net container:efti-lv-edelivery …`). Indentation was added for reading;
 on the wire each envelope is one line. Long base64 values are cut with `…`.
 
 HTTP request headers and MIME framing, as sent by the Java HTTP client:
@@ -530,7 +530,7 @@ The same capture held the second exchange of the conversation: EU-LV POSTing the
   (`#MSG-ID`).
 - `MessageId` duplicates are not detected in legacy mode: a repeated message is handled again.
 - The `boundary` is chosen once per edelivery process and reused for every outbound message.
-- Postman: folder 0 "EE edelivery MSH up", folders 3a/3b "… AS4 edge /services/msh - JSON -> 415"
+- Postman: **0. Health / edelivery MSH up**, and in folder **3** "AS4 edge /services/msh - JSON -> 415"
   and "… malformed multipart -> 400".
 - Notes on docs: the description in `msh.yml` mentions an "in-flight concurrency cap", but the
   route declares only `max_body_bytes`, `allowed_encodings` and `request_timeout_ms`.

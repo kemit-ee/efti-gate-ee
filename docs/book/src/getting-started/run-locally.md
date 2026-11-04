@@ -1,63 +1,83 @@
 # Run two gates locally
 
-One command builds, migrates, seeds and starts both gates:
+The local network is plain Docker Compose. One file, `local/compose.yaml`, describes one gate. Each
+gate runs that same file as its own Compose project, with its own env file in `local/gates/`. The two
+gates of this book are EU-EE (`gates/ee.env`) and EU-LV (`gates/lv.env`).
+
+All commands run in the `local/` folder of the repository:
 
 ```bash
-local/two-gate/gate.sh up
+cd local
 ```
 
-What it does, in order:
+## Initial setup
 
-1. **`prepare.py` writes the per-gate config** to `local/two-gate/.build/{ee,lv}/`. This folder is
-   git-ignored.
-   - `constants.ini`: the repo's copy with `OWN_GATE_ID` set to `EU-EE` or `EU-LV`.
-   - `registry/`: the repo's `registry/` with `gates/` replaced by the two gates of this stack. Each
-     gate entry carries its AS4 address on the shared network and its public certificate (see
-     [chapter 4](./certificates.md)).
-2. **It creates the Docker network `efti-g2g`** if it doesn't exist yet.
-3. **For each gate it runs `docker compose up --build --wait`** as its own project, `efti-ee` and
-   then `efti-lv`. Compose reads the repo's `compose.yml`, the overlay
-   `local/two-gate/compose.two-gate.yml`, and the env files `.env` and `local/two-gate/<gate>.env`.
-   Startup within each gate:
-   1. PostgreSQL starts.
-   2. `liquibase` creates the schema.
-   3. `liquibase-seed` loads the sample data ([chapter 3](./sample-data.md)).
-   4. ReSql, the registry, Ruuter, Ruuter-xroad, edelivery and xml-mapper start.
+```bash
+docker compose --env-file gates/ee.env up -d --wait      # 1. gate EU-EE
+docker compose --env-file gates/lv.env up -d --wait      # 2. gate EU-LV
+docker compose --env-file gates/ee.env run --rm newman   # 3. test EU-EE (and AS4 to EU-LV)
+docker compose --env-file gates/lv.env run --rm newman   # 4. test EU-LV (and AS4 to EU-EE)
+```
 
-   `--wait` returns only when every service is healthy, with a 10-minute limit.
+Steps 3 and 4 are part of the setup, not optional: they prove that each gate works and that the two
+gates reach each other over AS4. Both must end with 0 failed assertions:
 
-The first run builds every image and takes several minutes. Later runs reuse the images.
+```text
+│                requests │               119 │                0 │
+│              assertions │               199 │                0 │
+```
+
+The test runs come after both gates are up, because half of the tests go to the other gate.
+[Chapter 6](./newman.md) explains the test service and how to run it on a schedule.
+
+What `up` does for one gate:
+
+1. **Pulls the published images**: Ruuter, ReSql and TIM from Docker Hub (`turnerrainer/*`),
+   Liquibase, PostgreSQL. The gate's DSL, SQL and config files are mounted from the repository, so
+   nothing of the gate is baked into them.
+2. **Builds three images from source**: edelivery and xml-mapper (Kotlin, `docker/code/Dockerfile`),
+   and the registry (`local/registry.Dockerfile`). The first build takes a few minutes; later starts
+   reuse the images.
+3. **Creates the shared network `efti-g2g`** if no gate has created it yet.
+4. **Starts the gate in order**:
+   1. PostgreSQL (live and archive).
+   2. `liquibase` creates the schema; `liquibase-seed` loads the sample data
+      ([chapter 3](./sample-data.md)).
+   3. `tim-keygen` creates TIM's JWT signing key on the first start.
+   4. ReSql, the registry, TIM, xml-mapper, the developer mock.
+   5. Ruuter (it writes its `constants.ini` with this gate's `OWN_GATE_ID`), edelivery,
+      Ruuter-xroad.
+
+   `--wait` returns when every service is healthy and every one-shot job has finished.
 
 ## Check that it's up
 
 ```bash
-local/two-gate/gate.sh ps
+docker compose --env-file gates/lv.env ps -a
 ```
 
-Each gate lists 15 services. `liquibase`, `liquibase-seed` and `tim-init` are one-shot jobs and
-must show **`Exited (0)`**; everything else is `Up`:
+Each gate has 14 services. `liquibase`, `liquibase-seed` and `tim-keygen` are one-shot jobs and
+show **`Exited (0)`**; everything else is `Up (healthy)`:
 
 ```text
-== efti-lv
-SERVICE             STATUS                      PORTS
-archive-database    Up 4 hours (healthy)        5432/tcp
-database            Up 4 hours (healthy)        127.0.0.1:28032->5432/tcp
-edelivery           Up 3 hours                  127.0.0.1:28081->8081/tcp
-liquibase           Exited (0) 52 minutes ago
-liquibase-seed      Exited (0) 52 minutes ago
-registry            Up 3 hours (healthy)        80/tcp, 127.0.0.1:28080->8080/tcp
-resql               Up 4 hours (healthy)        8080/tcp, 127.0.0.1:28090->8090/tcp
-ruuter              Up 3 hours (healthy)        8080/tcp, 127.0.0.1:28086->8086/tcp
-ruuter-xroad        Up 3 hours (healthy)        8080/tcp, 127.0.0.1:28087->8087/tcp
-ruuter-xroad-mock   Up 52 minutes (healthy)     8080/tcp, 127.0.0.1:28088->8088/tcp
-tara-mock           Up 54 minutes               8080/tcp
-tim                 Up 54 minutes (healthy)     8085/tcp
-tim-database        Up 54 minutes               5432/tcp
-tim-init            Exited (0) 52 minutes ago
-xml-mapper          Up 4 hours                  127.0.0.1:28082->8082/tcp
+SERVICE            STATUS                     PORTS
+archive-database   Up 2 minutes (healthy)     5432/tcp
+database           Up 2 minutes (healthy)     127.0.0.1:28032->5432/tcp
+edelivery          Up 2 minutes (healthy)     127.0.0.1:28081->8081/tcp
+liquibase          Exited (0) 2 minutes ago
+liquibase-seed     Exited (0) 2 minutes ago
+registry           Up 2 minutes (healthy)     80/tcp, 127.0.0.1:28080->8080/tcp
+resql              Up 2 minutes (healthy)     8080/tcp, 127.0.0.1:28090->8090/tcp
+ruuter             Up 2 minutes (healthy)     8080/tcp, 127.0.0.1:28086->8086/tcp
+ruuter-xroad       Up 2 minutes (healthy)     8080/tcp, 127.0.0.1:28087->8087/tcp
+ruuter-xroad-mock  Up 2 minutes (healthy)     8080/tcp, 127.0.0.1:28088->8088/tcp
+tim                Up 2 minutes (healthy)     8085/tcp
+tim-database       Up 2 minutes (healthy)     5432/tcp
+tim-keygen         Exited (0) 2 minutes ago
+xml-mapper         Up 2 minutes (healthy)     127.0.0.1:28082->8082/tcp
 ```
 
-Quick probes per gate (EU-EE shown; EU-LV is the same on 28xxx):
+Quick probes (EU-EE shown; EU-LV is the same on 28xxx):
 
 ```bash
 curl http://127.0.0.1:27086/efti/health/ready      # "OK"  - Ruuter, and its database through ReSql
@@ -66,7 +86,7 @@ curl http://127.0.0.1:27081/services/msh           # eDelivery MSH endpoint is u
 curl http://127.0.0.1:27088/developer/health/ready # "OK"  - the X-Road developer mock
 ```
 
-And one admin login, which proves TIM works (the token is valid for 60 minutes):
+One admin login proves TIM works (the token is valid for 60 minutes):
 
 ```bash
 curl -s -X POST http://127.0.0.1:27086/auth/dev-login -H 'Content-Type: application/json' \
@@ -74,57 +94,118 @@ curl -s -X POST http://127.0.0.1:27086/auth/dev-login -H 'Content-Type: applicat
 # {"token":"eyJ0eXAiOiJKV1Qi…"}
 ```
 
-Check that each gate knows the other: the registry lists both gates, at the other's AS4 address on
-`efti-g2g`.
+Each gate's registry lists every gate of the network, at its AS4 address on `efti-g2g`:
 
 ```bash
-curl -s http://127.0.0.1:27080/gates.json | python3 -c \
-  "import json,sys; [print(g['id'], g['eDeliveryUrl'], g['status']) for g in json.load(sys.stdin)]"
+curl -s http://127.0.0.1:27080/gates.json
 ```
 
 ```text
-EU-EE http://ee-edelivery:8081/services/msh ONLINE
-EU-LV http://lv-edelivery:8081/services/msh ONLINE
+[{"id":"EU-EE","countryCode":"EE","eDeliveryUrl":"http://ee-edelivery:8081/services/msh","status":"ONLINE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…"},
+ {"id":"EU-LV","countryCode":"LV","eDeliveryUrl":"http://lv-edelivery:8081/services/msh","status":"ONLINE","eDeliveryCert":"-----BEGIN CERTIFICATE-----\n…"}]
 ```
 
-Only the two edelivery containers are on the shared network:
+Only the edelivery containers are on the shared network:
 
 ```bash
 docker network inspect efti-g2g --format '{{range .Containers}}{{.Name}} {{end}}'
-# efti-ee-edelivery-1 efti-lv-edelivery-1
+# efti-ee-edelivery efti-lv-edelivery
 ```
 
-## What is started, and what is not
+## How a gate is put together
 
-Besides the gate itself, each gate runs:
+| Part | Where | What it is |
+|---|---|---|
+| The gate | `local/compose.yaml` | 14 services, the same for every gate. Each service gets the container name `<project>-<service>`, e.g. `efti-lv-ruuter`. |
+| The gate's parameters | `local/gates/<gate>.env` | Project name, gate id, country, network alias, keystore folder, sample data, host port prefix. |
+| The network's gate list | `local/network/<GATE_ID>.yml` | One registry entry per gate (id, AS4 address, public certificate). Every gate's registry image includes all of them. |
+| AS4 keystores | `code/certs/` (EU-EE), `local/certs/lv/` (EU-LV) | `own.p12` and its parts ([chapter 4](./certificates.md)). |
+| Postman | `local/postman/` | One gate-agnostic collection, one environment per gate ([chapter 5](./postman.md)). |
 
-- **TIM** with `tim-database`, `tim-init` and `tara-mock`: they issue and check the JWT of the admin
-  API ([Administrators](../api/admin/index.md)). No host port; the admin API is reached through
-  ruuter (`/auth/dev-login`, `/admin/v1/**`).
-- **ruuter-xroad-mock**: the public X-Road developer mock with canned answers
-  ([Developer mock](../api/authorities/developer-mock.md)).
+A gate env file, complete:
 
-The overlay puts these services in the profile `not-in-two-gate`:
+```bash
+COMPOSE_PROJECT_NAME=efti-lv           # Compose project: containers efti-lv-*, volumes efti-lv_*
+COMPOSE_PROFILES=seed                  # load the sample data; empty for a gate without it
+GATE_ID=EU-LV
+GATE_COUNTRY=LV
+GATE_SLUG=lv                           # alias on the shared network: lv-edelivery
+GATE_CERTS_DIR=./certs/lv              # AS4 keystore folder
+GATE_SEED_CHANGELOG=test/db.changelog-test-lv.yaml
+PORT_PREFIX=28                         # host ports 28086, 28087, 28088, 28081, 28082, 28090, 28080, 28032
+```
 
-- the admin UI (`ui`); use the API directly
-- the Turvis mocks (edelivery runs `TURVIS_INTEGRATION_MODE=legacy`)
-- CronManager, on purpose: its hourly `expire-identifiers` job would turn the road sample data
-  `INACTIVE` 14 days after its acceptance date. Run the jobs by hand
-  ([Scheduled jobs](../api/operations/jobs.md)).
-- observability (Prometheus, Alertmanager, Grafana)
+**Gates meet only over AS4.** Every service except edelivery stays on its gate's own default
+network, so `ruuter`, `resql` and the other service names resolve inside one gate and never reach the
+other. edelivery also joins `efti-g2g`, under the alias `<GATE_SLUG>-edelivery`; the entries in
+`local/network/` point there.
+
+**What is not started:** the admin UI (use the API directly), the Turvis mocks (edelivery runs
+`TURVIS_INTEGRATION_MODE=legacy`), observability, and CronManager for the gate's own jobs. Without
+CronManager nothing turns the road sample data `INACTIVE` after 14 days; run the jobs by hand when you
+need them ([Scheduled jobs](../api/operations/jobs.md)). TARA login (`/auth/callback`) is not
+available; `/auth/dev-login` replaces it.
+
+## Adding a gate
+
+A third gate, EU-FI, as an example. Everything is a parameter; no file of the gate itself changes.
+
+1. Copy an env file and change every value:
+
+   ```bash
+   cp gates/lv.env gates/fi.env
+   # COMPOSE_PROJECT_NAME=efti-fi, GATE_ID=EU-FI, GATE_COUNTRY=FI, GATE_SLUG=fi,
+   # GATE_CERTS_DIR=./certs/fi, PORT_PREFIX=29, and COMPOSE_PROFILES= (no sample data for EU-FI)
+   ```
+
+2. Create its key pair and its registry entry:
+
+   ```bash
+   mkdir -p certs/fi
+   docker compose --env-file gates/fi.env run --rm keygen
+   ```
+
+   This writes `certs/fi/own.{key,crt,p12}` and `network/EU-FI.yml`.
+
+3. Rebuild the registries of the running gates, so they know EU-FI:
+
+   ```bash
+   docker compose --env-file gates/ee.env up -d --build registry
+   docker compose --env-file gates/lv.env up -d --build registry
+   ```
+
+   edelivery reads the registry every 10 seconds; no restart is needed.
+
+4. Start it:
+
+   ```bash
+   docker compose --env-file gates/fi.env up -d --wait
+   ```
+
+This was run for this book: EU-FI started in 30 seconds, every registry listed three gates, AS4 worked
+between all three pairs, and an authority search at EU-FI for `LV-AB123` fanned out to EU-EE and EU-LV
+and returned the EU-LV row.
+
+To test EU-FI with Newman, it also needs a Postman environment (`postman/EU-FI.postman_environment.json`,
+a copy of another gate's with its own values) and sample data, because the tests search seeded
+identifiers ([Verify with Postman](./postman.md)).
 
 ## Day-to-day commands
 
+Every command takes the gate's env file. Run them in `local/`.
+
 | Command | Effect |
 |---|---|
-| `gate.sh up [ee\|lv\|all]` | Build what changed and (re)start. Also regenerates `.build/` |
-| `gate.sh down [ee\|lv\|all]` | Stop and remove the containers; **data volumes stay** |
-| `gate.sh reset [ee\|lv\|all]` | Stop and **delete the data volumes**; the next `up` migrates and seeds again |
-| `gate.sh seed [ee\|lv\|all]` | Run only the sample-data pipeline again |
-| `gate.sh ps [ee\|lv\|all]` | Container status |
-| `gate.sh logs <ee\|lv> [service…]` | Follow the logs, e.g. `gate.sh logs lv edelivery` |
-| `gate.sh smoke` | Run the Postman collection with Newman ([chapter 6](./newman.md)) |
+| `docker compose --env-file gates/ee.env up -d --wait` | Start the gate, or apply changes (a changed mount or env value recreates the service) |
+| `… up -d --build` | Rebuild the images built from source (edelivery, xml-mapper, registry) and restart |
+| `… ps -a` | Container status |
+| `… logs -f edelivery` | Follow one service's log |
+| `… restart ruuter` | Restart one service, e.g. after a DSL change |
+| `… run --rm newman` | Run the Postman collection against the gate ([chapter 6](./newman.md)) |
+| `… down` | Stop and remove the containers; **the data volumes stay** |
+| `… down -v` | Stop and **delete the gate's data volumes**; the next `up` migrates and seeds again |
 
-All commands live in `local/two-gate/gate.sh`. The default target is `all`.
+The shared network `efti-g2g` stays as long as a gate uses it. When the last gate is down,
+`docker network rm efti-g2g` removes it; the next `up` creates it again.
 
 Next: [Load the sample data](./sample-data.md).

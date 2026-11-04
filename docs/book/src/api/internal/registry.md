@@ -17,9 +17,10 @@ served by nginx. There is no write path and no database table.
    also builds the Turvis trust view, so a registry the view cannot represent fails too.
 3. Stage 2 (`nginx:stable-alpine`, `docker/registry/nginx.conf`) serves `/srv/registry` on port 8080.
 
-The local two-gate stack sets `REGISTRY_SOURCE` to a generated per-gate folder
-(`local/two-gate/.build/<gate>/registry`, compose file `local/two-gate/compose.two-gate.yml`), so each
-gate's registry holds the other gate's current certificate. A registry change needs an image
+Each gate of the local network builds its own registry image with `local/registry.Dockerfile`: the
+repository's `authorities/`, `platforms/` and `trust-anchors/`, with `gates/` replaced by
+`local/network/` (one file per gate) and `mock-edelivery` derived from the gate's own entry. So each
+gate's registry holds every other gate's current certificate. A registry change needs an image
 rebuild; `docker compose restart registry` changes nothing.
 
 ## Documents

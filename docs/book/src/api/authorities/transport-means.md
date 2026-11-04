@@ -627,6 +627,6 @@ content-type: application/json
 - The integration guide says `local` returns up to 50 rows and the `allgates` local slice up to
   20. That matches the SQL (`LIMIT 50` and the ReSql default of 20).
 - The guard comment names `vehicle.yml` as the EU02 route; the route is this file.
-- Postman: **1a / Transport means (EU02) / …** (existence, local, allgates IMO9876543 + poll, no
-  EU02, missing identifier, invalid scope) and the `1b` twins with `IMO9321483`.
+- Postman: **1. CA -> Gate / Transport means (EU02) / …** (existence, local, allgates with the
+  environment's `peer_only_vessel` + poll, no EU02, missing identifier, invalid scope).
 - Use case: [An authority checks a transport means](../../use-cases/authority-checks-transport-means.md).

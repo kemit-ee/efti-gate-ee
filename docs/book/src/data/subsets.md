@@ -321,7 +321,7 @@ Content-type: application/json; charset=UTF-8
   `BAD_REQUEST_GENERAL` ([Error catalogue](./errors.md)).
 - The subset check compares strings exactly. `eu01` is denied with `403 FORBIDDEN_SUBSET`, not
   rejected as malformed.
-- Postman: folder 1a/1b "Transport means (EU02)" has the `client without EU02 -> 403` requests
+- Postman: folder **1. CA -> Gate / Transport means (EU02)** has the `client without EU02 -> 403` request
   ([The Postman collection](../reference/collection.md)).
 - Related: [dataset](../api/authorities/dataset.md), [transport-means](../api/authorities/transport-means.md),
   [Permissions matrix](./permissions.md).

@@ -287,6 +287,6 @@ content-type: application/json
   `referenceIds`, takes `files` as objects, answers `201` and is implemented.
 - The developer mock answers `200` with `{uil, status: "DELIVERED", message}` and checks nothing
   ([Developer mock](./developer-mock.md)).
-- Postman: **1a / Dataset and follow-up / EE follow-up - remote (EU-LV, AS4 FTI025)**, **… -
-  local (EU-EE)**, **… - empty body -> 400**; `1b` for EU-LV.
+- Postman: **1. CA -> Gate / Dataset and follow-up / follow-up - remote (peer gate, AS4 FTI025)**,
+  **… - local**, **… - empty body -> 400**.
 - Use case: [An authority sends a follow-up](../../use-cases/authority-follow-up.md).

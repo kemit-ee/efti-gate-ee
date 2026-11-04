@@ -193,7 +193,7 @@ Content-type: application/json; charset=UTF-8
 {"detail":"No data received after 1m","instance":"/api/v1/send/mock-edelivery","message":"No data received after 1m","status":504,"title":"Gateway Timeout"}
 ```
 
-edelivery log (`docker logs efti-ee-edelivery-1`, shortened):
+edelivery log (`docker logs efti-ee-edelivery`, shortened):
 
 ```text
 16:05:19.363 warn  EDeliveryRoutes  Unknown receiver: mock-edelivery
@@ -239,4 +239,4 @@ The test row (platform `EU-EE`) was deleted afterwards through the admin API.
 - The FTI029 `IssueDateTime` is written as `format="207"` with a `Z` suffix
   (`20261103160338Z`), not the `+0000` offset that format 207 describes.
 - An upload with a failed result has no negative FTI029. The platform only sees the missing answer.
-- Postman: "EE upload over eDelivery path - consignments-xml (FTI004 -> FTI029)" (and LV).
+- Postman: **5. Platform -> Gate / upload over eDelivery path - consignments-xml (FTI004 -> FTI029)**.

@@ -213,7 +213,7 @@ The use cases walk through this with real requests:
 - Behind the routes is the gate's core authority API (`/efti/api/v1/authority/*` on the main
   Ruuter), see [Core authority API](../internal/core-authority.md). The X-Road routes add the
   identity guard, the subset checks, the request-id dedup and the curated response shape.
-- Postman: folders **1a** (EU-EE) and **1b** (EU-LV) of the collection
+- Postman: folder **1. CA -> Gate (X-Road provider)** of the collection, run with a gate's environment
   ([The Postman collection](../../reference/collection.md)).
 - Contract documents in the repo: `docs/developer/x_road_openapi.yaml`,
   `docs/developer/x_road_authority_integration_guide.md` (Estonian). Where they differ from the

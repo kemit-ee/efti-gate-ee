@@ -288,7 +288,7 @@ content-length: 47
 - `ping` sends `204` with `content-length: 2` and no body. curl ignores it; Postman/Newman and
   other clients that trust Content-Length wait for the 2 bytes and hang. See
   [Known issues](../../reference/known-issues.md#http-protocol).
-  Postman: folder **9. Known issues**.
+  Postman: the separate known-issues collection.
 - The "Platform Not Found" `404` is only reached for a platform that exists but is not ONLINE. An
   unknown platform id gets the registry's `404`, which the `>= 300` check turns into
   `502 Platform lookup failed (data layer unavailable)`. The message is misleading: the data layer

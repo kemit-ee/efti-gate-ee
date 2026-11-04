@@ -79,8 +79,8 @@ T='X-Internal-Service-Token: dev-internal-service-token-change-me'
 
    The UIL of the hit is `EU-LV / mock / 22222222-0000-4000-8000-000000000001`.
 
-3. What the two edelivery containers logged (`docker logs efti-ee-edelivery-1`,
-   `docker logs efti-lv-edelivery-1`; JSON lines, shown as timestamp, logger and message):
+3. What the two edelivery containers logged (`docker logs efti-ee-edelivery`,
+   `docker logs efti-lv-edelivery`; JSON lines, shown as timestamp, logger and message):
 
    ```text
    EU-EE 15:59:57.164 EDeliveryClient  Sending message to http://lv-edelivery:8081/services/msh: conversationId=EU-LV:78ce1c60-05ca-4708-a022-7504a9f82a05:EU-EE payload_size_bytes=1134

@@ -1,0 +1,545 @@
+# One eFTI gate of the local network. Every gate runs this same file as its own Compose project;
+# the gate's env file (gates/<gate>.env) sets everything that differs: project name, gate id,
+# country, AS4 keystore, sample data and host ports.
+#
+#   cd local
+#   docker compose --env-file gates/ee.env up -d --wait      # start gate EU-EE
+#   docker compose --env-file gates/lv.env up -d --wait      # start gate EU-LV
+#   docker compose --env-file gates/ee.env run --rm newman   # test EU-EE (also on initial setup)
+#
+# Gates reach each other only over AS4: every gate's edelivery joins the shared network efti-g2g
+# under the alias <slug>-edelivery, and the registry entries in network/ point there. All other
+# services stay on the gate's own default network, so the same service names in two gates never meet.
+#
+# Prebuilt images (Docker Hub): Ruuter, ReSql, TIM, Liquibase, PostgreSQL, Newman. The gate's DSL,
+# SQL and config files are mounted from the repository. Built from source: edelivery and
+# xml-mapper (Kotlin), and the registry image (it bakes registry/ plus network/ into JSON).
+#
+# Docs: local/README.md and the mdBook (docs/book, "Getting started").
+
+name: ${COMPOSE_PROJECT_NAME:?set COMPOSE_PROJECT_NAME in the gate env file}
+
+x-gate:
+  # Dev values, public in the repository. They must equal the values in ../constants.ini and
+  # ../constants-xroad.ini, which Ruuter reads from files.
+  internal-token: &internal-token ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-me}
+  resql-token: &resql-token ${RESQL_INTERNAL_TOKEN:-dev-resql-internal-token-change-me}
+  audit-salt: &audit-salt ${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
+
+services:
+  # ------------------------------------------------------------------------------------------
+  # Data
+  # ------------------------------------------------------------------------------------------
+  database:
+    container_name: ${COMPOSE_PROJECT_NAME}-database
+    image: postgres:18
+    mem_limit: 1G
+    environment:
+      POSTGRES_USER: efti
+      POSTGRES_PASSWORD: "01234"
+      POSTGRES_DB: efti
+    volumes:
+      - data:/var/lib/postgresql
+      - ../DSL/Liquibase/init-db.sql:/docker-entrypoint-initdb.d/init-db.sql:ro
+    ports:
+      - "127.0.0.1:${PORT_PREFIX:?set PORT_PREFIX in the gate env file}032:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U efti -d efti"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  archive-database:
+    container_name: ${COMPOSE_PROJECT_NAME}-archive-database
+    image: postgres:18
+    mem_limit: 512M
+    environment:
+      POSTGRES_USER: efti
+      POSTGRES_PASSWORD: "01234"
+      POSTGRES_DB: efti_archive
+    volumes:
+      - archive-data:/var/lib/postgresql
+      - ../DSL/Liquibase/archive-init.sql:/docker-entrypoint-initdb.d/archive-init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U efti -d efti_archive"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # Schema migration (db.changelog-master.yaml), on every start; a no-op once applied.
+  liquibase:
+    container_name: ${COMPOSE_PROJECT_NAME}-liquibase
+    image: liquibase/liquibase:4.29.2
+    depends_on:
+      database:
+        condition: service_healthy
+    volumes:
+      - ../DSL/Liquibase:/liquibase/changelog:ro
+    command:
+      - --defaultsFile=/liquibase/changelog/liquibase.properties
+      - --search-path=/liquibase/changelog
+      - update
+      - -DAUDIT_SALT=${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
+
+  # Sample data: a separate Liquibase run with the gate's own test changelog (GATE_SEED_CHANGELOG).
+  # Only in the profile `seed`; a gate env file without COMPOSE_PROFILES=seed starts empty.
+  # db.changelog-master.yaml never includes these changelogs.
+  liquibase-seed:
+    container_name: ${COMPOSE_PROJECT_NAME}-liquibase-seed
+    image: liquibase/liquibase:4.29.2
+    profiles: [seed]
+    depends_on:
+      liquibase:
+        condition: service_completed_successfully
+    volumes:
+      - ../DSL/Liquibase:/liquibase/changelog:ro
+    command:
+      - --defaultsFile=/liquibase/changelog/liquibase.properties
+      - --search-path=/liquibase/changelog
+      - --changeLogFile=${GATE_SEED_CHANGELOG:-test/db.changelog-test.yaml}
+      - update
+      - -DAUDIT_SALT=${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
+
+  resql:
+    container_name: ${COMPOSE_PROJECT_NAME}-resql
+    image: turnerrainer/resql:0.5.1-alpha
+    environment:
+      RESQL_EFTI_PASSWORD: "01234"
+      RESQL_ARCHIVE_PASSWORD: "01234"
+      RESQL_INTERNAL_TOKEN: *resql-token
+    volumes:
+      - ../resql.yaml:/app/resql.yaml:ro
+      - ../DSL/Resql:/app/sql:ro
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}090:8090"
+    depends_on:
+      database:
+        condition: service_healthy
+      archive-database:
+        condition: service_healthy
+      liquibase:
+        condition: service_completed_successfully
+      liquibase-seed:
+        condition: service_completed_successfully
+        required: false
+    healthcheck:
+      test: ["CMD", "/app/resql", "health", "--url", "http://127.0.0.1:8090/health"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  # Gates, platforms and authorities as static JSON (ADR-011): registry/ of the repository with
+  # gates/ replaced by network/ (every gate of the local network), plus this gate's eDelivery
+  # loopback platform mock-edelivery. Built on every `up` (a few seconds, cached), so a change in
+  # network/ reaches the gate with a plain `up -d`.
+  registry:
+    container_name: ${COMPOSE_PROJECT_NAME}-registry
+    image: efti-gate/registry:${GATE_SLUG}
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: local/registry.Dockerfile
+      args:
+        GATE_ID: ${GATE_ID:?set GATE_ID in the gate env file}
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}080:8080"
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q --spider http://127.0.0.1:8080/health.json || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 5s
+
+  # ------------------------------------------------------------------------------------------
+  # Ruuter: core, X-Road provider, developer mock
+  # ------------------------------------------------------------------------------------------
+  # Ruuter reads constants only from ./constants.ini. The gate id is the one value that differs
+  # per gate, so the container writes its constants.ini from the repository's file at start.
+  ruuter:
+    container_name: ${COMPOSE_PROJECT_NAME}-ruuter
+    image: turnerrainer/ruuter:0.12.1-rc
+    entrypoint:
+      - /usr/bin/tini
+      - --
+      - sh
+      - -c
+      - sed 's/^OWN_GATE_ID=.*/OWN_GATE_ID=${GATE_ID}/' /config/constants.ini > /app/constants.ini && exec /app/ruuter-on-rust
+    environment:
+      RUST_BACKTRACE: "1"
+    volumes:
+      - ../ruuter.yaml:/app/ruuter.yaml:ro
+      - ../DSL/Ruuter:/app/DSL:ro
+      - ../constants.ini:/config/constants.ini:ro
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}086:8086"
+    mem_limit: 512M
+    depends_on:
+      resql:
+        condition: service_healthy
+      registry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8086/efti/health/ready || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  ruuter-xroad:
+    container_name: ${COMPOSE_PROJECT_NAME}-ruuter-xroad
+    image: turnerrainer/ruuter:0.12.1-rc
+    environment:
+      RUST_BACKTRACE: "1"
+    volumes:
+      - ../ruuter-xroad.yaml:/app/ruuter.yaml:ro
+      - ../DSL/Ruuter-xroad:/app/DSL:ro
+      - ../constants-xroad.ini:/app/constants.ini:ro
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}087:8087"
+    mem_limit: 256M
+    depends_on:
+      ruuter:
+        condition: service_healthy
+      xml-mapper:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8087/xroad/health/ready || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  # The public X-Road developer mock: canned answers, no database, no core.
+  ruuter-xroad-mock:
+    container_name: ${COMPOSE_PROJECT_NAME}-ruuter-xroad-mock
+    image: turnerrainer/ruuter:0.12.1-rc
+    environment:
+      RUST_BACKTRACE: "1"
+    volumes:
+      - ../ruuter-xroad-mock.yaml:/app/ruuter.yaml:ro
+      - ../DSL/Ruuter-xroad-mock:/app/DSL:ro
+      - ../constants-xroad-mock.ini:/app/constants.ini:ro
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}088:8088"
+    mem_limit: 128M
+    healthcheck:
+      test: ["CMD-SHELL", "curl -sf http://localhost:8088/developer/health/ready || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+      start_period: 10s
+
+  # ------------------------------------------------------------------------------------------
+  # Kotlin services (built from source)
+  # ------------------------------------------------------------------------------------------
+  edelivery:
+    container_name: ${COMPOSE_PROJECT_NAME}-edelivery
+    image: efti-gate/edelivery:local
+    build:
+      context: ../code
+      dockerfile: ../docker/code/Dockerfile
+      args:
+        PROJECT: edelivery
+        PORT: "8081"
+    environment:
+      OWN_GATE_ID: ${GATE_ID}
+      RESQL_URL: http://resql:8090
+      RESQL_INTERNAL_TOKEN: *resql-token
+      REGISTRY_URL: http://registry:8080
+      RUUTER_URL: http://ruuter:8086
+      INTERNAL_SERVICE_TOKEN: *internal-token
+      LOGGER_CLASS: klite.slf4j.EcsJsonLogger
+      LOGGER_SERVICE_NAME: edelivery
+      KEYSTORE_DIR: /app/certs
+      KEYSTORE_PASSWORD: ${KEYSTORE_PASSWORD:-changeit}
+      TURVIS_INTEGRATION_MODE: legacy
+    volumes:
+      - ${GATE_CERTS_DIR:?set GATE_CERTS_DIR in the gate env file}:/app/certs:ro
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}081:8081"
+    networks:
+      default: {}
+      g2g:
+        aliases:
+          - ${GATE_SLUG:?set GATE_SLUG in the gate env file}-edelivery
+    mem_limit: 768M
+    depends_on:
+      resql:
+        condition: service_healthy
+      registry:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8081/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  xml-mapper:
+    container_name: ${COMPOSE_PROJECT_NAME}-xml-mapper
+    image: efti-gate/xml-mapper:local
+    build:
+      context: ../code
+      dockerfile: ../docker/code/Dockerfile
+      args:
+        PROJECT: xml-mapper
+        PORT: "8082"
+    environment:
+      INTERNAL_SERVICE_TOKEN: *internal-token
+      LOGGER_CLASS: klite.slf4j.EcsJsonLogger
+      LOGGER_SERVICE_NAME: xml-mapper
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}082:8082"
+    mem_limit: 384M
+    healthcheck:
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8082/health || exit 1"]
+      interval: 5s
+      timeout: 3s
+      retries: 30
+      start_period: 15s
+
+  # ------------------------------------------------------------------------------------------
+  # TIM: issues and checks the JWT of the admin API (/auth/dev-login, /admin/v1/**)
+  # ------------------------------------------------------------------------------------------
+  tim-database:
+    container_name: ${COMPOSE_PROJECT_NAME}-tim-database
+    image: postgres:18
+    environment:
+      POSTGRES_USER: tim
+      POSTGRES_PASSWORD: tim-secret
+      POSTGRES_DB: tim
+    volumes:
+      - tim-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U tim -d tim"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+      start_period: 10s
+
+  # TIM's JWT signing key, created once per gate. postgres:18 is used only because it ships the
+  # openssl CLI and is already pulled for the databases.
+  tim-keygen:
+    container_name: ${COMPOSE_PROJECT_NAME}-tim-keygen
+    image: postgres:18
+    user: root
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        test -f /keys/jwt-private.pem ||
+        openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out /keys/jwt-private.pem 2>/dev/null;
+        chown -R 65532:65532 /keys && chmod 700 /keys && chmod 600 /keys/jwt-private.pem
+    volumes:
+      - tim-jwt-key:/keys
+
+  tim:
+    container_name: ${COMPOSE_PROJECT_NAME}-tim
+    image: turnerrainer/tim:0.4.1-alpha
+    entrypoint: ["/app/tim", "--config", "/app/tim.yaml"]
+    environment:
+      TIM_DATABASE_URL: postgres://tim:tim-secret@tim-database:5432/tim
+      TIM_ADMIN_TOKEN: dev-tim-admin-token
+      TIM_INTROSPECT_RUUTER_SECRET: dev-introspect-secret
+      TIM_TARA_CLIENT_ID: efti
+      TIM_TARA_CLIENT_SECRET: efti-secret
+    volumes:
+      - ../docker/tim/tim.yaml:/app/tim.yaml:ro
+      - tim-jwt-key:/opt/tim/keys:ro
+    mem_limit: 256M
+    depends_on:
+      tim-database:
+        condition: service_healthy
+      tim-keygen:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "/app/tim", "healthcheck"]
+      interval: 3s
+      timeout: 3s
+      retries: 40
+      start_period: 10s
+
+  # ------------------------------------------------------------------------------------------
+  # Tests (not started by `up`)
+  # ------------------------------------------------------------------------------------------
+  # Runs the Postman collection against this gate, once:
+  #   docker compose --env-file gates/<gate>.env run --rm newman
+  # Extra arguments go to newman, e.g. one folder:  ... run --rm newman --folder "0. Health"
+  # Test values (peer gate, seeded datasets) come from postman/<GATE_ID>.postman_environment.json;
+  # the base URLs are overridden with this gate's service names.
+  newman:
+    image: postman/newman:6.1.3-ubuntu
+    profiles: [test]
+    volumes:
+      - ./postman:/etc/newman:ro
+      - test-reports:/reports
+    entrypoint:
+      - newman
+      - run
+      - eFTI-Gate.postman_collection.json
+      - --environment
+      - ${GATE_ID}.postman_environment.json
+      - --env-var
+      - ruuter=http://ruuter:8086
+      - --env-var
+      - xroad=http://ruuter-xroad:8087/xroad
+      - --env-var
+      - edelivery=http://edelivery:8081
+      - --env-var
+      - xml_mapper=http://xml-mapper:8082
+      - --env-var
+      - resql=http://resql:8090
+      - --env-var
+      - registry=http://registry:8080
+      - --env-var
+      - devmock=http://ruuter-xroad-mock:8088
+      - --timeout-request
+      - "120000"
+      - --reporters
+      - cli
+      - --reporter-cli-no-console
+    depends_on: &test-depends-on
+      ruuter:
+        condition: service_healthy
+      ruuter-xroad:
+        condition: service_healthy
+      ruuter-xroad-mock:
+        condition: service_healthy
+      edelivery:
+        condition: service_healthy
+      tim:
+        condition: service_healthy
+
+  # The same run on a schedule, by CronManager (TEST_SCHEDULE, Quartz cron; default hourly).
+  # JUnit reports go to the volume test-reports; a failed run is logged by CronManager:
+  #   docker compose --env-file gates/<gate>.env --profile test-schedule up -d test-scheduler
+  # Run it now, between schedules (CronManager's admin API, dev token):
+  #   curl -X POST -H 'Authorization: Bearer dev-test-scheduler-token' \
+  #        http://127.0.0.1:<PORT_PREFIX>089/execute/newman/run_collection
+  test-scheduler:
+    container_name: ${COMPOSE_PROJECT_NAME}-test-scheduler
+    image: efti-gate/test-scheduler:local
+    build:
+      context: .
+      dockerfile: test-scheduler.Dockerfile
+    profiles: [test-schedule]
+    environment:
+      RUST_LOG: info
+      CRONMANAGER_ADMIN_TOKEN: ${TEST_SCHEDULER_TOKEN:-dev-test-scheduler-token}
+    ports:
+      - "127.0.0.1:${PORT_PREFIX}089:8080"
+    configs:
+      - source: test-scheduler-config
+        target: /etc/cronmanager/cronmanager.yaml
+      - source: test-scheduler-job
+        target: /etc/cronmanager/jobs/newman.yaml
+    volumes:
+      - ./postman:/etc/newman:ro
+      - test-reports:/reports
+    depends_on: *test-depends-on
+
+  # ------------------------------------------------------------------------------------------
+  # Gate keys (run once when you add a gate or rotate its key)
+  # ------------------------------------------------------------------------------------------
+  # Creates the gate's AS4 keystore in GATE_CERTS_DIR if it has none, and writes the gate's
+  # registry entry network/<GATE_ID>.yml from its certificate:
+  #   docker compose --env-file gates/<gate>.env run --rm keygen
+  keygen:
+    image: postgres:18
+    profiles: [keygen]
+    user: root
+    environment:
+      GATE_ID: ${GATE_ID}
+      GATE_COUNTRY: ${GATE_COUNTRY:?set GATE_COUNTRY in the gate env file}
+      GATE_SLUG: ${GATE_SLUG}
+      KEYSTORE_PASSWORD: ${KEYSTORE_PASSWORD:-changeit}
+      OWNER: ${HOST_UID:-1000}:${HOST_GID:-1000}
+    volumes:
+      - ${GATE_CERTS_DIR}:/certs
+      - ./network:/network
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        cd /certs
+        if [ ! -f own.p12 ]; then
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out own.key 2>/dev/null
+          openssl req -new -x509 -key own.key -out own.crt -days 1095 -subj "/CN=$$GATE_ID"
+          openssl pkcs12 -export -out own.p12 -inkey own.key -in own.crt -name "$$GATE_ID" -passout "pass:$$KEYSTORE_PASSWORD"
+          echo "created a new key pair for $$GATE_ID in GATE_CERTS_DIR"
+        else
+          echo "kept the existing key pair of $$GATE_ID"
+        fi
+        chmod 644 own.key own.crt own.p12
+        chown "$$OWNER" own.key own.crt own.p12
+        {
+          echo "id: $$GATE_ID"
+          echo "countryCode: $$GATE_COUNTRY"
+          echo "eDeliveryUrl: http://$$GATE_SLUG-edelivery:8081/services/msh"
+          echo "eDeliveryCert: |"
+          sed 's/^/  /' own.crt
+          echo "status: ONLINE"
+        } > "/network/$$GATE_ID.yml"
+        chown "$$OWNER" "/network/$$GATE_ID.yml"
+        echo "wrote network/$$GATE_ID.yml; run 'up -d --wait' on every gate to share it"
+        openssl x509 -in own.crt -noout -subject -serial -enddate
+
+configs:
+  test-scheduler-config:
+    content: |
+      port: 8080
+      dsl_path: /etc/cronmanager/jobs
+      app_root_path: /etc/newman
+      admin:
+        bearer_token_env: CRONMANAGER_ADMIN_TOKEN
+      limits:
+        shell_timeout_secs: 900
+  test-scheduler-job:
+    content: |
+      run_collection:
+        trigger: "${TEST_SCHEDULE:-0 0 * * * ?}"
+        type: exec
+        command:
+          - /usr/bin/node
+          - /usr/lib/node_modules/newman/bin/newman.js
+          - run
+          - eFTI-Gate.postman_collection.json
+          - --environment
+          - ${GATE_ID}.postman_environment.json
+          - --env-var
+          - ruuter=http://ruuter:8086
+          - --env-var
+          - xroad=http://ruuter-xroad:8087/xroad
+          - --env-var
+          - edelivery=http://edelivery:8081
+          - --env-var
+          - xml_mapper=http://xml-mapper:8082
+          - --env-var
+          - resql=http://resql:8090
+          - --env-var
+          - registry=http://registry:8080
+          - --env-var
+          - devmock=http://ruuter-xroad-mock:8088
+          - --timeout-request
+          - "120000"
+          - --reporters
+          - cli,junit
+          - --reporter-junit-export
+          - /reports/
+          - --reporter-cli-no-console
+
+networks:
+  # Shared by every gate of the local network; created by the first gate that starts. Only the
+  # edelivery services join it.
+  g2g:
+    name: ${G2G_NETWORK:-efti-g2g}
+
+volumes:
+  data:
+  archive-data:
+  tim-data:
+  tim-jwt-key:
+  test-reports:

@@ -1,0 +1,253 @@
+{
+  "info": {
+    "_postman_id": "6f0e2a7c-2d1b-4c55-9a51-efa0e7a7e003",
+    "name": "eFTI Gate - known issues (expected to fail)",
+    "description": "Requests that show a known defect (the book: Reference > Known issues, H1). They fail on purpose and are not part of the newman service. Use the same environment as the main collection.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// One fresh UUID per request: X-Road-Id / X-Request-Id and the XML message ids use {{rid}}.",
+          "pm.variables.set('rid', pm.variables.replaceIn('{{$guid}}'));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "admin_token",
+      "value": ""
+    },
+    {
+      "key": "admin_token_at",
+      "value": ""
+    },
+    {
+      "key": "test_tara_sub",
+      "value": ""
+    },
+    {
+      "key": "test_user_id",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "ping - 204 with content-length: 2",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-Internal-Service-Token",
+            "value": "{{internal_token}}"
+          },
+          {
+            "key": "X-Request-Id",
+            "value": "{{rid}}"
+          },
+          {
+            "key": "Connection",
+            "value": "close"
+          }
+        ],
+        "url": "{{ruuter}}/efti/api/v1/ping",
+        "description": "KNOWN ISSUE, fails in Postman/Newman. Ruuter answers `204 No Content` with `content-length: 2` and no body (the route returns `\"\"`). curl shows 204; Postman's client waits for the 2 bytes and times out (keep-alive) or aborts (`Connection: close`, set here so it fails at once)."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin - create a test user",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": "{{ruuter}}/admin/v1/users",
+        "description": "Creates a user with a random valid Estonian personal code. Works (201); it is here because the two clean-up requests after it fail in Postman.",
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"taraSub\": \"{{test_tara_sub}}\",\n  \"name\": \"Postman Test User\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tok = pm.collectionVariables.get('admin_token');",
+              "const at = Number(pm.collectionVariables.get('admin_token_at') || 0);",
+              "if (!tok || Date.now() - at > 50 * 60 * 1000) {",
+              "  pm.sendRequest({",
+              "    url: pm.variables.replaceIn('{{ruuter}}/auth/dev-login'), method: 'POST',",
+              "    header: {'Content-Type': 'application/json'},",
+              "    body: {mode: 'raw', raw: JSON.stringify({personalCode: pm.variables.get('admin_personal_code'),",
+              "                                           firstName: 'Super', lastName: 'Admin'})}",
+              "  }, (err, res) => {",
+              "    if (!err && res.code === 200) {",
+              "      pm.collectionVariables.set('admin_token', res.json().token);",
+              "      pm.collectionVariables.set('admin_token_at', Date.now());",
+              "    }",
+              "  });",
+              "}",
+              "const base = '3' + '900101' + String(Math.floor(Math.random() * 1000)).padStart(3, '0');",
+              "const d = base.split('').map(Number);",
+              "const w1 = [1,2,3,4,5,6,7,8,9,1], w2 = [3,4,5,6,7,8,9,1,2,3];",
+              "let c = w1.reduce((a, w, i) => a + w * d[i], 0) % 11;",
+              "if (c === 10) { c = w2.reduce((a, w, i) => a + w * d[i], 0) % 11; if (c === 10) c = 0; }",
+              "pm.collectionVariables.set('test_tara_sub', base + c);"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 201', () => pm.response.to.have.status(201));",
+              "pm.collectionVariables.set('test_user_id', pm.response.json().id);"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin - revoke the test user's tokens (204 issue)",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Connection",
+            "value": "close"
+          }
+        ],
+        "url": "{{ruuter}}/admin/v1/users/revoke-token/{{test_user_id}}",
+        "description": "KNOWN ISSUE: 204 with content-length: 2."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tok = pm.collectionVariables.get('admin_token');",
+              "const at = Number(pm.collectionVariables.get('admin_token_at') || 0);",
+              "if (!tok || Date.now() - at > 50 * 60 * 1000) {",
+              "  pm.sendRequest({",
+              "    url: pm.variables.replaceIn('{{ruuter}}/auth/dev-login'), method: 'POST',",
+              "    header: {'Content-Type': 'application/json'},",
+              "    body: {mode: 'raw', raw: JSON.stringify({personalCode: pm.variables.get('admin_personal_code'),",
+              "                                           firstName: 'Super', lastName: 'Admin'})}",
+              "  }, (err, res) => {",
+              "    if (!err && res.code === 200) {",
+              "      pm.collectionVariables.set('admin_token', res.json().token);",
+              "      pm.collectionVariables.set('admin_token_at', Date.now());",
+              "    }",
+              "  });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "admin - delete the test user (204 issue)",
+      "request": {
+        "method": "DELETE",
+        "header": [
+          {
+            "key": "Authorization",
+            "value": "Bearer {{admin_token}}"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          },
+          {
+            "key": "Connection",
+            "value": "close"
+          }
+        ],
+        "url": "{{ruuter}}/admin/v1/users/{{test_user_id}}",
+        "description": "KNOWN ISSUE: 204 with content-length: 2. The user is soft-deleted even though Postman reports an error."
+      },
+      "event": [
+        {
+          "listen": "prerequest",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const tok = pm.collectionVariables.get('admin_token');",
+              "const at = Number(pm.collectionVariables.get('admin_token_at') || 0);",
+              "if (!tok || Date.now() - at > 50 * 60 * 1000) {",
+              "  pm.sendRequest({",
+              "    url: pm.variables.replaceIn('{{ruuter}}/auth/dev-login'), method: 'POST',",
+              "    header: {'Content-Type': 'application/json'},",
+              "    body: {mode: 'raw', raw: JSON.stringify({personalCode: pm.variables.get('admin_personal_code'),",
+              "                                           firstName: 'Super', lastName: 'Admin'})}",
+              "  }, (err, res) => {",
+              "    if (!err && res.code === 200) {",
+              "      pm.collectionVariables.set('admin_token', res.json().token);",
+              "      pm.collectionVariables.set('admin_token_at', Date.now());",
+              "    }",
+              "  });",
+              "}"
+            ]
+          }
+        },
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('status 204', () => pm.response.to.have.status(204));"
+            ]
+          }
+        }
+      ]
+    }
+  ]
+}

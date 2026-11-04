@@ -170,4 +170,4 @@ The answer is again an FTI030, EU-LV logged `POST http://ruuter:8086/efti/api/v1
 - `follow-up-xml` checks `followup_response.code == 'FOLLOW_UP_IN_PROGRESS'` on the template
   result. On the error paths that were run, the template result was an empty object (`Cannot
   create UIL from {}`), so it is not certain that this check can ever see the 409 body.
-- Postman: "EE->LV FTI025 follow-up", "LV->EE FTI025 follow-up" (folders 2a/2b).
+- Postman: **2. G2G -> peer gate / FTI025 follow-up**; run it with each gate's environment for both directions.

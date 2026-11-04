@@ -15,23 +15,29 @@ This book is the complete reference for the gate's interfaces:
 - end-to-end use cases;
 - the data and message formats.
 
-Every example was run on a local stack of **two gates**, EU-EE and EU-LV, exchanging AS4 messages.
-The same stack and a Postman collection let you run them yourself.
+Every example was run on a local network of **two gates**, EU-EE and EU-LV, exchanging AS4 messages.
+The network is plain Docker Compose, and a Postman collection lets you run every example yourself.
+In `local/`:
 
 ```bash
-local/two-gate/gate.sh up       # two gates, seeded, talking AS4
-local/two-gate/gate.sh smoke    # 174 requests through Postman's runtime (Newman)
+docker compose --env-file gates/ee.env up -d --wait      # gate EU-EE
+docker compose --env-file gates/lv.env up -d --wait      # gate EU-LV
+docker compose --env-file gates/ee.env run --rm newman   # test EU-EE, and AS4 to EU-LV
+docker compose --env-file gates/lv.env run --rm newman   # test EU-LV, and AS4 to EU-EE
 ```
 
 ```text
 ┌─────────────────────────┬───────────────────┬──────────────────┐
 │                         │          executed │           failed │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│                requests │               174 │                0 │
+│                requests │               119 │                0 │
 ├─────────────────────────┼───────────────────┼──────────────────┤
-│              assertions │               307 │                0 │
+│              assertions │               199 │                0 │
 └─────────────────────────┴───────────────────┴──────────────────┘
 ```
+
+More gates are more env files: every gate runs the same `local/compose.yaml`
+([Adding a gate](./getting-started/run-locally.md#adding-a-gate)).
 
 **Repository:** [kemit-ee/efti-gate-ee](https://github.com/kemit-ee/efti-gate-ee)
 
@@ -89,8 +95,9 @@ flowchart LR
   edEE <-- "AS4 over efti-g2g" --> edLV
 ```
 
-- **The same code, twice.** Each gate is the repo's `compose.yml` started as its own Compose
-  project. They differ only in their gate id, AS4 key, registry and sample data.
+- **One Compose file, one env file per gate.** Each gate is `local/compose.yaml` started as its own
+  Compose project with `--env-file gates/<gate>.env`. The env files differ only in gate id, port
+  prefix, AS4 key directory and sample data. A third gate is one more env file.
 - **The only link is AS4.** The edelivery containers share one Docker network, `efti-g2g`; nothing
   else of one gate can reach the other.
 

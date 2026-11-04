@@ -195,5 +195,5 @@ EU-EE `uil`; the answer is `201` with the EU-EE `uil`
 - `requesting_gate_id` holds the destination gate (`uil.gateId`), and `dataset_request_id` holds
   the dataset id, not `referenceIds`. The authority is not recorded.
 - The receiving side of step 5 is described in [A peer gate asks this gate](./peer-gate-request.md).
-- Postman: **1a / Dataset and follow-up / EE follow-up - remote (EU-LV, AS4 FTI025)** and
-  **… - local (EU-EE)**.
+- Postman: **1. CA -> Gate / Dataset and follow-up / follow-up - remote (peer gate, AS4 FTI025)**
+  and **… - local**.

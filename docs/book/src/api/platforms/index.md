@@ -50,7 +50,7 @@ apiKey: mock-secret-key
 ```
 
 ```yaml
-# registry/platforms/mock-edelivery.yml (local/two-gate/.build/ee/ variant) - AS4 platform
+# platforms/mock-edelivery.yml as EU-EE's registry image serves it (local/registry.Dockerfile) - AS4 platform
 id: mock-edelivery
 baseUrl: http://ee-edelivery:8081/services/msh
 headers: {}
@@ -155,4 +155,4 @@ The whole flow, with real requests, is on
 - `docs/developer/platform_api_integration_guide.md` (Estonian) says the operator registers the
   platform in the admin UI and generates the key there. Since ADR-011 that is no longer true:
   platforms are files in `registry/platforms/` and the admin UI only reads them.
-- Postman: folders **5a. Platform -> Gate EU-EE** and **5b. Platform -> Gate EU-LV**.
+- Postman: folder **5. Platform -> Gate**, run with the environment of the gate you upload to.

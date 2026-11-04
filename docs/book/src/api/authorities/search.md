@@ -501,7 +501,7 @@ same `502`.
 - Without a `status` criterion the search returns `INACTIVE` consignments as well;
   [`transport-means`](./transport-means.md) returns only `ACTIVE` ones.
 - The integration guide lists only `401`, `403`, `502` for this route; the poll `400` exists too.
-- Postman: **1a / Search / EE search - local hit TST-001**, **… - LV-AB123 (only at EU-LV) starts
-  fan-out**, **… - poll LV-AB123**, **… - by transport mode (road)**, **… - poll without searchId -> 400**,
-  and the `1b` twins with `TST-002`.
+- Postman: **1. CA -> Gate / Search / search - local hit TST-001**, **… - peer-only plate starts
+  fan-out**, **… - poll peer-only plate**, **… - by transport mode (road)**, **… - poll without
+  searchId -> 400**. `peer_only_plate` is `LV-AB123` in the EU-EE environment, `TST-002` in EU-LV's.
 - Use case: [An authority searches for consignments](../../use-cases/authority-searches.md).

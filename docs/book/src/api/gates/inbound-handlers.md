@@ -338,5 +338,5 @@ The body `<nope>` gives the same `201` and the same JSON.
   mTLS on the AS4 hop in this stack; peers are authenticated by the AS4 signature.
 - `docs/specs/openapi.generated.yaml` lists `application/json` as the request body of `dataset-xml`
   and `follow-up-xml`; edelivery sends `text/xml`.
-- Postman: folders 3a/3b, "EE search-xml (FTI019 -> FTI021)", "EE dataset-xml (FTI009 -> FTI010)",
-  "EE follow-up-xml (FTI025 -> FTI030)" and the LV mirrors.
+- Postman: folder **3. G2G inbound handlers and the AS4 edge**: "search-xml (FTI019 -> FTI021)",
+  "dataset-xml (FTI009 -> FTI010)", "follow-up-xml (FTI025 -> FTI030)".

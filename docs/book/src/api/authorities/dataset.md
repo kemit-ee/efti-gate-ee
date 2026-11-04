@@ -434,6 +434,6 @@ and the mock platform answers every id. The same happens for `gateId: "EU-LV"` a
 - The integration guide says the response is "the dataset XML unchanged" with keys
   `{uil, subsets, xml}`; the route also returns `consignment`, and the remote `xml` is a cut-out
   without the default namespace declaration.
-- Postman: **1a / Dataset and follow-up / EE dataset - local (EU-EE)**, **… - remote (EU-LV, AS4
-  FTI009)**, **… - subset not held -> 403**, **… - missing uil/subsets -> 400**; `1b` for EU-LV.
+- Postman: **1. CA -> Gate / Dataset and follow-up / dataset - local**, **… - remote (peer gate, AS4
+  FTI009)**, **… - subset not held -> 403**, **… - missing uil/subsets -> 400**.
 - Use case: [An authority retrieves a dataset](../../use-cases/authority-retrieves-dataset.md).
