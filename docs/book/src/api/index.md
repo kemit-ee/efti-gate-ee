@@ -10,16 +10,17 @@ Ports are the local EU-EE host ports; EU-LV is the same on 28xxx
 
 ## Who calls what
 
-```text
- competent authority ──X-Road──►  ruuter-xroad  /xroad/provide/**            (1)
- freight platform ──────REST───►  ruuter        /platforms/v1/**              (2)
- freight platform ──────AS4────►  edelivery     /services/msh  (FTI004)       (2)
- peer gate ─────────────AS4────►  ruuter / edelivery /services/msh            (3)
- administrator ──── UI / JWT ──►  ruuter        /auth/**, /admin/v1/**        (4)
- CronManager, operator ────────►  ruuter        /ops/v1/**, health probes     (5)
- the gate's own containers ────►  core, edelivery send, xml-mapper, ReSql,    (6)
-                                  registry, Turvis
- authority developer ──────────►  ruuter-xroad-mock /developer/**             (7)
+```mermaid
+flowchart LR
+  auth([competent authority]) -- "X-Road (1)" --> rx[ruuter-xroad<br/>/xroad/provide/**]
+  plat([freight platform]) -- "REST (2)" --> ru[ruuter<br/>/platforms/v1/**]
+  plat -- "AS4 FTI004 (2)" --> ed[edelivery<br/>/services/msh]
+  peer([peer gate]) -- "AS4 (3)" --> ed
+  admin([administrator]) -- "UI / JWT (4)" --> ru2[ruuter<br/>/auth/**, /admin/v1/**]
+  ops([CronManager, operator]) -- "(5)" --> ru3[ruuter<br/>/ops/v1/**, health probes]
+  cont([the gate's own containers]) -- "(6)" --> int[core, edelivery send,<br/>xml-mapper, ReSql, registry, Turvis]
+  dev([authority developer]) -- "(7)" --> rxm[ruuter-xroad-mock<br/>/developer/**]
+```
 ```
 
 ## 1. Competent authorities: X-Road provider API

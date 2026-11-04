@@ -16,13 +16,17 @@ exact request and the real response, and links to the reference page of the endp
 
 ## How the parts fit
 
-```text
-  platform ──1. upload identifiers──►  EU-EE  ◄──AS4──►  EU-LV  ◄──2. search / transport means── authority
-                                        │                  │
-                                        │◄── 3. dataset ───┤        (the gate fetches the dataset
-                                        │◄── 4. follow-up ─┤         from the platform on demand)
-                                        ▼
-                                  platform answers
+```mermaid
+flowchart LR
+  platform([platform])
+  authority([authority])
+  EU-EE[EU-EE]
+  EU-LV[EU-LV]
+  platform -- "1. upload identifiers" --> EU-EE
+  EU-EE <-- AS4 --> EU-LV
+  authority -- "2. search / transport means" --> EU-EE
+  EU-EE -- "3. dataset (fetched from the platform on demand)" --> platform
+  EU-EE -- "4. follow-up" --> platform
 ```
 
 1. A **platform** registers what it carries (identifiers only; the data stays at the platform).

@@ -128,20 +128,21 @@ Development only:
 
 ## Typical sequence
 
-```text
-platform                          gate (EU-EE)                         authority
-   |                                   |                                   |
-   |-- POST /platforms/v1/consignments/{id} (X-Api-Key, criteria) -->      |
-   |<-- 201 {rowId, datasetId, platformId, gateId, status, createdAt}      |
-   |                                   |                                   |
-   |-- (data changed) same {id} again ->  new row, latest row wins         |
-   |<-- 201                            |                                   |
-   |                                   |<-- search (X-Road) ---------------|
-   |                                   |--- matching rows (uil, …) ------->|
-   |                                   |<-- dataset {uil, subsets} --------|
-   |<-- GET <baseUrl>/v1/dataset/{id}?subsets=EU01 (registry headers) ----|
-   |--- 200 <SpecifiedSupplyChainConsignment> -->                          |
-   |                                   |--- consignment JSON + xml ------->|
+```mermaid
+sequenceDiagram
+  participant P as platform
+  participant G as gate (EU-EE)
+  participant A as authority
+  P->>G: POST /platforms/v1/consignments/{id} (X-Api-Key, criteria)
+  G-->>P: 201 {rowId, datasetId, platformId, gateId, status, createdAt}
+  P->>G: (data changed) same {id} again -> new row, latest row wins
+  G-->>P: 201
+  A->>G: search (X-Road)
+  G-->>A: matching rows (uil, ...)
+  A->>G: dataset {uil, subsets}
+  G->>P: GET <baseUrl>/v1/dataset/{id}?subsets=EU01 (registry headers)
+  P-->>G: 200 <SpecifiedSupplyChainConsignment>
+  G-->>A: consignment JSON + xml
 ```
 
 The whole flow, with real requests, is on

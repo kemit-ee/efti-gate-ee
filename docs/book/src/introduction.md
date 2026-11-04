@@ -61,16 +61,32 @@ Every endpoint on one page: [Endpoint map](./api/index.md). Who may call what:
 
 ## What runs where
 
-```text
-                 X-Road provider API                         X-Road provider API
- authority ──►  ruuter-xroad :27087                          ruuter-xroad :28087  ◄── authority
- platform  ──►  ruuter       :27086  (+ /admin, /auth, /ops)  ruuter       :28086  ◄── platform
-                   │                                             │
-                edelivery :27081  ◄──── AS4 over efti-g2g ────►  edelivery :28081
-                   │                                             │
-                resql · postgres · registry · xml-mapper      resql · postgres · registry · xml-mapper
-                TIM · developer mock :27088                   TIM · developer mock :28088
-                 ── EU-EE (Compose project efti-ee) ──         ── EU-LV (Compose project efti-lv) ──
+```mermaid
+flowchart LR
+  authorityEE["authority"] -- X-Road provider API --> rxEE["ruuter-xroad :27087"]
+  platformEE["platform"] --> rEE["ruuter :27086<br/>(+ /admin, /auth, /ops)"]
+  authorityLV["authority"] -- X-Road provider API --> rxLV["ruuter-xroad :28087"]
+  platformLV["platform"] --> rLV["ruuter :28086"]
+
+  subgraph EE["EU-EE (Compose project efti-ee)"]
+    rxEE
+    rEE
+    edEE["edelivery :27081"]
+    infraEE["resql · postgres · registry · xml-mapper<br/>TIM · developer mock :27088"]
+    rEE --- edEE
+    edEE --- infraEE
+  end
+
+  subgraph LV["EU-LV (Compose project efti-lv)"]
+    rxLV
+    rLV
+    edLV["edelivery :28081"]
+    infraLV["resql · postgres · registry · xml-mapper<br/>TIM · developer mock :28088"]
+    rLV --- edLV
+    edLV --- infraLV
+  end
+
+  edEE <-- "AS4 over efti-g2g" --> edLV
 ```
 
 - **The same code, twice.** Each gate is the repo's `compose.yml` started as its own Compose

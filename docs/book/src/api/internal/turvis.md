@@ -16,23 +16,23 @@ Turvis is never called. This page is written from the SPEC, the mock DSL and
 
 Inbound AS4 (SPEC §2.2):
 
-```text
-peer ──► edelivery /services/msh
-         split multipart: SOAP bytes + one attachment (cid:message)
-     ──► POST /turvis/v1/decryptions/xmlenc     → decrypted SOAP + attachment (+ ebms_routing)
-     ──► POST /turvis/v1/verifications/xmldsig  → signer, ebms_routing, signature_digests,
-                                                  matched_signed_* (policy acknowledgement)
-         dispatch to the FTI handler using ebms_routing and signer only
+```mermaid
+flowchart TD
+  peer["peer"] --> msh["edelivery /services/msh"]
+  msh --> split["split multipart: SOAP bytes + one attachment (cid:message)"]
+  split --> dec["POST /turvis/v1/decryptions/xmlenc<br/>→ decrypted SOAP + attachment (+ ebms_routing)"]
+  dec --> ver["POST /turvis/v1/verifications/xmldsig<br/>→ signer, ebms_routing, signature_digests,<br/>matched_signed_* (policy acknowledgement)"]
+  ver --> dispatch["dispatch to the FTI handler using ebms_routing and signer only"]
 ```
 
 Outbound AS4 (SPEC §2.3):
 
-```text
-handler result
-     ──► POST /turvis/v1/encryptions/xmlenc     → encrypted payload + wrapped key for the receiver
-         edelivery builds the SOAP envelope, splices in the key/data fragments
-     ──► POST /turvis/v1/signatures/xmldsig     → signed SOAP
-         edelivery assembles the multipart and posts it to the peer
+```mermaid
+flowchart TD
+  result["handler result"] --> enc["POST /turvis/v1/encryptions/xmlenc<br/>→ encrypted payload + wrapped key for the receiver"]
+  enc --> build["edelivery builds the SOAP envelope, splices in the key/data fragments"]
+  build --> sign["POST /turvis/v1/signatures/xmldsig<br/>→ signed SOAP"]
+  sign --> assemble["edelivery assembles the multipart and posts it to the peer"]
 ```
 
 Turvis reads the trust view `turvis-trust.json` (the gates' certificates and the trust anchors),

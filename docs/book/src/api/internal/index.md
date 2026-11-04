@@ -24,28 +24,29 @@ One gate is one Compose project (`efti-ee`, `efti-lv` locally). The containers:
 
 ## Who calls whom
 
-```text
- authority (X-Road SS) ──► ruuter-xroad ──► ruuter  /efti/api/v1/authority/*   (internal token)
-                                │  └──────► resql   (transport-means local, dedup, poll)
-                                │  └──────► registry /authorities.json
-                                └─────────► xml-mapper /api/v1/transport-means/normalize
+```mermaid
+flowchart LR
+  authority["authority (X-Road SS)"] --> rx["ruuter-xroad"]
+  rx -- "internal token" --> ruuter["ruuter /efti/api/v1/authority/*"]
+  rx --> resql1["resql (transport-means local, dedup, poll)"]
+  rx --> registry1["registry /authorities.json"]
+  rx --> mapper1["xml-mapper /api/v1/transport-means/normalize"]
 
- platform ──────────────────► ruuter /platforms/v1/*  (X-Api-Key)
+  platform["platform"] -- "X-Api-Key" --> ruuterP["ruuter /platforms/v1/*"]
 
- ruuter ──► resql      /efti/*, /archive/*         (Bearer RESQL_TOKEN)
-        ──► xml-mapper /api/v1/*                   (internal token)
-        ──► registry   /gates.json, /platforms/<id>.json, /authorities.json
-        ──► edelivery  /api/v1/send/{party}        (internal token)
-        ──► TIM        /jwt/userinfo, /jwt/custom/generate, …
-        ──► ruuter     /efti/internal/check-*-authority (loopback, from the guards)
-        ──► platform   <baseUrl>/v1/dataset/{id}, …/follow-up (REST platforms)
+  ruuter2["ruuter"] -- "Bearer RESQL_TOKEN" --> resql2["resql /efti/*, /archive/*"]
+  ruuter2 -- "internal token" --> mapper2["xml-mapper /api/v1/*"]
+  ruuter2 --> registry2["registry /gates.json, /platforms/&lt;id&gt;.json, /authorities.json"]
+  ruuter2 -- "internal token" --> edelivery2["edelivery /api/v1/send/{party}"]
+  ruuter2 --> tim["TIM /jwt/userinfo, /jwt/custom/generate, ..."]
+  ruuter2 -- "loopback, from the guards" --> loopback["ruuter /efti/internal/check-*-authority"]
+  ruuter2 --> platformREST["platform &lt;baseUrl&gt;/v1/dataset/{id}, .../follow-up (REST platforms)"]
 
- peer gate ──AS4──► edelivery /services/msh ──► ruuter /efti/api/v1/{consignments/search-xml,
-                                                         dataset-xml, follow-up-xml},
-                                                         /platforms/v1/consignments-xml
- edelivery ──► registry /gates.json, /platforms.json  (AS4 party map)
-           ──► resql    inbound dedup, async responses
-           ──► turvis   /turvis/v1/*   (only in TURVIS_INTEGRATION_MODE shadow|turvis)
+  peer["peer gate"] -- "AS4" --> edelivery3["edelivery /services/msh"]
+  edelivery3 --> ruuter3["ruuter /efti/api/v1/{consignments/search-xml, dataset-xml, follow-up-xml}, /platforms/v1/consignments-xml"]
+  edelivery4["edelivery"] --> registry3["registry /gates.json, /platforms.json (AS4 party map)"]
+  edelivery4 --> resql3["resql (inbound dedup, async responses)"]
+  edelivery4 -- "only in TURVIS_INTEGRATION_MODE shadow|turvis" --> turvis["turvis /turvis/v1/*"]
 ```
 
 The service URLs come from `constants.ini` (ruuter) and `constants-xroad.ini` (ruuter-xroad):

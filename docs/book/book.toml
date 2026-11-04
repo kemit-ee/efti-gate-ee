@@ -16,6 +16,7 @@ git-repository-url = "https://github.com/kemit-ee/efti-gate-ee"
 edit-url-template = "https://github.com/kemit-ee/efti-gate-ee/edit/dev/docs/book/{path}"
 site-url = "/efti-gate-ee/"
 additional-css = ["theme/custom.css"]
+additional-js = ["mermaid.min.js", "mermaid-init.js"]
 
 [output.html.search]
 enable = true
@@ -28,3 +29,8 @@ boost-paragraph = 1
 
 [output.html.playground]
 runnable = false
+
+[preprocessor]
+
+[preprocessor.mermaid]
+command = "mdbook-mermaid"

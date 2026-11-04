@@ -14,23 +14,28 @@ Then it asks the other gates for an identifier this gate does not hold.
 
 The route is [`transport-means`](../api/authorities/transport-means.md). It needs `EU02`.
 
-```text
-Authority IS                     EU-EE (ruuter-xroad + core)               EU-LV
-     |                                      |                                  |
-     |-- GET subsets ---------------------->|                                  |
-     |<-- [EU01, EU02] ---------------------|                                  |
-     |-- transport-means existence -------->|-- check_transport_means_registered
-     |<-- registered: true -----------------|                                  |
-     |-- transport-means local ------------>|-- get_consignments_by_transport_means
-     |<-- found: 2, consignments ----------|                                  |
-     |                                      |                                  |
-     |-- transport-means existence (IMO9876543)                                |
-     |<-- registered: false ----------------|                                  |
-     |-- transport-means allgates --------->|-- local: no hit                  |
-     |<-- found: 0, x-poll-more: true ------|-- FTI019 (AS4, background) ----->|
-     |                                      |<-- FTI021: 1 row ----------------|
-     |-- poll {poll, searchId} ------------>|                                  |
-     |<-- found: 1, x-poll-more: false -----|                                  |
+```mermaid
+sequenceDiagram
+  participant A as Authority IS
+  participant EE as EU-EE (ruuter-xroad + core)
+  participant LV as EU-LV
+  A->>EE: GET subsets
+  EE-->>A: [EU01, EU02]
+  A->>EE: transport-means existence
+  Note over EE: check_transport_means_registered
+  EE-->>A: registered: true
+  A->>EE: transport-means local
+  Note over EE: get_consignments_by_transport_means
+  EE-->>A: found: 2, consignments
+  A->>EE: transport-means existence (IMO9876543)
+  EE-->>A: registered: false
+  A->>EE: transport-means allgates
+  Note over EE: local: no hit
+  EE->>LV: FTI019 (AS4, background)
+  EE-->>A: found: 0, x-poll-more: true
+  LV-->>EE: FTI021: 1 row
+  A->>EE: poll {poll, searchId}
+  EE-->>A: found: 1, x-poll-more: false
 ```
 
 ## Steps

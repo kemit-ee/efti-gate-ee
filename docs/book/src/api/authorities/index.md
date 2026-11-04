@@ -11,18 +11,18 @@ and EU-LV `http://127.0.0.1:28087/xroad`.
 
 ## How a call reaches the gate
 
-```text
-Authority IS                 Authority's            Gate's                 ruuter-xroad
-(consumer)                   Security Server        Security Server        (provider, port 8087)
-    |                              |                      |                        |
-    |-- POST /r1/EE/GOV/70001231/efti-gate/efti/v1/search ->|                     |
-    |                              |== X-Road (mTLS) ====>|                        |
-    |                              |                      |-- POST /xroad/provide/v1/search
-    |                              |                      |   + X-Road-Client      |
-    |                              |                      |   + X-Road-Id ... ---->|
-    |                              |                      |                        |-- guard
-    |                              |                      |                        |-- core / ReSql
-    |<===================== response travels back the same way =====================|
+```mermaid
+sequenceDiagram
+  participant IS as Authority IS (consumer)
+  participant ASS as Authority's Security Server
+  participant GSS as Gate's Security Server
+  participant RX as ruuter-xroad (provider, port 8087)
+  IS->>ASS: POST /r1/EE/GOV/70001231/efti-gate/efti/v1/search
+  ASS->>GSS: X-Road (mTLS)
+  GSS->>RX: POST /xroad/provide/v1/search + X-Road-Client + X-Road-Id ...
+  Note over RX: guard
+  Note over RX: core / ReSql
+  RX-->>IS: response travels back the same way
 ```
 
 | Part | Value |

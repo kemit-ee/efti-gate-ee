@@ -9,12 +9,17 @@ deployment — CronManager and Prometheus. Reference pages: [Operations](../api/
 
 ## Check that a gate is healthy
 
-```text
-operator ──GET /efti/health/ready──► ruuter ──POST /efti/get_db_status──► resql ──► postgres
-operator ──GET /xroad/health/ready─► ruuter-xroad ──► resql ──► postgres
-operator ──GET /health────────────► edelivery, xml-mapper, resql
-operator ──GET /health.json───────► registry
-operator ──GET /metrics───────────► edelivery, xml-mapper
+```mermaid
+flowchart LR
+  op[operator]
+  op -- "GET /efti/health/ready" --> ruuter
+  ruuter -- "POST /efti/get_db_status" --> resql
+  resql --> postgres
+  op -- "GET /xroad/health/ready" --> rx["ruuter-xroad"]
+  rx --> resql
+  op -- "GET /health" --> svc["edelivery, xml-mapper, resql"]
+  op -- "GET /health.json" --> registry
+  op -- "GET /metrics" --> metrics["edelivery, xml-mapper"]
 ```
 
 1. Probe every service of both gates:
@@ -141,15 +146,17 @@ The second line is the `FAILED` row in `jobs_execution_log`.
 
 ### Example 3: a search across both gates
 
-```text
-authority ──► EE ruuter authority/search (X-Request-Id R)
-                 ├─► EE xml-mapper search/request-to-xml          trace.id = R
-                 └─(detached)► EE edelivery send/EU-LV ──AS4──► LV edelivery /services/msh   trace.id = R
-                                                                  ├─► LV xml-mapper request-to-json
-                                                                  ├─► LV ruuter consignments/search-xml
-                                                                  └─► LV xml-mapper response-to-xml
-                               EE edelivery ◄──AS4 FTI021───────── LV edelivery
-                 └─► EE xml-mapper search/response-to-json        trace.id = R
+```mermaid
+flowchart TD
+  auth[authority] --> eer["EE ruuter authority/search (X-Request-Id R)"]
+  eer -- "trace.id = R" --> eexm["EE xml-mapper search/request-to-xml"]
+  eer -- "detached" --> eeed["EE edelivery send/EU-LV"]
+  eeed -- "AS4" --> lved["LV edelivery /services/msh (trace.id = R)"]
+  lved --> lvxm1["LV xml-mapper request-to-json"]
+  lved --> lvru["LV ruuter consignments/search-xml"]
+  lved --> lvxm2["LV xml-mapper response-to-xml"]
+  lved -- "AS4 FTI021" --> eeed
+  eer -- "trace.id = R" --> eexm2["EE xml-mapper search/response-to-json"]
 ```
 
 One `X-Request-Id` follows the request through both gates:
@@ -202,9 +209,12 @@ CronManager is not part of the local stack, so the jobs never run there by thems
 deployment you can fire one through CronManager (`POST /execute/efti-ops/<job>` with
 `CRONMANAGER_ADMIN_TOKEN`) or call the route directly as below.
 
-```text
-operator ──POST /ops/v1/<job> (Bearer ARCHIVE_OPS_TOKEN)──► ruuter ──► resql (efti / archive)
-                                                              └──► resql insert_job_execution_log
+```mermaid
+flowchart LR
+  op[operator]
+  op -- "POST /ops/v1/&lt;job&gt; (Bearer ARCHIVE_OPS_TOKEN)" --> ruuter
+  ruuter --> resql["resql (efti / archive)"]
+  ruuter --> log["resql insert_job_execution_log"]
 ```
 
 1. Count first. The expiry job has a dry run:

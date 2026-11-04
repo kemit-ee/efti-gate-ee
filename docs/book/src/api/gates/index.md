@@ -10,17 +10,14 @@ because a gate is always both.
 
 ## How a peer reaches the gate
 
-```text
-peer gate (edelivery)                               this gate
--------------------------                           -------------------------------------------
-POST <eDeliveryUrl>  multipart/related AS4  ──────► ruuter  POST /services/msh   (edge proxy)
-                                                       └──► edelivery  POST /services/msh
-                                                              decrypt, verify signature
-                                                              ◄── signed receipt (HTTP 200)
-                                                              then, in the background:
-                                                              └──► ruuter POST /efti/api/v1/<handler>
-                                                              answer FTI0xx as a NEW AS4 message
-POST /services/msh (the answer)  ◄─────────────────────────── edelivery  (to the peer's eDeliveryUrl)
+```mermaid
+flowchart LR
+  peer["peer gate (edelivery)"] -- "POST eDeliveryUrl<br/>multipart/related AS4" --> ruuter["ruuter POST /services/msh (edge proxy)"]
+  ruuter --> edelivery["edelivery POST /services/msh<br/>decrypt, verify signature"]
+  edelivery -- "signed receipt (HTTP 200)" --> peer
+  edelivery -- "then, in the background" --> handler["ruuter POST /efti/api/v1/&lt;handler&gt;"]
+  handler --> answer["answer FTI0xx as a NEW AS4 message"]
+  answer -- "POST /services/msh (the answer) to the peer's eDeliveryUrl" --> peer
 ```
 
 - Transport is HTTP POST of an AS4 user message, `multipart/related` with a SOAP 1.2 envelope and
@@ -171,18 +168,24 @@ root element is answered with the fault `EBMS:0002` `UNSUPPORTED_MESSAGE`.
 
 ## Typical sequence
 
-```text
-EU-EE ruuter         EU-EE edelivery          EU-LV edelivery          EU-LV ruuter
-     |  POST /api/v1/send/EU-LV  |                        |                     |
-     |  (FTI019 XML)             |                        |                     |
-     |-------------------------->| register waiter        |                     |
-     |                           | POST /services/msh ---->| decrypt + verify    |
-     |                           |<---- 200 receipt -------|                     |
-     |                           |   (waiting)            | POST search-xml ---->|
-     |                           |                        |<---- FTI021 ---------|
-     |                           |<--- POST /services/msh -| (FTI021, new message)|
-     |                           |---- 200 receipt ------->|                     |
-     |<-- 200 FTI021 XML --------| waiter released        |                     |
+```mermaid
+sequenceDiagram
+  participant EER as EU-EE ruuter
+  participant EEE as EU-EE edelivery
+  participant LVE as EU-LV edelivery
+  participant LVR as EU-LV ruuter
+  EER->>EEE: POST /api/v1/send/EU-LV (FTI019 XML)
+  Note over EEE: register waiter
+  EEE->>LVE: POST /services/msh
+  Note over LVE: decrypt + verify
+  LVE-->>EEE: 200 receipt
+  Note over EEE: waiting
+  LVE->>LVR: POST search-xml
+  LVR-->>LVE: FTI021
+  LVE->>EEE: POST /services/msh (FTI021, new message)
+  EEE-->>LVE: 200 receipt
+  EEE-->>EER: 200 FTI021 XML
+  Note over EEE: waiter released
 ```
 
 The full run with real requests, answers and log lines is in

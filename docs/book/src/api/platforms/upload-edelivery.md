@@ -15,22 +15,19 @@ The internal token `dev-internal-service-token-change-me` is a dev value, public
 
 ## The flow
 
-```text
-platform AS4 AP                 edelivery (EU-EE)                  ruuter (EU-EE)
-      |                                |                                  |
-      |-- AS4 UserMessage ------------>|  /services/msh                   |
-      |   From=<platform id>           |  decrypt, verify signature with  |
-      |   payload FTI004               |  the platform's eDeliveryCert    |
-      |<-- 200 AS4 receipt ------------|                                  |
-      |                                |-- POST /platforms/v1/consignments-xml
-      |                                |   X-Internal-Service-Token        |
-      |                                |   X-Platform-Id: <AS4 sender>     |
-      |                                |   x-request-id: <conversation id> |
-      |                                |   body: FTI004 XML -------------->|
-      |                                |                                  | map, ownership check, insert
-      |                                |<-- 201 FTI029 XML ---------------|
-      |<-- AS4 UserMessage (FTI029) ---|  to <baseUrl> of the platform    |
-      |--- 200 AS4 receipt ----------->|                                  |
+```mermaid
+sequenceDiagram
+  participant P as platform AS4 AP
+  participant E as edelivery (EU-EE)
+  participant R as ruuter (EU-EE)
+  P->>E: AS4 UserMessage (From=platform id, payload FTI004) /services/msh
+  Note over E: decrypt, verify signature with the platform's eDeliveryCert
+  E-->>P: 200 AS4 receipt
+  E->>R: POST /platforms/v1/consignments-xml (X-Internal-Service-Token, X-Platform-Id=AS4 sender, x-request-id=conversation id, body FTI004 XML)
+  Note over R: map, ownership check, insert
+  R-->>E: 201 FTI029 XML
+  E->>P: AS4 UserMessage (FTI029) to baseUrl of the platform
+  P-->>E: 200 AS4 receipt
 ```
 
 1. The platform sends an AS4 `UserMessage` to the gate's `/services/msh`. The payload is an

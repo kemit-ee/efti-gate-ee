@@ -209,3 +209,38 @@ pre > code {
 #searchresults a {
   color: var(--links);
 }
+
+/* Wide content pane. mdBook's default caps .content main at ~750px (--content-max-width /
+   --page-padding). Override both so the text uses most of the viewport, leaving the sidebar in
+   place. The max-width keeps lines readable on very wide monitors. */
+:root {
+  --content-max-width: 96%;
+}
+
+.content main {
+  max-width: 96%;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* Keep prose readable: cap the measure of paragraphs and list text, but let tables, code blocks
+   and Mermaid diagrams use the full width. */
+.content main > p,
+.content main > ul,
+.content main > ol,
+.content main > blockquote {
+  max-width: 100ch;
+}
+
+.content main > .table-wrapper,
+.content main > table,
+.content main > pre,
+.content main > .mermaid {
+  max-width: 100%;
+}
+
+/* Center Mermaid diagrams and give them room. */
+.mermaid {
+  margin: 1.2em 0;
+  text-align: center;
+}

@@ -16,26 +16,30 @@ authority finds it: at the same gate, and through the other gate.
 
 ## Sequence
 
-```text
-platform mock            EU-EE                         EU-LV                 authority
-     |                     |                              |                       |
- 1   |-- POST /platforms/v1/consignments/{id} (short) -->|                       |
-     |<-- 201 -------------|                              |                       |
- 2   |-- POST /platforms/v1/consignments (full FTI004) ->|                       |
-     |<-- 201 -------------|                              |                       |
- 3   |                     |<-- X-Road search IMO9000001 ---------------------------|
-     |                     |--- 200 [row], x-poll-more: false --------------------->|
- 4   |-- POST …/consignments/{id} (same id, MOCK-456) -->|                       |
-     |<-- 201 (new row) ---|                              |                       |
- 5   |                     |<-- search MOCK-456 ----------------------------------|
-     |                     |--- 200 [new row] ------------------------------------>|
-     |                     |<-- search MOCK-123 (old value) ----------------------|
-     |                     |--- 200 [], x-search-id, fan-out --------------------->|
- 6   |                     |                              |<-- search MOCK-456 ---|
-     |                     |<== AS4 FTI019 ===============|--- 200 [], x-search-id
-     |                     |=== AS4 FTI021 (EE row) =====>|                       |
-     |                     |                              |<-- poll --------------|
-     |                     |                              |--- 200 [EE row] ----->|
+```mermaid
+sequenceDiagram
+  participant P as platform mock
+  participant EE as EU-EE
+  participant LV as EU-LV
+  participant A as authority
+  P->>EE: 1. POST /platforms/v1/consignments/{id} (short)
+  EE-->>P: 201
+  P->>EE: 2. POST /platforms/v1/consignments (full FTI004)
+  EE-->>P: 201
+  A->>EE: 3. X-Road search IMO9000001
+  EE-->>A: 200 [row], x-poll-more: false
+  P->>EE: 4. POST .../consignments/{id} (same id, MOCK-456)
+  EE-->>P: 201 (new row)
+  A->>EE: 5. search MOCK-456
+  EE-->>A: 200 [new row]
+  A->>EE: search MOCK-123 (old value)
+  EE-->>A: 200 [], x-search-id, fan-out
+  A->>LV: 6. search MOCK-456
+  LV->>EE: AS4 FTI019
+  LV-->>A: 200 [], x-search-id
+  EE->>LV: AS4 FTI021 (EE row)
+  A->>LV: poll
+  LV-->>A: 200 [EE row]
 ```
 
 ## Steps

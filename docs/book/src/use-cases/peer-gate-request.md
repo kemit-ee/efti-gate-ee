@@ -17,21 +17,28 @@ request ([search](../api/authorities/search.md), [dataset](../api/authorities/da
 [follow-up](../api/authorities/follow-up.md)). Here they are made by hand with curl, so every hop
 can be seen. The token is the public dev value.
 
-```text
-curl          EU-EE xml-mapper   EU-EE edelivery            EU-LV edelivery            EU-LV ruuter        mock platform
- |  request-to-xml  |                 |                          |                          |                    |
- |----------------->|                 |                          |                          |                    |
- |<-- FTI0xx XML ---|                 |                          |                          |                    |
- |  POST /api/v1/send/EU-LV --------->| register waiter          |                          |                    |
- |                                    |-- AS4 POST /services/msh>| decrypt, verify          |                    |
- |                                    |<----- 200 receipt -------|                          |                    |
- |                                    |                          |-- POST <inbound handler>>|                    |
- |                                    |                          |                          |-- (dataset/        |
- |                                    |                          |                          |    follow-up only)>|
- |                                    |                          |<------ FTI0xx answer ----|                    |
- |                                    |<-- AS4 POST /services/msh| (answer, same            |                    |
- |                                    |------ 200 receipt ------>|  ConversationId)         |                    |
- |<------- 200 FTI0xx answer ---------| waiter released          |                          |                    |
+```mermaid
+sequenceDiagram
+  participant C as curl
+  participant XM as EU-EE xml-mapper
+  participant EE as EU-EE edelivery
+  participant LV as EU-LV edelivery
+  participant RU as EU-LV ruuter
+  participant P as mock platform
+  C->>XM: request-to-xml
+  XM-->>C: FTI0xx XML
+  C->>EE: POST /api/v1/send/EU-LV
+  Note over EE: register waiter
+  EE->>LV: AS4 POST /services/msh
+  Note over LV: decrypt, verify
+  LV-->>EE: 200 receipt
+  LV->>RU: POST <inbound handler>
+  RU->>P: (dataset/follow-up only)
+  RU-->>LV: FTI0xx answer
+  LV->>EE: AS4 POST /services/msh (answer, same ConversationId)
+  EE-->>LV: 200 receipt
+  EE-->>C: 200 FTI0xx answer
+  Note over EE: waiter released
 ```
 
 Set up the shell once:

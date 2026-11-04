@@ -15,20 +15,30 @@ holds the dataset asks the platform; if that is another gate, the request travel
 Routes: [`search`](../api/authorities/search.md), [`subsets`](../api/authorities/subsets.md),
 [`dataset`](../api/authorities/dataset.md).
 
-```text
-Authority IS            EU-EE                              EU-LV                 platform
-    |                     |                                  |                      |
-    |-- search ---------->|  rows with uil                    |                      |
-    |<--------------------|                                  |                      |
-    |-- subsets --------->|                                  |                      |
-    |<-- [EU01, EU02] ----|                                  |                      |
-    |-- dataset (uil EU-EE) -> subset check -> mock platform (local) --------------->|
-    |<-- {uil, subsets, xml, consignment} <------------------------------------------|
-    |                     |                                  |                      |
-    |-- dataset (uil EU-LV) -> subset check                  |                      |
-    |                     |== FTI009 (AS4) =================>|-- mock platform ---->|
-    |                     |<================= FTI010 ========|<---------------------|
-    |<-- {uil, subsets, xml, consignment}                    |                      |
+```mermaid
+sequenceDiagram
+  participant A as Authority IS
+  participant EE as EU-EE
+  participant LV as EU-LV
+  participant P as platform
+  A->>EE: search
+  EE-->>A: rows with uil
+  A->>EE: subsets
+  EE-->>A: [EU01, EU02]
+  Note over A,P: Dataset held by this gate
+  A->>EE: dataset (uil EU-EE)
+  Note over EE: subset check
+  EE->>P: mock platform (local)
+  P-->>EE: consignment
+  EE-->>A: {uil, subsets, xml, consignment}
+  Note over A,P: Dataset held by another gate
+  A->>EE: dataset (uil EU-LV)
+  Note over EE: subset check
+  EE->>LV: FTI009 (AS4)
+  LV->>P: mock platform
+  P-->>LV: consignment
+  LV-->>EE: FTI010
+  EE-->>A: {uil, subsets, xml, consignment}
 ```
 
 ## Steps

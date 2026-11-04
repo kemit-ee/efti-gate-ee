@@ -14,21 +14,23 @@ every other gate and the authority collects their answer with a poll.
 The route is [`search`](../api/authorities/search.md); the criteria are described in
 [Search criteria](../data/search-criteria.md).
 
-```text
-Authority IS                 EU-EE                                    EU-LV
-    |                          |                                        |
-    |-- search TST-001 ------->|-- get_consignments: 2 rows             |
-    |<-- 2 rows, poll-more: false (EU-LV is not asked)                  |
-    |                          |                                        |
-    |-- search LV-AB123 ------>|-- get_consignments: 0 rows             |
-    |   X-Road-Id = SID        |-- register search SID, owner           |
-    |<-- [], poll-more: true, x-search-id: SID                          |
-    |                          |== FTI019 (AS4, background) ==========>|
-    |                          |                                        |-- search-xml: 1 row
-    |                          |<========================= FTI021 =====|
-    |                          |-- store result under SID               |
-    |-- poll {poll, SID} ----->|                                        |
-    |<-- 1 row, poll-more: false                                        |
+```mermaid
+sequenceDiagram
+  participant A as Authority IS
+  participant EE as EU-EE
+  participant LV as EU-LV
+  A->>EE: search TST-001
+  Note over EE: get_consignments: 2 rows
+  EE-->>A: 2 rows, poll-more: false (EU-LV is not asked)
+  A->>EE: search LV-AB123 (X-Road-Id = SID)
+  Note over EE: get_consignments: 0 rows<br/>register search SID, owner
+  EE-->>A: [], poll-more: true, x-search-id: SID
+  EE->>LV: FTI019 (AS4, background)
+  Note over LV: search-xml: 1 row
+  LV-->>EE: FTI021
+  Note over EE: store result under SID
+  A->>EE: poll {poll, SID}
+  EE-->>A: 1 row, poll-more: false
 ```
 
 ## Steps

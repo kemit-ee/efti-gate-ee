@@ -14,23 +14,34 @@ dataset request. The gate delivers it to the platform, or to the gate that holds
 
 Routes: [`dataset`](../api/authorities/dataset.md), [`follow-up`](../api/authorities/follow-up.md).
 
-```text
-Authority IS              EU-EE                               EU-LV                platform
-    |                       |                                   |                     |
-    |-- dataset (X-Road-Id = D1, uil EU-EE) -> platform ---------------------------- >|
-    |<-- dataset ----------|                                   |                     |
-    |-- follow-up (referenceIds [D1]) -> follow_up_log PENDING -> platform ---------->|
-    |                       |   follow_up_log DELIVERED         |                     |
-    |<-- 201 uil ----------|                                   |                     |
-    |                       |                                   |                     |
-    |-- dataset (X-Road-Id = D2, uil EU-LV) == FTI009 ========>|-> platform -------->|
-    |<-- dataset ----------|<============ FTI010 ==============|                     |
-    |-- follow-up (referenceIds [D2])                           |                     |
-    |                       |== FTI025 (AS4) =================>| follow_up_log PENDING
-    |                       |                                   |-> platform -------->|
-    |                       |                                   | follow_up_log DELIVERED
-    |                       |<================ FTI030 =========|                     |
-    |<-- 201 uil ----------|                                   |                     |
+```mermaid
+sequenceDiagram
+  participant A as Authority IS
+  participant EE as EU-EE
+  participant LV as EU-LV
+  participant P as platform
+  Note over A,P: Local (dataset held at EU-EE)
+  A->>EE: dataset (X-Road-Id = D1, uil EU-EE)
+  EE->>P: fetch dataset
+  EE-->>A: dataset
+  A->>EE: follow-up (referenceIds [D1])
+  Note over EE: follow_up_log PENDING
+  EE->>P: deliver follow-up
+  Note over EE: follow_up_log DELIVERED
+  EE-->>A: 201 uil
+  Note over A,P: Remote (dataset held at EU-LV)
+  A->>EE: dataset (X-Road-Id = D2, uil EU-LV) == FTI009
+  EE->>LV: FTI009
+  LV->>P: fetch dataset
+  LV-->>EE: FTI010
+  EE-->>A: dataset
+  A->>EE: follow-up (referenceIds [D2])
+  EE->>LV: FTI025 (AS4)
+  Note over LV: follow_up_log PENDING
+  LV->>P: deliver follow-up
+  Note over LV: follow_up_log DELIVERED
+  LV-->>EE: FTI030
+  EE-->>A: 201 uil
 ```
 
 ## Steps

@@ -15,21 +15,27 @@ In a deployment the UI does step 1 through TARA ([`POST /auth/callback`](../api/
 Locally [`POST /auth/dev-login`](../api/admin/auth.md#post-authdev-login) stands in for TARA. All
 requests below were run in one sequence against the local stack.
 
-```text
-Admin            ruuter (EU-EE)                     TIM            ReSql / registry
-  |  POST /auth/dev-login  |                          |                  |
-  |----------------------->|-- POST /jwt/custom/generate ->|            |
-  |<---- {token} ----------|<-------------------------|                  |
-  |  GET /admin/v1/...     |                          |                  |
-  |  Bearer token          |-- GET /jwt/userinfo ---->|                  |
-  |                        |<------ claims -----------|                  |
-  |                        |-- check_user_auth ------------------------->|
-  |                        |<----- users row ----------------------------|
-  |                        |-- handler: registry / ReSql --------------->|
-  |                        |-- insert_audit_log ------------------------>|
-  |<---- 200 JSON ---------|                          |                  |
-  |  POST /auth/logout     |-- POST /jwt/blacklist -->|                  |
-  |<---- 200 --------------|                          |                  |
+```mermaid
+sequenceDiagram
+  participant A as Admin
+  participant R as ruuter (EU-EE)
+  participant T as TIM
+  participant S as ReSql / registry
+  A->>R: POST /auth/dev-login
+  R->>T: POST /jwt/custom/generate
+  T-->>R: token
+  R-->>A: {token}
+  A->>R: GET /admin/v1/... (Bearer token)
+  R->>T: GET /jwt/userinfo
+  T-->>R: claims
+  R->>S: check_user_auth
+  S-->>R: users row
+  R->>S: handler: registry / ReSql
+  R->>S: insert_audit_log
+  R-->>A: 200 JSON
+  A->>R: POST /auth/logout
+  R->>T: POST /jwt/blacklist
+  R-->>A: 200
 ```
 
 Every admin call runs the same guard: TIM checks the token, ReSql checks the user row, then the

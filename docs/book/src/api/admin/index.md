@@ -9,14 +9,15 @@ this page. Everything the UI can do, a script with a token can do too.
 
 ## How administrators reach the gate
 
-```text
-browser ── HTTPS ──> UI nginx (docker/ui/nginx.conf)
-                       /            → the SPA (index.html)
-                       /admin/      → ruuter :8086   /admin/v1/**
-                       /auth/       → ruuter :8086   /auth/**
-                       /tim/        → TIM :8085      (login start)
-                       /tara/       → TARA-Mock      (dev only)
-                       /efti/internal/ → 404
+```mermaid
+flowchart LR
+  browser -- HTTPS --> nginx["UI nginx (docker/ui/nginx.conf)"]
+  nginx -- "/" --> spa["the SPA (index.html)"]
+  nginx -- "/admin/" --> ruuterAdmin["ruuter :8086 /admin/v1/**"]
+  nginx -- "/auth/" --> ruuterAuth["ruuter :8086 /auth/**"]
+  nginx -- "/tim/" --> tim["TIM :8085 (login start)"]
+  nginx -- "/tara/" --> tara["TARA-Mock (dev only)"]
+  nginx -- "/efti/internal/" --> notfound["404"]
 ```
 
 - The admin API is served by the core ruuter under `/admin/v1` and `/auth`. Sources:
@@ -29,17 +30,16 @@ browser ── HTTPS ──> UI nginx (docker/ui/nginx.conf)
 
 ## Identity model
 
-```text
-person ──TARA OIDC──> TIM ──mints──> gate JWT (RS256, claim personalCode)
-                                         │
-every admin request:  Authorization: Bearer <JWT>
-                                         │
-  admin/.guard.yml ──> efti/internal/check-admin-authority
-                          1. TIM GET /jwt/userinfo     (signature, expiry, blacklist)
-                          2. ReSql check_user_auth     (latest users row for personalCode:
-                                                         active, and token issued after
-                                                         tokenRevokedAt)
-                          → 200 + {id, name, taraSub}  or 401
+```mermaid
+flowchart TD
+  person["person"] -- TARA OIDC --> tim["TIM"]
+  tim -- mints --> jwt["gate JWT (RS256, claim personalCode)"]
+  jwt --> req["every admin request:<br/>Authorization: Bearer &lt;JWT&gt;"]
+  req --> guard["admin/.guard.yml"]
+  guard --> check["efti/internal/check-admin-authority"]
+  check --> s1["1. TIM GET /jwt/userinfo<br/>(signature, expiry, blacklist)"]
+  check --> s2["2. ReSql check_user_auth<br/>(latest users row for personalCode:<br/>active, and token issued after tokenRevokedAt)"]
+  check --> result["200 + {id, name, taraSub}  or  401"]
 ```
 
 - **TARA** proves who the person is. **TIM** (Bürokratt Token & Identity Manager) runs the TARA

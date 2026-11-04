@@ -171,26 +171,22 @@ The gate reads `uil.gateId` to decide who answers. Source:
 `DSL/Ruuter/efti/POST/api/v1/authority/dataset.yml` (`check_gate`) and
 `DSL/Ruuter/efti/POST/api/v1/dataset-local.yml`. Follow-ups use the same rule.
 
-```text
-authority ──X-Road──> ruuter-xroad ──> core authority/dataset
-                                          │
-             uil.gateId == OWN_GATE_ID ?  │
-          ┌───────────── yes ─────────────┴───────────── no ─────────────┐
-          v                                                              v
-   dataset-local                                        xml-mapper: FTI009
-   registry /platforms/<platformId lower>.json          edelivery /api/v1/send/<gateId>
-   status must be ONLINE                                     │ AS4
-          │                                                  v
-   eDeliveryCert set?                                   peer gate edelivery
-     no ──> GET {baseUrl}/v1/dataset/{datasetId}          └─> peer dataset-local (same steps)
-            ?subsets=EU01,…  (REST platform)                    │
-     yes ─> FTI009 over AS4 to the platform                     │ FTI010 over AS4
-          │                                                  <──┘
-          v                                                  v
-   xml-mapper response-to-json  <───────────────────────────────
-          │
-          v
-   {uil, subsets, xml, consignment}
+```mermaid
+flowchart TD
+  authority["authority"] -- X-Road --> rx["ruuter-xroad"]
+  rx --> core["core authority/dataset"]
+  core --> decide{"uil.gateId == OWN_GATE_ID ?"}
+  decide -- yes --> local["dataset-local<br/>registry /platforms/&lt;platformId lower&gt;.json<br/>status must be ONLINE"]
+  decide -- no --> remote["xml-mapper: FTI009<br/>edelivery /api/v1/send/&lt;gateId&gt;"]
+  local --> cert{"eDeliveryCert set?"}
+  cert -- no --> rest["GET {baseUrl}/v1/dataset/{datasetId}?subsets=EU01,… (REST platform)"]
+  cert -- yes --> fti009["FTI009 over AS4 to the platform"]
+  remote -- AS4 --> peer["peer gate edelivery"]
+  peer --> peerlocal["peer dataset-local (same steps)"]
+  peerlocal -- "FTI010 over AS4" --> resp["xml-mapper response-to-json"]
+  rest --> resp
+  fti009 --> resp
+  resp --> out["{uil, subsets, xml, consignment}"]
 ```
 
 - Own gate: the platform is looked up in this gate's registry. A REST platform is called with
