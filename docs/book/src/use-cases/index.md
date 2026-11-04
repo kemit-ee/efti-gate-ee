@@ -1,18 +1,41 @@
 # Use cases
 
-Each use case is one complete task, run end to end on the local two-gate stack. Every step shows the
-exact request and the real response, and links to the reference page of the endpoint.
+Each use case is one complete task, run end to end on the local gate network (G1 and G2). Every step
+shows the exact request and the real response, and links to the reference page of the endpoint. They
+are grouped by actor, the same way as the [API reference](../api/index.md).
 
-| Use case | Who | What happens | Gates involved |
-|---|---|---|---|
-| [A platform registers a consignment](./platform-registers-consignment.md) | freight platform | uploads identifiers (short form, full FTI004), sends a new version, and an authority finds it at both gates | G1, G2 |
-| [An authority checks a transport means](./authority-checks-transport-means.md) | competent authority at the roadside | is this plate / vessel / container known: existence, local, all gates | G1, G2 |
-| [An authority searches for consignments](./authority-searches.md) | competent authority | search by criteria: a local hit, then a miss that fans out to the other gate, poll, and the other direction | G1 ⇄ G2 |
-| [An authority retrieves a dataset](./authority-retrieves-dataset.md) | competent authority | search, pick a UIL, fetch the dataset locally and from the other gate; a denied subset | G1 ⇄ G2 |
-| [An authority sends a follow-up](./authority-follow-up.md) | competent authority | ask the platform a question about a dataset it fetched, locally and at the other gate | G1 ⇄ G2 |
-| [A peer gate asks this gate](./peer-gate-request.md) | another member state's gate | FTI019, FTI009 and FTI025 over AS4, with the log lines on both sides | G1 → G2 |
-| [An administrator manages the gate](./administrator.md) | gate administrator | log in, check the registries, add a user, revoke their token, look at consignments and the audit log, log out | G1 |
-| [Operations: health and scheduled jobs](./operations.md) | operator | check that a gate is healthy, trace a failed request through the logs, run a scheduled job by hand | G1 |
+### Freight platform
+
+- [Register a consignment](./platform-registers-consignment.md) — uploads identifiers (short form,
+  full FTI004), sends a new version, and an authority then finds it at both gates (G1, G2).
+
+### Competent authority
+
+The roadside and back-office tasks, in the order an authority meets them:
+
+- [Check a transport means](./authority-checks-transport-means.md) — is this plate / vessel /
+  container known: existence, local, all gates (G1, G2).
+- [Search for consignments](./authority-searches.md) — search by criteria: a local hit, then a miss
+  that fans out to the other gate, the poll, and the other direction (G1 ⇄ G2).
+- [Retrieve a dataset](./authority-retrieves-dataset.md) — pick a UIL from a search, fetch the
+  dataset locally and from the other gate; a denied subset (G1 ⇄ G2).
+- [Send a follow-up](./authority-follow-up.md) — ask the platform a question about a dataset it
+  fetched, locally and at the other gate (G1 ⇄ G2).
+
+### Peer gate
+
+- [Answer an incoming request](./peer-gate-request.md) — FTI019, FTI009 and FTI025 over AS4, with
+  the log lines on both sides (G1 → G2).
+
+### Administrator
+
+- [Manage the gate](./administrator.md) — log in, check the registries, add a user, revoke their
+  token, look at consignments and the audit log, log out (G1).
+
+### Operations
+
+- [Health and scheduled jobs](./operations.md) — check that a gate is healthy, trace a failed
+  request through the logs, run a scheduled job by hand (G1).
 
 ## How the parts fit
 

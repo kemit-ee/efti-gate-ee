@@ -15,13 +15,14 @@
 # Use cases
 
 - [Overview](./use-cases/index.md)
-- [A platform registers a consignment](./use-cases/platform-registers-consignment.md)
-- [An authority checks a transport means](./use-cases/authority-checks-transport-means.md)
-- [An authority searches for consignments](./use-cases/authority-searches.md)
-- [An authority retrieves a dataset](./use-cases/authority-retrieves-dataset.md)
-- [An authority sends a follow-up](./use-cases/authority-follow-up.md)
-- [A peer gate asks this gate](./use-cases/peer-gate-request.md)
-- [An administrator manages the gate](./use-cases/administrator.md)
+- [Freight platform: register a consignment](./use-cases/platform-registers-consignment.md)
+- [Competent authority]()
+  - [Check a transport means](./use-cases/authority-checks-transport-means.md)
+  - [Search for consignments](./use-cases/authority-searches.md)
+  - [Retrieve a dataset](./use-cases/authority-retrieves-dataset.md)
+  - [Send a follow-up](./use-cases/authority-follow-up.md)
+- [Peer gate: answer an incoming request](./use-cases/peer-gate-request.md)
+- [Administrator: manage the gate](./use-cases/administrator.md)
 - [Operations: health and scheduled jobs](./use-cases/operations.md)
 
 # API reference
