@@ -1,0 +1,811 @@
+<!DOCTYPE HTML>
+<html lang="en" class="light" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>eFTI Gate — Choose, Deploy, Test</title>
+        <meta name="robots" content="noindex">
+
+
+        <!-- Custom HTML head -->
+        
+        <meta name="description" content="A compact guide to the Estonian eFTI Gate for two readers: a business owner choosing SaaS or on-premise, and a team that must deploy and test it. All use cases and every endpoint with an example request.">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon.svg">
+        <link rel="shortcut icon" href="favicon.png">
+        <link rel="stylesheet" href="css/variables.css">
+        <link rel="stylesheet" href="css/general.css">
+        <link rel="stylesheet" href="css/chrome.css">
+        <link rel="stylesheet" href="css/print.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="FontAwesome/css/font-awesome.css">
+        <link rel="stylesheet" href="fonts/fonts.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" href="highlight.css">
+        <link rel="stylesheet" href="tomorrow-night.css">
+        <link rel="stylesheet" href="ayu-highlight.css">
+
+        <!-- Custom theme stylesheets -->
+        <link rel="stylesheet" href="theme/custom.css">
+
+    </head>
+    <body class="sidebar-visible no-js">
+    <div id="body-container">
+        <!-- Provide site root to javascript -->
+        <script>
+            var path_to_root = "";
+            var default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "light" : "light";
+        </script>
+
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                var theme = localStorage.getItem('mdbook-theme');
+                var sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            var theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            var html = document.querySelector('html');
+            html.classList.remove('light')
+            html.classList.add(theme);
+            var body = document.querySelector('body');
+            body.classList.remove('no-js')
+            body.classList.add('js');
+        </script>
+
+        <input type="checkbox" id="sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            var body = document.querySelector('body');
+            var sidebar = null;
+            var sidebar_toggle = document.getElementById("sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+            }
+            sidebar_toggle.checked = sidebar === 'visible';
+            body.classList.remove('sidebar-visible');
+            body.classList.add("sidebar-" + sidebar);
+        </script>
+
+        <nav id="sidebar" class="sidebar" aria-label="Table of contents">
+            <div class="sidebar-scrollbox">
+                <ol class="chapter"><li class="chapter-item expanded affix "><a href="introduction.html">Introduction</a></li><li class="chapter-item expanded affix "><li class="part-title">For decision makers</li><li class="chapter-item expanded "><a href="choose/what-it-does.html"><strong aria-hidden="true">1.</strong> What an eFTI Gate does</a></li><li class="chapter-item expanded "><a href="choose/deployment-models.html"><strong aria-hidden="true">2.</strong> Deployment models: SaaS or on-premise</a></li><li class="chapter-item expanded "><a href="choose/security.html"><strong aria-hidden="true">3.</strong> Security and production readiness</a></li><li class="chapter-item expanded affix "><li class="part-title">For the deployment team</li><li class="chapter-item expanded "><a href="deploy/prerequisites.html"><strong aria-hidden="true">4.</strong> Prerequisites</a></li><li class="chapter-item expanded "><a href="deploy/install.html"><strong aria-hidden="true">5.</strong> Deploy the gate</a></li><li class="chapter-item expanded "><a href="deploy/test.html"><strong aria-hidden="true">6.</strong> Test it thoroughly</a></li><li class="chapter-item expanded "><a href="deploy/troubleshooting.html"><strong aria-hidden="true">7.</strong> Troubleshooting</a></li><li class="chapter-item expanded affix "><li class="part-title">Connect to our gate</li><li class="chapter-item expanded "><a href="connect/index.html"><strong aria-hidden="true">8.</strong> Overview</a></li><li class="chapter-item expanded "><a href="connect/authority/index.html"><strong aria-hidden="true">9.</strong> Competent authority</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="connect/authority/connect.html"><strong aria-hidden="true">9.1.</strong> Connect</a></li><li class="chapter-item expanded "><a href="connect/authority/requests.html"><strong aria-hidden="true">9.2.</strong> Requests you can make</a></li><li class="chapter-item expanded "><a href="connect/authority/xroad-mock-vs-real.html"><strong aria-hidden="true">9.3.</strong> X-Road: mock vs real</a></li></ol></li><li class="chapter-item expanded "><a href="connect/platform/index.html"><strong aria-hidden="true">10.</strong> Freight platform</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="connect/platform/connect.html"><strong aria-hidden="true">10.1.</strong> Connect</a></li><li class="chapter-item expanded "><a href="connect/platform/requests.html"><strong aria-hidden="true">10.2.</strong> Requests you can make</a></li><li class="chapter-item expanded "><a href="connect/platform/mock-vs-real.html"><strong aria-hidden="true">10.3.</strong> Mock platform vs real platform</a></li></ol></li><li class="chapter-item expanded "><a href="connect/peer-gate/index.html"><strong aria-hidden="true">11.</strong> Peer gate</a></li><li><ol class="section"><li class="chapter-item expanded "><a href="connect/peer-gate/connect.html"><strong aria-hidden="true">11.1.</strong> Connect: certificate exchange</a></li><li class="chapter-item expanded "><a href="connect/peer-gate/messages.html"><strong aria-hidden="true">11.2.</strong> Messages exchanged</a></li></ol></li><li class="chapter-item expanded "><li class="part-title">Use cases</li><li class="chapter-item expanded "><a href="use-cases/index.html"><strong aria-hidden="true">12.</strong> Overview</a></li><li class="chapter-item expanded "><a href="use-cases/platform.html"><strong aria-hidden="true">13.</strong> Platform registers a consignment</a></li><li class="chapter-item expanded "><a href="use-cases/authority-transport-means.html"><strong aria-hidden="true">14.</strong> Authority checks a transport means</a></li><li class="chapter-item expanded "><a href="use-cases/authority-search.html"><strong aria-hidden="true">15.</strong> Authority searches for consignments</a></li><li class="chapter-item expanded "><a href="use-cases/authority-dataset.html"><strong aria-hidden="true">16.</strong> Authority retrieves a dataset</a></li><li class="chapter-item expanded "><a href="use-cases/authority-follow-up.html"><strong aria-hidden="true">17.</strong> Authority sends a follow-up</a></li><li class="chapter-item expanded "><a href="use-cases/peer-gate.html"><strong aria-hidden="true">18.</strong> Peer gate answers a request</a></li><li class="chapter-item expanded affix "><li class="part-title">Reference</li><li class="chapter-item expanded "><a href="reference/ports-and-credentials.html"><strong aria-hidden="true">19.</strong> Ports and credentials</a></li><li class="chapter-item expanded "><a href="reference/sample-data.html"><strong aria-hidden="true">20.</strong> Sample data</a></li><li class="chapter-item expanded "><a href="reference/postman.html"><strong aria-hidden="true">21.</strong> Postman collections</a></li><li class="chapter-item expanded "><a href="reference/mocks.html"><strong aria-hidden="true">22.</strong> Mock and real services</a></li></ol>
+            </div>
+            <div id="sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <!-- Track and set sidebar scroll position -->
+        <script>
+            var sidebarScrollbox = document.querySelector('#sidebar .sidebar-scrollbox');
+            sidebarScrollbox.addEventListener('click', function(e) {
+                if (e.target.tagName === 'A') {
+                    sessionStorage.setItem('sidebar-scroll', sidebarScrollbox.scrollTop);
+                }
+            }, { passive: true });
+            var sidebarScrollTop = sessionStorage.getItem('sidebar-scroll');
+            sessionStorage.removeItem('sidebar-scroll');
+            if (sidebarScrollTop) {
+                // preserve sidebar scroll position when navigating via links within sidebar
+                sidebarScrollbox.scrollTop = sidebarScrollTop;
+            } else {
+                // scroll sidebar to current active section when navigating via "next/previous chapter" buttons
+                var activeSection = document.querySelector('#sidebar .active');
+                if (activeSection) {
+                    activeSection.scrollIntoView({ block: 'center' });
+                }
+            }
+        </script>
+
+        <div id="page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                                <div id="menu-bar-hover-placeholder"></div>
+                <div id="menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="sidebar-toggle" class="icon-button" for="sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="sidebar">
+                            <i class="fa fa-bars"></i>
+                        </label>
+                        <button id="theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="theme-list">
+                            <i class="fa fa-paint-brush"></i>
+                        </button>
+                        <ul id="theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="ayu">Ayu</button></li>
+                        </ul>
+                        <button id="search-toggle" class="icon-button" type="button" title="Search. (Shortkey: s)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="S" aria-controls="searchbar">
+                            <i class="fa fa-search"></i>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">eFTI Gate — Choose, Deploy, Test</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <i id="print-button" class="fa fa-print"></i>
+                        </a>
+                        <a href="https://github.com/kemit-ee/efti-gate-ee" title="Git repository" aria-label="Git repository">
+                            <i id="git-repository-button" class="fa fa-github"></i>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="search-wrapper" class="hidden">
+                    <form id="searchbar-outer" class="searchbar-outer">
+                        <input type="search" id="searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="searchresults-outer" aria-describedby="searchresults-header">
+                    </form>
+                    <div id="searchresults-outer" class="searchresults-outer hidden">
+                        <div id="searchresults-header" class="searchresults-header"></div>
+                        <ul id="searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="content" class="content">
+                    <main>
+                        <h1 id="efti-gate--choose-deploy-test"><a class="header" href="#efti-gate--choose-deploy-test">eFTI Gate — Choose, Deploy, Test</a></h1>
+<p>The eFTI Gate connects freight <strong>platforms</strong>, competent <strong>authorities</strong>, and the <strong>gates</strong> of other
+EU member states, under the electronic Freight Transport Information Regulation (EU) 2020/1056. It
+stores only consignment <strong>identifiers</strong>; the freight data itself stays at the platform.</p>
+<p>This is the short guide. It has four tracks — read the one that fits you.</p>
+<div class="table-wrapper"><table><thead><tr><th>You are</th><th>Read</th></tr></thead><tbody>
+<tr><td>Choosing a gate (SaaS or on-premise), lightly technical</td><td><a href="./choose/what-it-does.html">For decision makers</a></td></tr>
+<tr><td>Deploying and testing the gate</td><td><a href="./deploy/prerequisites.html">For the deployment team</a></td></tr>
+<tr><td>A competent authority, platform, or peer gate connecting <strong>to</strong> this gate</td><td><a href="./connect/index.html">Connect to our gate</a></td></tr>
+<tr><td>Anyone who wants the concrete tasks</td><td><a href="./use-cases/index.html">Use cases</a></td></tr>
+</tbody></table>
+</div>
+<p>Every technical page starts with a <strong>Goal</strong> — the one thing you should be able to do when you finish
+it. If you reach the goal, the page worked.</p>
+<blockquote>
+<p><strong>Security notice.</strong> This repository's signing, signature verification and payload
+encryption/decryption are for evaluation and testing only. They are <strong>not for production</strong>. See
+<a href="./choose/security.html">Security and production readiness</a>.</p>
+</blockquote>
+<p>For the full interface reference and the architecture, see the companion book, <em>eFTI Gate (EE)</em>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="what-an-efti-gate-does"><a class="header" href="#what-an-efti-gate-does">What an eFTI Gate does</a></h1>
+<p><em>For decision makers. No commands here — just what the gate is and why it matters.</em></p>
+<h2 id="in-one-picture"><a class="header" href="#in-one-picture">In one picture</a></h2>
+<p><em>(stage 2: Mermaid — platform → gate ⇄ peer gates, authority → gate → platform)</em></p>
+<h2 id="the-essentials"><a class="header" href="#the-essentials">The essentials</a></h2>
+<ul>
+<li><strong>It is routing infrastructure, not a data store.</strong> The gate keeps consignment identifiers and a
+little searchable metadata. The full dataset stays at the platform and is fetched on demand.</li>
+<li><strong>Three kinds of partner connect to it:</strong> freight platforms (register identifiers), competent
+authorities (search and request data, over X-Road nationally), and the gates of other member
+states (cross-border, over eDelivery AS4).</li>
+<li><strong>Compliance:</strong> it implements the authority-access and cross-border parts of Regulation (EU)
+2020/1056 and its delegated/implementing acts. Full application date: <strong>9 July 2027</strong>.</li>
+</ul>
+<h2 id="why-the-identifiers-only-design-matters"><a class="header" href="#why-the-identifiers-only-design-matters">Why the "identifiers only" design matters</a></h2>
+<p><em>(stage 2: data minimisation / GDPR, blast radius, why this simplifies your compliance)</em></p>
+<h2 id="what-you-still-own"><a class="header" href="#what-you-still-own">What you still own</a></h2>
+<p><em>(stage 2: your platform/authority integrations, your registry entries, certificates; the gate does
+not certify platforms)</em></p>
+<p>Next: <a href="choose/./deployment-models.html">Deployment models</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="deployment-models-saas-or-on-premise"><a class="header" href="#deployment-models-saas-or-on-premise">Deployment models: SaaS or on-premise</a></h1>
+<p><em>For decision makers. How a gate can be run, and what each model means for you.</em></p>
+<p>An eFTI Gate is software. How it is operated is a separate choice from what it does. In general
+terms there are two models.</p>
+<ul>
+<li><strong>On-premise (off-the-shelf).</strong> You (or your integrator) run the gate on your own
+infrastructure from the published container images. You operate the database, certificates and
+connections, and you control upgrades and data residency.</li>
+<li><strong>SaaS (hosted).</strong> A provider runs the gate and you consume it as a service. Operations, scaling,
+availability and upgrades are the provider's responsibility; you integrate your systems and manage
+your own registry entries and credentials.</li>
+</ul>
+<blockquote>
+<p>This guide describes the models in general. It does not offer or commit anyone to operating a gate
+as a service for you.</p>
+</blockquote>
+<h2 id="comparison"><a class="header" href="#comparison">Comparison</a></h2>
+<p><em>(stage 2: table — who operates, upgrades, scaling, availability, data residency, integration
+effort, where compliance responsibility sits, time to first connection)</em></p>
+<h2 id="which-fits"><a class="header" href="#which-fits">Which fits</a></h2>
+<p><em>(stage 2: short decision guidance; note that the "identifiers only" design limits what is ever
+hosted, whichever model)</em></p>
+<p>See also: <a href="choose/./security.html">Security and production readiness</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="security-and-production-readiness"><a class="header" href="#security-and-production-readiness">Security and production readiness</a></h1>
+<p><em>For decision makers and the deployment team. Read this before relying on the open-source build for
+anything beyond evaluation.</em></p>
+<h2 id="what-is-safe-for-evaluation-but-not-for-production"><a class="header" href="#what-is-safe-for-evaluation-but-not-for-production">What is safe for evaluation but not for production</a></h2>
+<p>The open-source gate in this repository <strong>can</strong> sign its AS4 payloads, verify the signatures of
+incoming ones, and encrypt/decrypt payloads. That built-in cryptography is there so you can run,
+demonstrate and test a complete gate end to end.</p>
+<blockquote>
+<p><strong>It is not for production.</strong> The in-repository signing, signature verification and
+payload encryption/decryption are <strong>considered unsafe to use in production</strong>. In a production
+deployment these cryptographic operations are performed by a separate component that is <strong>not open
+source</strong>, and the in-repo implementation must not be relied on for real security.</p>
+</blockquote>
+<h2 id="what-this-means-per-reader"><a class="header" href="#what-this-means-per-reader">What this means per reader</a></h2>
+<p><em>(stage 2: short bullets — evaluators/testers: fine to use as-is on the local stack; operators:
+wire the production crypto component, do not expose the local crypto; connecting parties: trust is
+established by certificate exchange + registry, see each track)</em></p>
+<h2 id="the-rest-of-the-security-model-unchanged"><a class="header" href="#the-rest-of-the-security-model-unchanged">The rest of the security model (unchanged)</a></h2>
+<p><em>(stage 2: certificate exchange for peer gates, mTLS for platforms, X-Road for authorities, the gate
+stores no dataset content — link each to its track)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="prerequisites"><a class="header" href="#prerequisites">Prerequisites</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you have everything needed to deploy and test the gate, and you know what you must obtain
+before you start.</p>
+</blockquote>
+<h2 id="for-the-test-deployment-local"><a class="header" href="#for-the-test-deployment-local">For the test deployment (local)</a></h2>
+<p><em>(stage 2: Docker + Compose 2.24+, free ports 27xxx/28xxx on 127.0.0.1, git clone; nothing else)</em></p>
+<h2 id="for-a-real-deployment"><a class="header" href="#for-a-real-deployment">For a real deployment</a></h2>
+<p><em>(stage 2: what you must obtain per connection — AS4 certificate/keystore, X-Road Security Server
+access, TARA client (or dev-login for testing), platform credentials; points to the production
+crypto component from the security page)</em></p>
+<p>Next: <a href="deploy/./install.html">Deploy the gate</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="deploy-the-gate"><a class="header" href="#deploy-the-gate">Deploy the gate</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> a gate is running and healthy, and (for a cross-border test) a second gate is running and
+reachable from the first.</p>
+</blockquote>
+<h2 id="start-a-gate"><a class="header" href="#start-a-gate">Start a gate</a></h2>
+<p><em>(stage 2: <code>cd local</code> then <code>docker compose --env-file gates/g1.env up -d --wait</code>; what <code>up</code> does;
+checking health)</em></p>
+<h2 id="start-a-second-gate-for-cross-border-testing"><a class="header" href="#start-a-second-gate-for-cross-border-testing">Start a second gate (for cross-border testing)</a></h2>
+<p><em>(stage 2: <code>gates/g2.env</code>; the shared <code>efti-g2g</code> network; the expected harmless network warning)</em></p>
+<h2 id="configure-a-gate"><a class="header" href="#configure-a-gate">Configure a gate</a></h2>
+<p><em>(stage 2: the per-gate env file — id, country, ports, keystore, sample data; the registry entries
+in <code>network/</code>)</em></p>
+<h2 id="add-more-gates"><a class="header" href="#add-more-gates">Add more gates</a></h2>
+<p><em>(stage 2: copy an env file, <code>keygen</code>, <code>up</code>; N gates = N env files)</em></p>
+<p>Next: <a href="deploy/./test.html">Test it thoroughly</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="test-it-thoroughly"><a class="header" href="#test-it-thoroughly">Test it thoroughly</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can prove, with one command, that every surface of the gate works — including the
+gate-to-gate AS4 round trip — and read the result.</p>
+</blockquote>
+<h2 id="run-the-whole-suite"><a class="header" href="#run-the-whole-suite">Run the whole suite</a></h2>
+<p><em>(stage 2: <code>docker compose --env-file gates/g1.env run --rm newman</code>; expected 119 requests / 199
+assertions / 0 failed; run it on both gates)</em></p>
+<h2 id="what-passing-proves"><a class="header" href="#what-passing-proves">What "passing" proves</a></h2>
+<p><em>(stage 2: which folders cover which surface; the G2G folder is the cross-gate round trip)</em></p>
+<h2 id="run-it-on-a-schedule-or-on-demand"><a class="header" href="#run-it-on-a-schedule-or-on-demand">Run it on a schedule or on demand</a></h2>
+<p><em>(stage 2: the test-scheduler service; on-demand trigger)</em></p>
+<h2 id="test-against-a-real-deployment"><a class="header" href="#test-against-a-real-deployment">Test against a real deployment</a></h2>
+<p><em>(stage 2: point the Postman environment base URLs at the real gate; which checks still apply)</em></p>
+<p>See also: <a href="deploy/../reference/postman.html">Postman collections</a>, <a href="deploy/../reference/mocks.html">Mock and real services</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="troubleshooting"><a class="header" href="#troubleshooting">Troubleshooting</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> when a deployment or test step fails, you can match the symptom to a cause and fix it
+without reading the source.</p>
+</blockquote>
+<p><em>(stage 2: a short symptom → cause → fix table — e.g. AS4 <code>XML_PARSE_FAIL</code> / <code>SIG_CRYPTO_FAIL</code> after
+a key change; <code>restart</code> vs <code>up --wait --force-recreate edelivery</code>; port clashes; the network warning;
+TARA callback unavailable locally)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="connect-to-our-gate"><a class="header" href="#connect-to-our-gate">Connect to our gate</a></h1>
+<p><em>For a competent authority, a freight platform, or a peer gate connecting to this gate.</em></p>
+<p>Three kinds of partner connect to the gate. Pick your track; each one tells you your role, how to
+establish trust with us, and exactly which requests you may make, with a Postman collection.</p>
+<div class="table-wrapper"><table><thead><tr><th>You are</th><th>You connect over</th><th>Track</th></tr></thead><tbody>
+<tr><td>A competent authority (national information system)</td><td>X-Road</td><td><a href="connect/./authority/index.html">Competent authority</a></td></tr>
+<tr><td>A freight platform</td><td>REST (API key) or eDelivery</td><td><a href="connect/./platform/index.html">Freight platform</a></td></tr>
+<tr><td>Another member state's gate</td><td>eDelivery AS4</td><td><a href="connect/./peer-gate/index.html">Peer gate</a></td></tr>
+</tbody></table>
+</div>
+<h2 id="the-efti-four-corner-model-briefly"><a class="header" href="#the-efti-four-corner-model-briefly">The eFTI four-corner model, briefly</a></h2>
+<p><em>(stage 2: short generic context — platform holds data; authority asks; gates route cross-border;
+the gate stores identifiers only — one small Mermaid)</em></p>
+<blockquote>
+<p>New to the gate? You can try everything against our <strong>mock/developer endpoints</strong> first, then switch
+to the real connection. Each track has a "mock vs real" page, summarised in
+<a href="connect/../reference/mocks.html">Mock and real services</a>.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="competent-authority"><a class="header" href="#competent-authority">Competent authority</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you understand your role toward this gate and what you are allowed to ask it.</p>
+</blockquote>
+<h2 id="your-role-in-short"><a class="header" href="#your-role-in-short">Your role, in short</a></h2>
+<p>A competent authority (police, customs, a transport inspectorate) checks consignments at the roadside
+or in the back office. Generically, you <strong>search</strong> for a consignment and <strong>request</strong> its dataset; you
+never upload or store freight data.</p>
+<h2 id="your-role-toward-this-gate"><a class="header" href="#your-role-toward-this-gate">Your role toward this gate</a></h2>
+<p><em>(stage 2: you reach this gate nationally over X-Road; the gate authenticates your organisation from
+the X-Road client id and resolves your permitted subsets; you query locally and the gate fans out to
+peer gates on a miss)</em></p>
+<h2 id="what-you-are-allowed-to-do"><a class="header" href="#what-you-are-allowed-to-do">What you are allowed to do</a></h2>
+<p><em>(stage 2: table — allowed requests (echo, subsets, transport-means, search, dataset, follow-up) and
+what you must NOT call)</em></p>
+<ul>
+<li><a href="connect/authority/./connect.html">Connect</a> — get onboarded and authenticated.</li>
+<li><a href="connect/authority/./requests.html">Requests you can make</a> — each endpoint with an example.</li>
+<li><a href="connect/authority/./xroad-mock-vs-real.html">X-Road: mock vs real</a> — try it first, then go live.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="connect--competent-authority"><a class="header" href="#connect--competent-authority">Connect — competent authority</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> your information system can reach the gate over X-Road and be recognised as an active
+authority with the right subset permissions.</p>
+</blockquote>
+<h2 id="steps"><a class="header" href="#steps">Steps</a></h2>
+<ol>
+<li><strong>Choose your X-Road subsystem.</strong> Your client id has the form
+<code>instance/memberClass/memberCode[/subsystem]</code>. The gate identifies you by the <strong><code>memberCode</code></strong> —
+your business-registry code — so the instance does not affect resolution.</li>
+<li><strong>We register your organisation.</strong> We add your <code>registryCode</code> to the gate's authority registry
+together with the <strong>subsets</strong> you are entitled to (e.g. <code>EU01</code>, <code>EU02</code>). Until this exists, every
+call returns <code>403</code>.</li>
+<li><strong>Access is granted at the Security Server.</strong> Your Security Server is allowed to call the gate's
+X-Road service; the gate's Security Server forwards your request with the <code>X-Road-*</code> headers.</li>
+<li><strong>Verify with <code>echo</code></strong> (below). A <code>200</code> that echoes your authority row means you are connected.</li>
+</ol>
+<h2 id="headers-the-gate-reads"><a class="header" href="#headers-the-gate-reads">Headers the gate reads</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Header</th><th>Required</th><th>Meaning</th></tr></thead><tbody>
+<tr><td><code>X-Road-Client</code></td><td>yes</td><td>Your client id. The credential — the gate trusts it because the Security Server authenticated you.</td></tr>
+<tr><td><code>X-Road-Id</code></td><td>yes</td><td>A <strong>UUID</strong> per request; the gate uses it as the request/poll id.</td></tr>
+<tr><td><code>X-Road-UserId</code></td><td>no</td><td>End-user code, for audit only. Never grants access.</td></tr>
+</tbody></table>
+</div>
+<h2 id="verify"><a class="header" href="#verify">Verify</a></h2>
+<pre><code class="language-bash">XROAD=http://127.0.0.1:27087/xroad          # production: your Security Server route to the gate
+CLIENT='DEV/GOV/70000099/testSubsystem'     # your X-Road client id
+
+curl -s -X POST "$XROAD/provide/v1/echo" \
+  -H 'Content-Type: application/json' \
+  -H "X-Road-Client: $CLIENT" \
+  -H "X-Road-Id: $(uuidgen)" \
+  -d '{"hello":"world"}'
+</code></pre>
+<pre><code class="language-json">{"authority":{"id":"auth-xroad-test","name":"X-Road Test Authority","registryCode":"70000099","subsets":["EU01"]},
+ "echo":{"hello":"world"},"xRoadClient":"DEV/GOV/70000099/testSubsystem","xRoadId":"9bc5fb74-…","xRoadUserId":null}
+</code></pre>
+<p>The <code>authority</code> block is your registry row: confirm your <code>registryCode</code> and <code>subsets</code> are what you
+expect.</p>
+<blockquote>
+<p><strong>No X-Road yet?</strong> Try everything against the <a href="connect/authority/./xroad-mock-vs-real.html">developer mock</a> first — no
+Security Server required.</p>
+</blockquote>
+<p>Next: <a href="connect/authority/./requests.html">Requests you can make</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="requests-you-can-make--competent-authority"><a class="header" href="#requests-you-can-make--competent-authority">Requests you can make — competent authority</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can send each allowed request to the gate and recognise a correct answer.</p>
+</blockquote>
+<p>All of these are in the authority Postman collection (<a href="connect/authority/../../reference/postman.html">Postman collections</a>),
+which fills <code>X-Road-Id</code> for you. In <code>curl</code>, set these first:</p>
+<pre><code class="language-bash">XROAD=http://127.0.0.1:27087/xroad          # production: your Security Server route
+CLIENT='DEV/GOV/70000099/testSubsystem'     # EU01
+CLIENT_TM='DEV/GOV/70000093/ants'           # EU01 + EU02 (needed for transport-means)
+</code></pre>
+<p>Each call needs <code>-H "X-Road-Id: $(uuidgen)"</code>.</p>
+<h2 id="subsets--what-you-are-allowed-to-see"><a class="header" href="#subsets--what-you-are-allowed-to-see"><code>subsets</code> — what you are allowed to see</a></h2>
+<pre><code class="language-bash">curl -s "$XROAD/provide/v1/subsets" -H "X-Road-Client: $CLIENT" -H "X-Road-Id: $(uuidgen)"
+</code></pre>
+<pre><code class="language-json">{"authorityId":"auth-xroad-test","registryCode":"70000099","subsets":["EU01"]}
+</code></pre>
+<h2 id="search--find-consignments-by-criteria"><a class="header" href="#search--find-consignments-by-criteria"><code>search</code> — find consignments by criteria</a></h2>
+<p>A local hit returns the rows at once:</p>
+<pre><code class="language-bash">curl -s -X POST "$XROAD/provide/v1/search" -H 'Content-Type: application/json' \
+  -H "X-Road-Client: $CLIENT" -H "X-Road-Id: $(uuidgen)" \
+  -d '{"mainTransportId":{"operator":"EQ","id":"TST-001"}}'
+</code></pre>
+<pre><code class="language-json">[{"mainTransportId":"TST-001","transportMode":"3","status":"ACTIVE",
+  "acceptanceCountry":"EE","deliveryCountry":"FI","dangerousGoods":"0","…":"…"}]
+</code></pre>
+<p>An identifier that is only at another gate returns <code>[]</code> with <code>x-poll-more: true</code> and a search id;
+repeat the call with <code>{"poll":true,"searchId":"…"}</code> to collect the peer's rows. See
+<a href="connect/authority/../../use-cases/authority-search.html">Authority searches</a>.</p>
+<h2 id="dataset--fetch-a-dataset-by-uil"><a class="header" href="#dataset--fetch-a-dataset-by-uil"><code>dataset</code> — fetch a dataset by UIL</a></h2>
+<p>You must request only subsets your authority holds:</p>
+<pre><code class="language-bash">curl -s -X POST "$XROAD/provide/v1/dataset" -H 'Content-Type: application/json' \
+  -H "X-Road-Client: $CLIENT_TM" -H "X-Road-Id: $(uuidgen)" \
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU01"]}'
+</code></pre>
+<pre><code class="language-json">{"consignment":{"grossWeightMeasure":"15000.00","…":"…"},"subsets":["EU01"],"uil":{"…":"…"}}
+</code></pre>
+<p>Ask for a subset you do <strong>not</strong> hold and the gate refuses the whole request:</p>
+<pre><code class="language-bash">curl -s -X POST "$XROAD/provide/v1/dataset" -H 'Content-Type: application/json' \
+  -H "X-Road-Client: $CLIENT_TM" -H "X-Road-Id: $(uuidgen)" \
+  -d '{"uil":{"gateId":"G1","platformId":"mock","datasetId":"11111111-0000-4000-8000-000000000001"},"subsets":["EU09"]}'
+</code></pre>
+<pre><code class="language-json">{"code":"FORBIDDEN_SUBSET","deniedSubsets":["EU09"],"permittedSubsets":["EU01","EU02"],
+ "authorityId":"auth-xroad-tm","status":403,"title":"Subset Access Denied","…":"…"}
+</code></pre>
+<h2 id="also-available"><a class="header" href="#also-available">Also available</a></h2>
+<ul>
+<li><strong><code>transport-means</code></strong> — is a plate / vessel / container known (<code>existence</code>, <code>local</code>, <code>allgates</code>);
+requires <code>EU02</code>. See <a href="connect/authority/../../use-cases/authority-transport-means.html">Authority checks a transport means</a>.</li>
+<li><strong><code>follow-up</code></strong> — ask the platform a question about a dataset. See
+<a href="connect/authority/../../use-cases/authority-follow-up.html">Authority sends a follow-up</a>.</li>
+<li><strong><code>echo</code></strong> — connectivity, shown in <a href="connect/authority/./connect.html">Connect</a>.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="x-road-mock-vs-real"><a class="header" href="#x-road-mock-vs-real">X-Road: mock vs real</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can exercise the authority API against the developer mock now, and know exactly what
+changes when you switch to real X-Road.</p>
+</blockquote>
+<p>The gate answers the same authority operations on two surfaces: a public <strong>developer mock</strong> that
+needs no Security Server, and the <strong>real X-Road</strong> provider API.</p>
+<h2 id="mock-mode--the-developer-mock"><a class="header" href="#mock-mode--the-developer-mock">Mock mode — the developer mock</a></h2>
+<p>Base path <code>/developer/**</code>, no Security Server, canned answers. Good for wiring up your client and
+learning the shapes.</p>
+<pre><code class="language-bash">DEVMOCK=http://127.0.0.1:27088/developer    # the gate's public developer mock
+
+curl -s -X POST "$DEVMOCK/v1/echo" -H 'Content-Type: application/json' \
+  -H 'X-Road-Client: DEV/GOV/70000097/test' -H "X-Road-Id: $(uuidgen)" \
+  -d '{"hello":"world"}'
+</code></pre>
+<pre><code class="language-json">{"authority":{"id":"auth-mock","name":"Mock Competent Authority","registryCode":"70000097",
+  "status":"ACTIVE","subsets":["EU01","EU02","EU03","EU05"]},
+ "echo":{"hello":"world"},"xRoadClient":"DEV/GOV/70000097/test","xRoadId":"6c159bfd-…","xRoadUserId":null}
+</code></pre>
+<p>The mock has a fixed authority and a fixed set of identifiers; it does not reach the database or peer
+gates.</p>
+<h2 id="real-connection--x-road"><a class="header" href="#real-connection--x-road">Real connection — X-Road</a></h2>
+<p>Base path <code>/xroad/provide/**</code>, reached through your Security Server. Same request bodies and
+responses; the differences are:</p>
+<ul>
+<li>the base path (<code>/xroad/provide</code> instead of <code>/developer</code>);</li>
+<li>your Security Server authenticates you and the gate enforces <strong>your</strong> registered subsets;</li>
+<li>answers come from real data, including cross-gate fan-out.</li>
+</ul>
+<pre><code class="language-bash">curl -s -X POST http://127.0.0.1:27087/xroad/provide/v1/echo -H 'Content-Type: application/json' \
+  -H 'X-Road-Client: DEV/GOV/70000099/testSubsystem' -H "X-Road-Id: $(uuidgen)" -d '{"hello":"world"}'
+</code></pre>
+<h2 id="side-by-side"><a class="header" href="#side-by-side">Side by side</a></h2>
+<div class="table-wrapper"><table><thead><tr><th></th><th>Developer mock</th><th>Real X-Road</th></tr></thead><tbody>
+<tr><td>Base path</td><td><code>/developer/**</code></td><td><code>/xroad/provide/**</code></td></tr>
+<tr><td>Security Server</td><td>not needed</td><td>required</td></tr>
+<tr><td>Identity / subsets</td><td>fixed mock authority</td><td>your registered authority, enforced</td></tr>
+<tr><td>Data</td><td>canned</td><td>real + cross-gate</td></tr>
+<tr><td>Use it to</td><td>learn and wire up</td><td>go live</td></tr>
+</tbody></table>
+</div><div style="break-before: page; page-break-before: always;"></div><h1 id="freight-platform"><a class="header" href="#freight-platform">Freight platform</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you understand your role toward this gate and what you are allowed to send it.</p>
+</blockquote>
+<h2 id="your-role-in-short-1"><a class="header" href="#your-role-in-short-1">Your role, in short</a></h2>
+<p>A freight platform holds the consignment datasets for transport operators. Generically, you
+<strong>register the identifiers</strong> of a consignment with your national gate so authorities can find it; you
+keep the dataset and return it (filtered) when the gate asks.</p>
+<h2 id="your-role-toward-this-gate-1"><a class="header" href="#your-role-toward-this-gate-1">Your role toward this gate</a></h2>
+<p><em>(stage 2: you register identifiers via REST (API key) or eDelivery; the gate stores identifiers
+only; the gate calls back on you to fetch a dataset or deliver a follow-up)</em></p>
+<h2 id="what-you-are-allowed-to-do-1"><a class="header" href="#what-you-are-allowed-to-do-1">What you are allowed to do</a></h2>
+<p><em>(stage 2: table — allowed requests (register/upload, new version) and what the gate calls back on
+you)</em></p>
+<ul>
+<li><a href="connect/platform/./connect.html">Connect</a> — credentials and registry entry.</li>
+<li><a href="connect/platform/./requests.html">Requests you can make</a> — each endpoint with an example.</li>
+<li><a href="connect/platform/./mock-vs-real.html">Mock platform vs real platform</a>.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="connect--freight-platform"><a class="header" href="#connect--freight-platform">Connect — freight platform</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> your platform is registered with the gate and can authenticate to upload identifiers.</p>
+</blockquote>
+<h2 id="steps-1"><a class="header" href="#steps-1">Steps</a></h2>
+<ol>
+<li><strong>We register your platform.</strong> We add your platform to the gate's platform registry: an <code>id</code>, a
+base URL the gate calls back on, and your credential — an <strong>API key</strong> (REST) or an <strong>eDelivery
+certificate</strong>.</li>
+<li><strong>You receive your credential.</strong> For REST that is the <code>X-Api-Key</code> value.</li>
+<li><strong>Verify with a first upload</strong> (below). A <code>201</code> with your <code>platformId</code> means you are connected.</li>
+</ol>
+<h2 id="credentials"><a class="header" href="#credentials">Credentials</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>Path</th><th>Credential</th><th>Header</th></tr></thead><tbody>
+<tr><td>REST</td><td>API key</td><td><code>X-Api-Key: &lt;your key&gt;</code></td></tr>
+<tr><td>eDelivery</td><td>your platform's AS4 certificate</td><td>(mutually authenticated at the AS4 access point)</td></tr>
+</tbody></table>
+</div>
+<p>The gate stores only identifiers; it will <strong>call back on you</strong> to fetch a dataset or deliver a
+follow-up, at the base URL in your registry entry — see <a href="connect/platform/./requests.html">Requests you can make</a>.</p>
+<h2 id="verify-1"><a class="header" href="#verify-1">Verify</a></h2>
+<pre><code class="language-bash">RUUTER=http://127.0.0.1:27086               # production: the gate's platform API base URL
+KEY=mock-secret-key                         # your X-Api-Key
+
+curl -s -X POST "$RUUTER/platforms/v1/consignments/$(uuidgen)" \
+  -H 'Content-Type: text/xml' -H "X-Api-Key: $KEY" \
+  -d '&lt;ParameterIDSetCriteria&gt;&lt;MainCarriageTransportMeansIDParameterScope&gt;&lt;ID&gt;PM-555&lt;/ID&gt;&lt;/MainCarriageTransportMeansIDParameterScope&gt;&lt;MainCarriageModeCodeParameterScope&gt;&lt;TransportModeParameterCode&gt;3&lt;/TransportModeParameterCode&gt;&lt;/MainCarriageModeCodeParameterScope&gt;&lt;/ParameterIDSetCriteria&gt;'
+</code></pre>
+<pre><code class="language-json">{"datasetId":"b829cad1-…","gateId":"G1","platformId":"mock","status":"ACTIVE","rowId":"7e680d0d-…","createdAt":"…"}
+</code></pre>
+<blockquote>
+<p>The eDelivery upload path signs/encrypts payloads. The in-repo crypto is test-only — see
+<a href="connect/platform/../../choose/security.html">Security and production readiness</a>.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="requests-you-can-make--freight-platform"><a class="header" href="#requests-you-can-make--freight-platform">Requests you can make — freight platform</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can register a consignment's identifiers and have an authority find it.</p>
+</blockquote>
+<p>All of these are in the platform Postman collection (<a href="connect/platform/../../reference/postman.html">Postman collections</a>).</p>
+<pre><code class="language-bash">RUUTER=http://127.0.0.1:27086               # production: the gate's platform API base URL
+KEY=mock-secret-key
+</code></pre>
+<h2 id="register-identifiers--short-form"><a class="header" href="#register-identifiers--short-form">Register identifiers — short form</a></h2>
+<p>The short form is a <code>ParameterIDSetCriteria</code> body; the <code>datasetId</code> is the last path segment (use a
+fresh UUID).</p>
+<pre><code class="language-bash">curl -s -X POST "$RUUTER/platforms/v1/consignments/$(uuidgen)" \
+  -H 'Content-Type: text/xml' -H "X-Api-Key: $KEY" \
+  -d '&lt;ParameterIDSetCriteria&gt;&lt;MainCarriageTransportMeansIDParameterScope&gt;&lt;ID&gt;PM-555&lt;/ID&gt;&lt;/MainCarriageTransportMeansIDParameterScope&gt;&lt;MainCarriageModeCodeParameterScope&gt;&lt;TransportModeParameterCode&gt;3&lt;/TransportModeParameterCode&gt;&lt;/MainCarriageModeCodeParameterScope&gt;&lt;/ParameterIDSetCriteria&gt;'
+</code></pre>
+<pre><code class="language-json">{"datasetId":"b829cad1-…","gateId":"G1","platformId":"mock","status":"ACTIVE","rowId":"7e680d0d-…","createdAt":"…"}
+</code></pre>
+<h2 id="register-identifiers--full-fti004"><a class="header" href="#register-identifiers--full-fti004">Register identifiers — full FTI004</a></h2>
+<p>Post a full <code>FTI004UploadIdentifierRequest</code> to <code>POST /platforms/v1/consignments</code> (the <code>datasetId</code> is
+inside the XML). Same <code>201</code> shape. The gate rejects an FTI004 whose <code>gateId</code> is not this gate with
+<code>403</code>.</p>
+<h2 id="send-a-new-version"><a class="header" href="#send-a-new-version">Send a new version</a></h2>
+<p>Upload the same <code>datasetId</code> again with new values. Storage is append-only — the latest version wins
+and previous versions are retained.</p>
+<h2 id="missing-or-wrong-key--401"><a class="header" href="#missing-or-wrong-key--401">Missing or wrong key → 401</a></h2>
+<pre><code class="language-bash">curl -s -X POST "$RUUTER/platforms/v1/consignments" -H 'Content-Type: text/xml' -d '&lt;x/&gt;'
+</code></pre>
+<pre><code class="language-json">{"detail":"X-Api-Key is missing or does not match a registered platform.","status":401,"title":"Unauthorized","…":"…"}
+</code></pre>
+<h2 id="what-the-gate-calls-back-on-you"><a class="header" href="#what-the-gate-calls-back-on-you">What the gate calls back on you</a></h2>
+<p>Your platform must answer the gate when an authority asks for a dataset or sends a follow-up, at the
+base URL in your registry entry. See <a href="connect/platform/./mock-vs-real.html">Mock platform vs real platform</a> for the
+endpoints your platform must expose.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="mock-platform-vs-real-platform"><a class="header" href="#mock-platform-vs-real-platform">Mock platform vs real platform</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can see a working platform (the built-in mock) and know what your real platform must
+implement to replace it.</p>
+</blockquote>
+<h2 id="mock-mode--the-built-in-mock-platform"><a class="header" href="#mock-mode--the-built-in-mock-platform">Mock mode — the built-in mock platform</a></h2>
+<p><em>(stage 2: what the mock platform answers, where it lives, how the gate uses it in tests)</em></p>
+<h2 id="real-connection--your-platform"><a class="header" href="#real-connection--your-platform">Real connection — your platform</a></h2>
+<p><em>(stage 2: the endpoints your platform must expose for dataset fetch and follow-up; the registry
+entry that points the gate at you)</em></p>
+<h2 id="side-by-side-1"><a class="header" href="#side-by-side-1">Side by side</a></h2>
+<p><em>(stage 2: small table)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="peer-gate"><a class="header" href="#peer-gate">Peer gate</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you understand your role toward this gate and which AS4 messages you exchange with it.</p>
+</blockquote>
+<h2 id="your-role-in-short-2"><a class="header" href="#your-role-in-short-2">Your role, in short</a></h2>
+<p>A peer gate is another member state's eFTI gate. Generically, gates forward each other's authority
+searches, dataset requests and follow-ups across borders over eDelivery AS4, so an authority in one
+country can reach a consignment registered in another.</p>
+<h2 id="your-role-toward-this-gate-2"><a class="header" href="#your-role-toward-this-gate-2">Your role toward this gate</a></h2>
+<p><em>(stage 2: you and this gate are two corners of the AS4 network; you exchange public certificates and
+register each other; then you exchange FTI message pairs)</em></p>
+<h2 id="what-you-exchange"><a class="header" href="#what-you-exchange">What you exchange</a></h2>
+<p><em>(stage 2: table — FTI019/021 search, FTI009/010 dataset, FTI025/030 follow-up, and the MSH endpoint)</em></p>
+<ul>
+<li><a href="connect/peer-gate/./connect.html">Connect: certificate exchange</a>.</li>
+<li><a href="connect/peer-gate/./messages.html">Messages exchanged</a>.</li>
+</ul>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="connect-certificate-exchange--peer-gate"><a class="header" href="#connect-certificate-exchange--peer-gate">Connect: certificate exchange — peer gate</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> this gate and your gate trust each other's AS4 messages — each holds the other's public
+certificate and can reach the other's MSH endpoint.</p>
+</blockquote>
+<h2 id="steps-2"><a class="header" href="#steps-2">Steps</a></h2>
+<ol>
+<li><strong>Exchange public certificates, out of band.</strong> You send us your gate's <strong>public</strong> AS4 certificate
+(<code>own.crt</code>) and your <code>eDeliveryUrl</code>; we send you ours. Confirm each certificate's SHA-256
+fingerprint over a separate channel.</li>
+<li><strong>Each gate registers the other.</strong> We add your gate to our registry (<code>id</code>, <code>countryCode</code>,
+<code>eDeliveryUrl</code>, <code>eDeliveryCert</code>); you add ours. Each gate's registry then holds the other's
+certificate, which is how signatures are verified and payloads encrypted.</li>
+<li><strong>Verify the endpoint is reachable</strong> (below), then exchange a signed <code>hello</code>.</li>
+</ol>
+<h2 id="send-the-public-certificate-only"><a class="header" href="#send-the-public-certificate-only">Send the public certificate only</a></h2>
+<p>Send <code>own.crt</code> (PEM). <strong>Never</strong> send <code>own.key</code> or the <code>.p12</code> keystore — those hold the private key.
+Name it clearly, e.g. <code>&lt;your-gate-id&gt;-as4.pem</code>.</p>
+<h2 id="verify-the-msh-endpoint"><a class="header" href="#verify-the-msh-endpoint">Verify the MSH endpoint</a></h2>
+<p>The AS4 message service handler answers <code>GET</code> with a liveness line:</p>
+<pre><code class="language-bash">curl -s http://127.0.0.1:27081/services/msh      # production: your peer's published eDeliveryUrl
+</code></pre>
+<pre><code class="language-text">eDelivery MSH endpoint is up, please send POST requests
+</code></pre>
+<p>A real message is a signed, encrypted multipart <code>POST</code> — see <a href="connect/peer-gate/./messages.html">Messages exchanged</a>.</p>
+<blockquote>
+<p><strong>Production crypto.</strong> The signing and verification behind this exchange are <strong>not</strong> the in-repo
+implementation in production — see <a href="connect/peer-gate/../../choose/security.html">Security and production readiness</a>.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="messages-exchanged--peer-gate"><a class="header" href="#messages-exchanged--peer-gate">Messages exchanged — peer gate</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can send each cross-border message to this gate's MSH endpoint and recognise a correct
+receipt and answer.</p>
+</blockquote>
+<p>A real AS4 message is signed and encrypted, so it is produced by a gate, not typed by hand. This page
+shows what each message pair is and how the endpoint behaves; the signed round trip is exercised by
+the two-gate test stack (<a href="connect/peer-gate/../../deploy/test.html">Test it thoroughly</a>).</p>
+<h2 id="the-msh-endpoint"><a class="header" href="#the-msh-endpoint">The MSH endpoint</a></h2>
+<p><code>POST /services/msh</code> — receives a multipart AS4 <code>UserMessage</code> and answers with a signed receipt, or a
+SOAP fault. <code>GET</code> reports liveness (see <a href="connect/peer-gate/./connect.html">Connect</a>).</p>
+<p>The sender in an AS4 message must be a gate in our registry; the key identifier must name our
+certificate. A message from an unregistered gate, or a malformed envelope, is rejected with a SOAP
+fault (<code>EBMS:0004</code>), and a wrong/expired certificate with a signature or decryption fault
+(<code>EBMS:0101</code> / <code>EBMS:0102</code>).</p>
+<h2 id="message-pairs"><a class="header" href="#message-pairs">Message pairs</a></h2>
+<div class="table-wrapper"><table><thead><tr><th>You send</th><th>This gate answers</th><th>Purpose</th></tr></thead><tbody>
+<tr><td><code>FTI019SearchIdentifierRequest</code></td><td><code>FTI021SearchIdentifierResponse</code></td><td>identifier search</td></tr>
+<tr><td><code>FTI009GetCmdsRequest</code></td><td><code>FTI010GetCmdsResponse</code></td><td>fetch a dataset</td></tr>
+<tr><td><code>FTI025LodgeFollowUpCommRequest</code></td><td><code>FTI030LodgeFollowUpCommResponse</code></td><td>follow-up</td></tr>
+<tr><td><code>hello</code></td><td>signed receipt, no business reply</td><td>connectivity</td></tr>
+</tbody></table>
+</div>
+<p><em>(stage 3: a captured example envelope and receipt for one pair, trimmed)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="use-cases"><a class="header" href="#use-cases">Use cases</a></h1>
+<p>Each use case is one complete task, start to finish, with the exact requests. They are grouped by
+who does them. Every use-case page states its <strong>Goal</strong> at the top — reach the goal and the task
+worked.</p>
+<div class="table-wrapper"><table><thead><tr><th>Use case</th><th>Who</th></tr></thead><tbody>
+<tr><td><a href="use-cases/./platform.html">Platform registers a consignment</a></td><td>freight platform</td></tr>
+<tr><td><a href="use-cases/./authority-transport-means.html">Authority checks a transport means</a></td><td>competent authority</td></tr>
+<tr><td><a href="use-cases/./authority-search.html">Authority searches for consignments</a></td><td>competent authority</td></tr>
+<tr><td><a href="use-cases/./authority-dataset.html">Authority retrieves a dataset</a></td><td>competent authority</td></tr>
+<tr><td><a href="use-cases/./authority-follow-up.html">Authority sends a follow-up</a></td><td>competent authority</td></tr>
+<tr><td><a href="use-cases/./peer-gate.html">Peer gate answers a request</a></td><td>peer gate</td></tr>
+</tbody></table>
+</div>
+<p>Each use case links to the endpoint it calls under <a href="use-cases/../connect/index.html">Connect to our gate</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="platform-registers-a-consignment"><a class="header" href="#platform-registers-a-consignment">Platform registers a consignment</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> a platform registers a consignment's identifiers, and an authority can then find it.</p>
+</blockquote>
+<p><em>(stage 2: numbered steps — upload (REST or eDelivery), confirm stored, authority finds it; each step
+names the endpoint and shows the request/response)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="authority-checks-a-transport-means"><a class="header" href="#authority-checks-a-transport-means">Authority checks a transport means</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> an authority can tell whether a plate, vessel or container is known to the gate, locally
+and across gates.</p>
+</blockquote>
+<p><em>(stage 2: existence → local → allgates, with requests/responses)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="authority-searches-for-consignments"><a class="header" href="#authority-searches-for-consignments">Authority searches for consignments</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> an authority can search by criteria, get a local hit, and have a miss fan out to the
+other gate and return on a poll.</p>
+</blockquote>
+<p><em>(stage 2: local hit; miss → <code>[]</code> + poll; the cross-gate direction)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="authority-retrieves-a-dataset"><a class="header" href="#authority-retrieves-a-dataset">Authority retrieves a dataset</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> an authority can fetch a dataset by UIL — locally and from the other gate — and is denied
+a subset it may not access.</p>
+</blockquote>
+<p><em>(stage 2: pick a UIL from a search; fetch local; fetch cross-gate; a denied subset)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="authority-sends-a-follow-up"><a class="header" href="#authority-sends-a-follow-up">Authority sends a follow-up</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> an authority can ask the platform a question about a dataset it retrieved, locally and at
+the other gate.</p>
+</blockquote>
+<p><em>(stage 2: follow-up on a local dataset; follow-up on a cross-gate dataset)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="peer-gate-answers-a-request"><a class="header" href="#peer-gate-answers-a-request">Peer gate answers a request</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> an incoming cross-border request from a peer gate is answered by this gate over AS4.</p>
+</blockquote>
+<p><em>(stage 2: the receiving side — FTI019/009/025 arrive, this gate answers 021/010/030; the receipt and
+log lines on both sides)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="ports-and-credentials"><a class="header" href="#ports-and-credentials">Ports and credentials</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can find the host port and the dev credential for any part of the local test
+deployment.</p>
+</blockquote>
+<p><em>(stage 2: compact tables — per-gate ports 27xxx/28xxx by service; dev tokens/passwords; note they
+are development values, public in the repository, never for production)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="sample-data"><a class="header" href="#sample-data">Sample data</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you know which identifiers exist on the test gates, so you can predict what a request
+should return.</p>
+</blockquote>
+<p><em>(stage 2: compact table of the seeded consignments per gate, and which identifiers exist on only one
+gate — the ones that drive the cross-gate examples)</em></p>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="postman-collections"><a class="header" href="#postman-collections">Postman collections</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> you can import the collection for your role, point it at a gate, and run the example
+requests.</p>
+</blockquote>
+<p>There is one collection per connecting party, plus one shared environment. They live in
+<code>docs/guide/postman/</code>.</p>
+<div class="table-wrapper"><table><thead><tr><th>File</th><th>For</th><th>Covers</th></tr></thead><tbody>
+<tr><td><code>CA.postman_collection.json</code></td><td>competent authority</td><td>the X-Road provider requests and the developer-mock equivalents</td></tr>
+<tr><td><code>Platform.postman_collection.json</code></td><td>freight platform</td><td><em>(in the full patch)</em></td></tr>
+<tr><td><code>PeerGate.postman_collection.json</code></td><td>peer gate</td><td><em>(in the full patch)</em></td></tr>
+<tr><td><code>guide-local.postman_environment.json</code></td><td>all</td><td>base URLs + sample ids for the local test stack</td></tr>
+</tbody></table>
+</div>
+<h2 id="import-and-run"><a class="header" href="#import-and-run">Import and run</a></h2>
+<ol>
+<li>In Postman, <strong>Import</strong> the collection file and the environment file.</li>
+<li>Select the environment <strong>eFTI Gate — local (G1)</strong> (top-right).</li>
+<li>Open a request and <strong>Send</strong>. <code>X-Road-Id</code> / <code>X-Request-Id</code> are filled automatically by a
+collection pre-request script.</li>
+</ol>
+<h2 id="point-it-at-a-real-deployment"><a class="header" href="#point-it-at-a-real-deployment">Point it at a real deployment</a></h2>
+<p>The environment holds the base URLs as variables (<code>xroad</code>, <code>ruuter</code>, <code>devmock</code>, …) and the sample
+<code>client_*</code> ids and dataset ids. To test a real gate, edit the environment: set <code>xroad</code> to your
+Security Server route and the <code>client_*</code> values to your own X-Road client ids. Everything else stays
+the same.</p>
+<blockquote>
+<p>Run from the command line instead? See <a href="reference/../deploy/test.html">Test it thoroughly</a>.</p>
+</blockquote>
+<div style="break-before: page; page-break-before: always;"></div><h1 id="mock-and-real-services"><a class="header" href="#mock-and-real-services">Mock and real services</a></h1>
+<blockquote>
+<p><strong>Goal:</strong> for each integration you can decide whether to use the mock or the real service, and know
+how to switch.</p>
+</blockquote>
+<p>The gate ships mock services so you can test without the real counterpart. Each has a mock mode and a
+real mode.</p>
+<div class="table-wrapper"><table><thead><tr><th>Integration</th><th>Mock</th><th>Real</th><th>Where</th></tr></thead><tbody>
+<tr><td>X-Road (authority)</td><td>developer mock <code>/developer/**</code></td><td>Security Server <code>/xroad/provide/**</code></td><td><a href="reference/../connect/authority/xroad-mock-vs-real.html">authority mock vs real</a></td></tr>
+<tr><td>Platform</td><td>built-in mock platform</td><td>your platform</td><td><a href="reference/../connect/platform/mock-vs-real.html">platform mock vs real</a></td></tr>
+<tr><td>Login (admin/authority UI)</td><td>dev-login</td><td>TARA</td><td><em>(stage 2)</em></td></tr>
+</tbody></table>
+</div>
+<p><em>(stage 2: one short paragraph each on what the mock does and the single switch to go real)</em></p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+
+            </nav>
+
+        </div>
+
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr.min.js"></script>
+        <script src="mark.min.js"></script>
+        <script src="searcher.js"></script>
+
+        <script src="clipboard.min.js"></script>
+        <script src="highlight.js"></script>
+        <script src="book.js"></script>
+
+        <!-- Custom JS scripts -->
+        <script src="mermaid.min.js"></script>
+        <script src="mermaid-init.js"></script>
+
+        <script>
+        window.addEventListener('load', function() {
+            window.setTimeout(window.print, 100);
+        });
+        </script>
+
+    </div>
+    </body>
+</html>

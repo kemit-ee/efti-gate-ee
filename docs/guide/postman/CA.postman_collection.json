@@ -1,0 +1,1513 @@
+{
+  "info": {
+    "_postman_id": "b18282a8-be43-4c7f-8ce5-af8c4e25652c",
+    "name": "eFTI Gate \u2014 Competent Authority",
+    "description": "Requests a competent authority makes to the gate over X-Road (provider API) and against the public developer mock. Select the 'eFTI Gate \u2014 local' environment, or point its base URLs at a real deployment. X-Road-Id is generated per request.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "prerequest",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// One fresh UUID per request: X-Road-Id / X-Request-Id and the XML message ids use {{rid}}.",
+          "pm.variables.set('rid', pm.variables.replaceIn('{{$guid}}'));"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "search_id",
+      "value": ""
+    },
+    {
+      "key": "tm_search_id",
+      "value": ""
+    },
+    {
+      "key": "dataset_rid",
+      "value": ""
+    },
+    {
+      "key": "poll_tries",
+      "value": "0"
+    }
+  ],
+  "item": [
+    {
+      "name": "1. CA -> Gate (X-Road provider)",
+      "item": [
+        {
+          "name": "Identity guard",
+          "item": [
+            {
+              "name": "openapi (public)",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": "{{xroad}}/provide/openapi"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('body has openapi', () => pm.expect(body).to.have.nested.property('openapi'));",
+                      "pm.test('body has paths', () => pm.expect(body).to.have.nested.property('paths'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "echo",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  },
+                  {
+                    "key": "X-Road-UserId",
+                    "value": "{{xroad_user}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/echo",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"hello\": \"world\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('authority.id = \"auth-xroad-test\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('authority.id', \"auth-xroad-test\"));",
+                      "pm.test('echo.hello = \"world\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('echo.hello', \"world\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "echo - no X-Road-Client -> 401",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/echo",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 401', () => pm.response.to.have.status(401));",
+                      "pm.test('code = \"UNAUTHORIZED\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"UNAUTHORIZED\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "echo - unknown client -> 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "DEV/GOV/99999999/x"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/echo",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 403', () => pm.response.to.have.status(403));",
+                      "pm.test('code = \"FORBIDDEN\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"FORBIDDEN\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "echo - no X-Road-Id -> 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/echo",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.response.to.have.status(400));",
+                      "pm.test('code = \"MISSING_REQUIRED_HEADER\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"MISSING_REQUIRED_HEADER\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "echo - X-Road-Id not a UUID -> 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "not-a-uuid"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/echo",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.response.to.have.status(400));",
+                      "pm.test('code = \"INVALID_REQUEST_ID\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"INVALID_REQUEST_ID\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "subsets",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/subsets"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('authorityId = \"auth-xroad-test\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('authorityId', \"auth-xroad-test\"));",
+                      "pm.test('subsets = [\"EU01\"]', () => pm.expect(pm.response.json()).to.have.deep.nested.property('subsets', [\"EU01\"]));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Search",
+          "item": [
+            {
+              "name": "search - local hit TST-001",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "description": "A local hit answers at once from this gate and does not fan out (by design).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mainTransportId\": {\n    \"operator\": \"EQ\",\n    \"id\": \"TST-001\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('a row from ' + pm.variables.get('own_gate'), () => pm.expect(pm.response.json().map(r => r.uil.gateId)).to.include(pm.variables.get('own_gate')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "search - peer-only plate starts fan-out",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "description": "`peer_only_plate` is seeded only at the peer gate. No local hit, so the gate asks the other gates over AS4 (FTI019) and answers `[]` with `x-poll-more: true` and `x-search-id`. Poll with the next request.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mainTransportId\": {\n    \"operator\": \"EQ\",\n    \"id\": \"{{peer_only_plate}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('pending: x-poll-more true and an x-search-id', () => {",
+                      "  pm.expect(pm.response.headers.get('x-poll-more')).to.eql('true');",
+                      "  pm.expect(pm.response.headers.get('x-search-id')).to.be.a('string');",
+                      "});",
+                      "const v = pm.response.headers.get('x-search-id');",
+                      "if (v) pm.collectionVariables.set('search_id', v);",
+                      "pm.collectionVariables.set('poll_tries', 0);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "search - poll peer-only plate",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "description": "Same searchId, new X-Road-Id. Rows from the peer gate carry only `uil` and `mainTransportId` (what xml-mapper's FTI021 -> JSON gives).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"poll\": true,\n  \"searchId\": \"{{search_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "setTimeout(() => {}, 1500);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const more = pm.response.headers.get('x-poll-more');",
+                      "const tries = Number(pm.collectionVariables.get('poll_tries') || 0);",
+                      "if (more === 'true' && tries < 10) {",
+                      "  pm.collectionVariables.set('poll_tries', tries + 1);",
+                      "  postman.setNextRequest(pm.info.requestName);",
+                      "} else {",
+                      "  pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "  pm.test('x-poll-more false (all peers answered)', () => pm.expect(more).to.eql('false'));",
+                      "  pm.test('a row from ' + pm.variables.get('peer_gate'), () => pm.expect(pm.response.json().map(r => r.uil.gateId)).to.include(pm.variables.get('peer_gate')));",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "search - by transport mode (road)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"transportMode\": {\n    \"operator\": \"EQ\",\n    \"mode\": \"3\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "search - poll without searchId -> 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"poll\": true\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.response.to.have.status(400));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Transport means (EU02)",
+          "item": [
+            {
+              "name": "transport-means - existence TST-001",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/transport-means",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"TST-001\",\n  \"scope\": \"existence\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('registered = true', () => pm.expect(pm.response.json()).to.have.deep.nested.property('registered', true));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "transport-means - local TST-001",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/transport-means",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"TST-001\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('scope = \"local\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('scope', \"local\"));",
+                      "pm.test('a row from ' + pm.variables.get('own_gate'), () => pm.expect(pm.response.json().consignments.map(r => r.uil.gateId)).to.include(pm.variables.get('own_gate')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "transport-means - allgates peer-only vessel starts fan-out",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/transport-means",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"{{peer_only_vessel}}\",\n  \"scope\": \"allgates\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('pending: x-poll-more true and an x-search-id', () => {",
+                      "  pm.expect(pm.response.headers.get('x-poll-more')).to.eql('true');",
+                      "  pm.expect(pm.response.headers.get('x-search-id')).to.be.a('string');",
+                      "});",
+                      "const v = pm.response.headers.get('x-search-id');",
+                      "if (v) pm.collectionVariables.set('tm_search_id', v);",
+                      "pm.collectionVariables.set('poll_tries', 0);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "transport-means - poll peer-only vessel",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/transport-means",
+                "description": "Known issue: the polled answer has `identifier: \"\"` (transport-means.yml poll path).",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"poll\": true,\n  \"searchId\": \"{{tm_search_id}}\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "setTimeout(() => {}, 1500);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const more = pm.response.headers.get('x-poll-more');",
+                      "const tries = Number(pm.collectionVariables.get('poll_tries') || 0);",
+                      "if (more === 'true' && tries < 10) {",
+                      "  pm.collectionVariables.set('poll_tries', tries + 1);",
+                      "  postman.setNextRequest(pm.info.requestName);",
+                      "} else {",
+                      "  pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "  pm.test('x-poll-more false (all peers answered)', () => pm.expect(more).to.eql('false'));",
+                      "  pm.test('a row from ' + pm.variables.get('peer_gate'), () => pm.expect(pm.response.json().consignments.map(r => r.uil.gateId)).to.include(pm.variables.get('peer_gate')));",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "transport-means - client without EU02 -> 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/transport-means",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"TST-001\",\n  \"scope\": \"existence\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 403', () => pm.response.to.have.status(403));",
+                      "pm.test('code = \"FORBIDDEN_SUBSET\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"FORBIDDEN_SUBSET\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "transport-means - missing identifier -> 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/transport-means",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.response.to.have.status(400));",
+                      "pm.test('code = \"BAD_REQUEST_GENERAL\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"BAD_REQUEST_GENERAL\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "transport-means - invalid scope -> 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/transport-means",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"identifier\": \"TST-001\",\n  \"scope\": \"everywhere\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.response.to.have.status(400));",
+                      "pm.test('code = \"BAD_REQUEST_GENERAL\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"BAD_REQUEST_GENERAL\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "Dataset and follow-up",
+          "item": [
+            {
+              "name": "dataset - local",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/dataset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"{{platform_id}}\",\n    \"datasetId\": \"{{own_ds}}\"\n  },\n  \"subsets\": [\n    \"EU01\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('body has consignment', () => pm.expect(body).to.have.nested.property('consignment'));",
+                      "pm.test('body has xml', () => pm.expect(body).to.have.nested.property('xml'));",
+                      "pm.test('uil.gateId = ' + pm.variables.get('own_gate'), () => pm.expect(pm.response.json()).to.have.nested.property('uil.gateId', pm.variables.get('own_gate')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "dataset - remote (peer gate, AS4 FTI009)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/dataset",
+                "description": "The content comes from the mock platform (MOCK-PLATE-1), not from the stored identifiers.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{peer_gate}}\",\n    \"platformId\": \"{{platform_id}}\",\n    \"datasetId\": \"{{peer_ds}}\"\n  },\n  \"subsets\": [\n    \"EU01\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set('dataset_rid', pm.variables.get('rid'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('body has consignment', () => pm.expect(body).to.have.nested.property('consignment'));",
+                      "pm.test('body has xml', () => pm.expect(body).to.have.nested.property('xml'));",
+                      "pm.test('uil.gateId = ' + pm.variables.get('peer_gate'), () => pm.expect(pm.response.json()).to.have.nested.property('uil.gateId', pm.variables.get('peer_gate')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "dataset - subset not held -> 403",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/dataset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"{{platform_id}}\",\n    \"datasetId\": \"{{own_ds}}\"\n  },\n  \"subsets\": [\n    \"EU09\"\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 403', () => pm.response.to.have.status(403));",
+                      "pm.test('code = \"FORBIDDEN_SUBSET\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"FORBIDDEN_SUBSET\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "dataset - missing uil/subsets -> 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/dataset",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.response.to.have.status(400));",
+                      "pm.test('code = \"BAD_REQUEST_GENERAL\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"BAD_REQUEST_GENERAL\"));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "follow-up - remote (peer gate, AS4 FTI025)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/follow-up",
+                "description": "referenceIds = the X-Road-Id of the remote dataset request above.",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{peer_gate}}\",\n    \"platformId\": \"{{platform_id}}\",\n    \"datasetId\": \"{{peer_ds}}\"\n  },\n  \"referenceIds\": [\n    \"{{dataset_rid}}\"\n  ],\n  \"message\": \"Please confirm the cargo weight\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 201', () => pm.response.to.have.status(201));",
+                      "pm.test('gateId = ' + pm.variables.get('peer_gate'), () => pm.expect(pm.response.json()).to.have.nested.property('gateId', pm.variables.get('peer_gate')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "follow-up - local",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/follow-up",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"{{platform_id}}\",\n    \"datasetId\": \"{{own_ds}}\"\n  },\n  \"referenceIds\": [\n    \"{{$guid}}\"\n  ],\n  \"message\": \"Local follow-up\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "follow-up - empty body -> 400",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/follow-up",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 400', () => pm.response.to.have.status(400));",
+                      "pm.test('code = \"BAD_REQUEST_GENERAL\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"BAD_REQUEST_GENERAL\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "description": "A competent authority calls the gate through its X-Road provider API (`/xroad/provide/**` on ruuter-xroad). Remote requests travel to the peer gate over AS4. Locally there is no Security Server: the request sets `X-Road-Client` and `X-Road-Id` itself."
+    },
+    {
+      "name": "8. Developer mock (ruuter-xroad-mock)",
+      "item": [
+        {
+          "name": "mock echo",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Road-Client",
+                "value": "{{devmock_client}}"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/echo",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"hello\": \"world\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('authority.id = \"auth-mock\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('authority.id', \"auth-mock\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mock subsets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "X-Road-Client",
+                "value": "{{devmock_client}}"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/subsets"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('body has subsets', () => pm.expect(body).to.have.nested.property('subsets'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mock search MOCK-PLATE-3",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Road-Client",
+                "value": "{{devmock_client}}"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/search",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"mainTransportId\": {\n    \"operator\": \"EQ\",\n    \"id\": \"MOCK-PLATE-3\"\n  }\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('body is an array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mock transport-means MOCK-PLATE-1",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Road-Client",
+                "value": "{{devmock_client}}"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/transport-means",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"MOCK-PLATE-1\",\n  \"countryCode\": \"EE\",\n  \"scope\": \"local\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('found = 1', () => pm.expect(pm.response.json()).to.have.deep.nested.property('found', 1));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mock transport-means allgates -> 501",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Road-Client",
+                "value": "{{devmock_client}}"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/transport-means",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"identifier\": \"MOCK-PLATE-1\",\n  \"scope\": \"allgates\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 501', () => pm.response.to.have.status(501));",
+                  "pm.test('code = \"NOT_IMPLEMENTED\"', () => pm.expect(pm.response.json()).to.have.deep.nested.property('code', \"NOT_IMPLEMENTED\"));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mock dataset",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Road-Client",
+                "value": "{{devmock_client}}"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/dataset",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"mock\",\n    \"datasetId\": \"550e8400-e29b-41d4-a716-446655440001\"\n  },\n  \"subsets\": [\n    \"EU01\"\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 200', () => pm.response.to.have.status(200));",
+                  "const body = pm.response.json();",
+                  "pm.test('body has consignment', () => pm.expect(body).to.have.nested.property('consignment'));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mock follow-up",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Road-Client",
+                "value": "{{devmock_client}}"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/follow-up",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"uil\": {\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"mock\",\n    \"datasetId\": \"550e8400-e29b-41d4-a716-446655440001\"\n  },\n  \"referenceIds\": [\n    \"{{$guid}}\"\n  ],\n  \"message\": \"Developer mock follow-up\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 2xx', () => pm.expect(pm.response.code).to.be.within(200, 299));"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "mock - no X-Road-Client -> 401",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "X-Road-Id",
+                "value": "{{rid}}"
+              }
+            ],
+            "url": "{{devmock}}/developer/v1/echo",
+            "body": {
+              "mode": "raw",
+              "raw": "{}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('status 401', () => pm.response.to.have.status(401));"
+                ]
+              }
+            }
+          ]
+        }
+      ],
+      "description": "The public X-Road developer mock: same headers as the real API, canned answers, no database."
+    }
+  ]
+}

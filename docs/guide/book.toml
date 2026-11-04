@@ -1,0 +1,30 @@
+[book]
+title = "eFTI Gate — Choose, Deploy, Test"
+authors = ["KeMIT"]
+description = "A compact guide to the Estonian eFTI Gate for two readers: a business owner choosing SaaS or on-premise, and a team that must deploy and test it. All use cases and every endpoint with an example request."
+language = "en"
+src = "src"
+
+[build]
+build-dir = "book"
+create-missing = false
+
+[output.html]
+default-theme = "light"
+preferred-dark-theme = "light"
+git-repository-url = "https://github.com/kemit-ee/efti-gate-ee"
+edit-url-template = "https://github.com/kemit-ee/efti-gate-ee/edit/dev/docs/guide/{path}"
+additional-css = ["theme/custom.css"]
+additional-js = ["mermaid.min.js", "mermaid-init.js"]
+
+[output.html.search]
+enable = true
+limit-results = 30
+use-boolean-and = true
+boost-title = 2
+
+[output.html.playground]
+runnable = false
+
+[preprocessor.mermaid]
+command = "mdbook-mermaid"
