@@ -13,6 +13,7 @@
 - [Prerequisites](./deploy/prerequisites.md)
 - [Deploy the gate](./deploy/install.md)
 - [Test it thoroughly](./deploy/test.md)
+- [Inspect the database](./deploy/database.md)
 - [Troubleshooting](./deploy/troubleshooting.md)
 
 # Connect to our gate
