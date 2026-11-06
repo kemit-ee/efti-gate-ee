@@ -223,6 +223,14 @@ pre > code {
   margin-right: auto;
 }
 
+/* Above 1080px mdBook shows the floating ‹ › prev/next arrows in the side gutters
+   (they are up to 150px wide). Leave ~140px each side so they never overlap the content. */
+@media only screen and (min-width: 1081px) {
+  .content main {
+    max-width: calc(100% - 280px);
+  }
+}
+
 /* Keep prose readable: cap the measure of paragraphs and list text, but let tables, code blocks
    and Mermaid diagrams use the full width. */
 .content main > p,
