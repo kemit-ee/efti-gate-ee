@@ -36,7 +36,8 @@ What `up` does for one gate:
    Liquibase, PostgreSQL. The gate's DSL, SQL and config files are mounted from the repository, so
    nothing of the gate is baked into them.
 2. **Builds three images from source**: edelivery and xml-mapper (Kotlin, `docker/code/Dockerfile`),
-   and the registry (`local/registry.Dockerfile`). The first build takes a few minutes; later starts
+   and `registry-build` (`docker/registry-build`, code only; the `registry` service is stock nginx with a
+   config file). No image contains registry data, keys or passwords. The first build takes a few minutes; later starts
    reuse the images.
 3. **Creates the shared network `efti-g2g`** if no gate has created it yet.
 4. **Starts the gate in order**:
@@ -44,7 +45,8 @@ What `up` does for one gate:
    2. `liquibase` creates the schema; `liquibase-seed` loads the sample data
       ([chapter 3](./sample-data.md)).
    3. `tim-keygen` creates TIM's JWT signing key on the first start.
-   4. ReSql, the registry, TIM, xml-mapper, the developer mock.
+   4. `registry-build` (validates and publishes the registry, then exits), ReSql, the registry, TIM,
+      xml-mapper, the developer mock.
    5. Ruuter (it writes its `constants.ini` with this gate's `OWN_GATE_ID`), edelivery,
       Ruuter-xroad.
 
@@ -67,6 +69,7 @@ edelivery          Up 2 minutes (healthy)     127.0.0.1:28081->8081/tcp
 liquibase          Exited (0) 2 minutes ago
 liquibase-seed     Exited (0) 2 minutes ago
 registry           Up 2 minutes (healthy)     80/tcp, 127.0.0.1:28080->8080/tcp
+registry-build     Exited (0) 2 minutes ago
 resql              Up 2 minutes (healthy)     8080/tcp, 127.0.0.1:28090->8090/tcp
 ruuter             Up 2 minutes (healthy)     8080/tcp, 127.0.0.1:28086->8086/tcp
 ruuter-xroad       Up 2 minutes (healthy)     8080/tcp, 127.0.0.1:28087->8087/tcp
@@ -116,9 +119,9 @@ docker network inspect efti-g2g --format '{{range .Containers}}{{.Name}} {{end}}
 
 | Part | Where | What it is |
 |---|---|---|
-| The gate | `local/compose.yaml` | 14 services, the same for every gate. Each service gets the container name `<project>-<service>`, e.g. `efti-g2-ruuter`. |
+| The gate | `local/compose.yaml` | 15 services, the same for every gate. Each service gets the container name `<project>-<service>`, e.g. `efti-g2-ruuter`. |
 | The gate's parameters | `local/gates/<gate>.env` | Project name, gate id, country, network alias, keystore folder, sample data, host port prefix. |
-| The network's gate list | `local/network/<GATE_ID>.yml` | One registry entry per gate (id, AS4 address, public certificate). Every gate's registry image includes all of them. |
+| The network's gate list | `local/network/<GATE_ID>.yml` | One registry entry per gate (id, AS4 address, public certificate). Every gate's `registry-build` mounts all of them as `gates/`. |
 | AS4 keystores | `local/certs/g1/`, `local/certs/g2/` | `own.p12` and its parts ([chapter 4](./certificates.md)). |
 | Postman | `local/postman/` | One gate-agnostic collection, one environment per gate ([chapter 5](./postman.md)). |
 
@@ -167,11 +170,11 @@ A third gate, G3, as an example. Everything is a parameter; no file of the gate 
    This writes `certs/g3/own.{key,crt,p12}` and `network/G3.yml`. On Linux with a user id other
    than 1000, add `-e HOST_UID=$(id -u) -e HOST_GID=$(id -g)` so the files belong to you.
 
-3. Rebuild the registries of the running gates, so they know G3:
+3. Re-run `registry-build` on the running gates, so their registries know G3 (no image is rebuilt):
 
    ```bash
-   docker compose --env-file gates/g1.env up -d --build registry
-   docker compose --env-file gates/g2.env up -d --build registry
+   docker compose --env-file gates/g1.env up -d registry-build
+   docker compose --env-file gates/g2.env up -d registry-build
    ```
 
    edelivery reads the registry every 10 seconds; no restart is needed.
@@ -197,7 +200,7 @@ Every command takes the gate's env file. Run them in `local/`.
 | Command | Effect |
 |---|---|
 | `docker compose --env-file gates/g1.env up -d --wait` | Start the gate, or apply changes (a changed mount or env value recreates the service) |
-| `… up -d --build` | Rebuild the images built from source (edelivery, xml-mapper, registry) and restart |
+| `… up -d --build` | Rebuild the images built from source (edelivery, xml-mapper, registry-build) and restart |
 | `… ps -a` | Container status |
 | `… logs -f edelivery` | Follow one service's log |
 | `… restart ruuter` | Restart one service, e.g. after a DSL change |

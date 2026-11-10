@@ -144,5 +144,5 @@ The bodies are the ones shown on [echo](./echo.md).
   `403`, this route's own lookup reports `502`. Because the guard runs first, a caller sees the
   `403`.
 - `subsets` is the list from `registry/authorities/<id>.yml`. Changing it means changing that file
-  and rebuilding the registry image.
+  and re-running `registry-build` (`docker compose up -d registry-build`).
 - Postman: **1. CA -> Gate / Identity guard / subsets**.

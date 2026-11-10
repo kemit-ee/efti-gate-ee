@@ -455,10 +455,10 @@ CREATE INDEX idx_audit_log_recorded      ON audit_log (recorded_at DESC);
 DO $$
 BEGIN
   IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'app') THEN
-    CREATE USER app WITH PASSWORD 'app-secret';
+    CREATE ROLE app NOLOGIN;
   END IF;
   IF NOT EXISTS (SELECT FROM pg_catalog.pg_roles WHERE rolname = 'db_archiver') THEN
-    CREATE USER db_archiver WITH PASSWORD 'archiver-secret';
+    CREATE ROLE db_archiver NOLOGIN;
   END IF;
 END;
 $$;

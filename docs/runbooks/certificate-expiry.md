@@ -32,7 +32,7 @@
    2. Send the new `own.crt` to every peer gate operator and agree a cutover time.
    3. At the agreed time, simultaneously: update the keystore Secret (SSM → ExternalSecret in prod, or
       the `./code/certs` mount locally); update our own `registry/gates/<OWN_GATE_ID>.yml`
-      `eDeliveryCert`; rebuild and deploy the `registry` image (`docker compose up --build registry`);
+      `eDeliveryCert`; re-run `registry-build` (`docker compose up -d registry-build`; in Kubernetes update the ConfigMap and restart the pod);
       restart `edelivery`.
    4. Every peer updates their own registry with our new cert.
    5. Messages to/from peers who haven't rotated their copy of our cert yet will fail until they do —
@@ -41,7 +41,7 @@
    and JWT signing key, then restart `tara-mock` and `tim`.
 
 ## Escalation
-- Ops engineer runs the rotation mechanics (Secret update, image rebuild, restart).
+- Ops engineer runs the rotation mechanics (Secret update, `registry-build` re-run, restart).
 - Escalate to gate maintainers to coordinate the peer-side cutover (they maintain the list of peer gate
   operator contacts).
 - Escalate to the platform/infra owner for SSM/ExternalSecret access in production.

@@ -31,8 +31,8 @@ before you meet one for real.
   (both, for edelivery). Compose mounts it read-only into the gate's edelivery as `/app/certs`.
   `.dockerignore` keeps `local/certs/` out of every image.
 - **`local/network/`** holds the registry entry of every gate of the local network: id, country, AS4
-  address and public certificate. Every gate's registry image is built from **all** of these files
-  (`local/registry.Dockerfile`), so every gate knows every other gate's certificate. That is the
+  address and public certificate. Every gate's `registry-build` mounts **all** of these files
+  as `gates/` (`local/compose.yaml`), so every gate knows every other gate's certificate. That is the
   exchange.
 
 ## The `keygen` service
@@ -56,11 +56,11 @@ openssl req -new -x509 -key own.key -out own.crt -days 1095 -subj "/CN=$GATE_ID"
 openssl pkcs12 -export -out own.p12 -inkey own.key -in own.crt -name "$GATE_ID" -passout pass:changeit
 ```
 
-Rules edelivery and the registry build enforce:
+Rules edelivery and `registry-build` enforce:
 
 - **The alias (`-name`) must be exactly the gate id.** Otherwise edelivery doesn't find its key.
 - **The keystore password must match `KEYSTORE_PASSWORD`** (default `changeit`).
-- **The certificate must be valid now.** The registry build *fails* on an expired or not-yet-valid
+- **The certificate must be valid now.** `registry-build` *fails* on an expired or not-yet-valid
   `eDeliveryCert`, and edelivery refuses an invalid peer certificate.
 - **edelivery runs as a non-root user**, so the files are made readable (`644`). The service gives
   them to `HOST_UID:HOST_GID` (default `1000:1000`); set both in the shell if your user id differs.
@@ -104,8 +104,8 @@ docker compose --env-file gates/g2.env up -d --wait
 docker compose --env-file gates/g2.env up -d --wait --force-recreate edelivery
 ```
 
-The first command rebuilds G2's registry image (it is built on every `up`, so a change in
-`network/` is picked up). The second restarts G2's edelivery onto the new key: the keystore is a
+The first command re-runs G2's `registry-build` (it runs on every `up`, so a change in
+`network/` is picked up; no image is rebuilt). The second restarts G2's edelivery onto the new key: the keystore is a
 mounted folder, so Compose doesn't see the change by itself. `--wait` matters: an edelivery that is
 still starting answers nothing, and a test run started then fails.
 
@@ -142,7 +142,7 @@ decrypted. When you see it right after a key change, suspect the certificates fi
 
 ### Step 3: complete the exchange
 
-Give the other gate the new certificate. A plain `up` is enough; it rebuilds G1's registry from
+Give the other gate the new certificate. A plain `up` is enough; it re-runs G1's `registry-build` from
 `network/` and restarts what depends on it:
 
 ```bash
@@ -217,7 +217,8 @@ runbook
    `eDeliveryCert`) to chain-of-trust against `registry/trust-anchors/<alias>.pem`.
 4. **Keep your own entry current.** Update `eDeliveryCert` in `registry/gates/<OWN_GATE_ID>.yml`
    whenever your key changes.
-5. **Build and deploy the `registry` image.** The build validates every entry and fails on a bad or
+5. **Re-run `registry-build`** (`docker compose up -d registry-build`; in Kubernetes the init container
+   re-runs on a pod restart). It validates every entry and fails on a bad or
    expired certificate. Then restart edelivery, as the runbook does.
 6. **Verify** with the serial-number check above. Then send one real request each way, e.g. an
    authority search that fans out.

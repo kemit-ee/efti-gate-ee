@@ -5,24 +5,27 @@ gates, eFTI platforms, and competent authorities. It is also the **only** place 
 no registry tables in the database, and no HTTP write path. [ADR-011](../docs/architecture/decisions/011-registries-as-signed-config.md)
 is the single record of this change: §1 the sources, §3 how they are delivered, §5 the secret-store consequence.
 
-Editing a registry entry means **editing a YAML file here, opening a PR, and building the `registry`
-image**. The Admin UI reads this data; it cannot write it, and neither can any HTTP route.
+Editing a registry entry means **editing a YAML file here, opening a PR, and re-running `registry-build`**
+(`docker compose up -d registry-build`; no image is rebuilt). The Admin UI reads this data; it cannot write it, and neither can any HTTP route.
 
 > **`registry/` is a secret store.** Platform entries contain their live `apiKey` in plaintext
 > (ADR-011 §5 dropped ADR-004's hash-only rule, because Ruuter's expression engine has no hash
-> function). Per ADR-011 §3 there is **no runtime mount**: the folder is copied into the `registry`
-> image at build time, so the keys travel in **image layers** (and therefore in the image registry,
-> the SBOM and the trivy scans). Never publish or ingress the `registry` port — it is internal-only,
+> function). Since the ADR-011 amendment of 2026-11-10 ("registry data is mounted, not baked") **no image
+> contains registry data**: the folder is mounted into the `registry-build` step, so the keys are not in
+> image layers, the image registry, the SBOM or the trivy scans; in production `platforms/` comes from a
+> Secret. Never publish or ingress the `registry` port — it is internal-only,
 > exactly like ReSQL's.
 
 > **Turvis trust view (#315).** Turvis (A9) never reads this folder through the `registry`
 > service. Its trust configuration is a *generated*, allowlist-filtered view of `gates/*.yml` and
 > `trust-anchors/*.pem` (`turvis-trust.json`: no `apiKey`, headers, `tlsCert` or URLs) built by the same
-> converter from the same revision and shipped as the separate `turvis-trust` image
-> (`docker/turvis-trust/Dockerfile`); `registry/` stays the only hand-edited source. See
+> converter in the same `registry-build` run and served from the `turvis-trust-data` volume (`turvis-trust`
+> is stock nginx, `docker/turvis-trust/Dockerfile`; the real Turvis mounts the volume at `/etc/turvis/trust`);
+> `registry/` stays the only hand-edited source. See
 > [ADR-011, "Täiendus: Turvise usaldusvaade"](../docs/architecture/decisions/011-registries-as-signed-config.md)
 > and [Turvis SPEC §7.2–7.4](../docs/specs/turvis/SPEC.md) and "Turvis trust view" below. A registry edit
-> needs **both** images rebuilt (`docker compose up --build registry turvis-trust`).
+> applies with `docker compose up -d registry-build`, then `docker compose kill -s HUP turvis` (or a restart) so
+> Turvis reloads its trust view.
 
 ## Layout
 
@@ -35,7 +38,7 @@ registry/
 
 - One YAML mapping per entity; the **file name (minus `.yml`) must equal the `id` field**.
 - Ids are still matched **case-insensitively** when looked up by id (see "Id case" below).
-- Any other file in a type directory (`.yaml`, `.json`, …) **fails the build** rather than being
+- Any other file in a type directory (`.yaml`, `.json`, …) **fails `registry-build`** rather than being
   silently skipped; dot-files are ignored.
 - Every scalar is a **string** — quote values YAML would otherwise turn into numbers or booleans
   (`registryCode: '70000099'`, `countryCode: 'NO'`). The DSL compares them with `===`, so an
@@ -44,19 +47,26 @@ registry/
 
 ## How it reaches the consumers
 
-There is **no registry application server** and **no runtime mount**. `scripts/registry-to-json.py`
-(PyYAML) is the converter *and* the validator, and it runs at **image build time**:
+There is **no registry application server**. `scripts/registry-to-json.py` (PyYAML + `cryptography`) is the
+converter *and* the validator, and it runs in the one-shot **`registry-build`** (`docker/registry-build`: code only,
+Python + the script + `build.sh`) on the **mounted** sources, at every start (and in CI without `--out`):
 
-1. `docker/registry/Dockerfile` stage 1 (`python:3.13-alpine` + PyYAML) runs
-   `python3 scripts/registry-to-json.py --source registry --out /srv/registry`. The local gate
-   network uses its own copy of this image (`local/registry.Dockerfile`), with `gates/` replaced by
-   `local/network/` (`local/README.md`). It **validates** every
-   file — required keys, string types, `id` vs file name, the `status` enum, `countryCode`, absolute
-   http(s) URLs, PEM shape, `subsets` codes (no duplicates), `headers` as string→string, unknown keys,
-   case-insensitive duplicate ids, and a platform `apiKey` shared by several files — and exits non-zero on the first bad one, which **fails the
-   build**.
-2. Stage 2 (`nginx:stable-alpine`) serves the generated files from `/usr/share/nginx/html` on port
-   **8080** (`[#REGISTRY_URL]` is `http://registry:8080`).
+1. `registry-build` reads `/registry` (`REGISTRY_SOURCE`: `gates/`, `platforms/`, `authorities/`,
+   `trust-anchors/`; in Compose `./registry:ro`, in `local/` an assembled tree, in Kubernetes ConfigMap + Secret
+   mounts). It **validates** every file — required keys, string types, `id` vs file name, the `status` enum,
+   `countryCode`, absolute http(s) URLs, PEM shape, `subsets` codes (no duplicates), `headers` as
+   string→string, unknown keys, case-insensitive duplicate ids, and a platform `apiKey` shared by several
+   files — and exits non-zero on the first bad one (**fail-closed at start**): the error names file and field,
+   nothing is published and the dependants (`registry`, `turvis-trust`, `turvis`, and through them
+   `ruuter` and `edelivery`) do not start. Read the `registry-build` container log.
+2. It writes the registry documents to `REGISTRY_OUT` (default `/out/registry`, volume `registry-data`) and the
+   Turvis trust view to `TRUST_OUT` (default `/out/trust`, volume `turvis-trust-data`) in **one run**, so
+   `trustViewGeneration` and the view's `generation` always match. Files are replaced by rename and
+   `health.json` goes last. An empty `REGISTRY_OUT` writes the trust view only (a Turvis pod gets just `gates/` +
+   `trust-anchors/`, never `platforms/`).
+3. `registry` (stock `nginx:stable-alpine` + `nginx.conf` only, `docker/registry/Dockerfile`) mounts
+   `registry-data` read-only at `/usr/share/nginx/html` and serves it on port **8080**
+   (`[#REGISTRY_URL]` is `http://registry:8080`).
 
 Generated documents:
 
@@ -74,8 +84,8 @@ all live in the Ruuter DSL, which owns the gate's policy. The whole-registry doc
 fetches.
 
 `health.json` and the container healthcheck keep `depends_on: registry: service_healthy` working for
-`ruuter` and `edelivery`. Since the validation now happens at build time, a malformed registry is
-caught *before* anything starts — there is no runtime check left at all. CI runs the same converter
+`ruuter` and `edelivery`. A malformed registry is caught by `registry-build` *before* anything starts — nginx does no checking at
+request time. CI runs the same converter
 with no `--out` (`.github/workflows/e2e.yml`, `.gitlab-ci.yml`), so a bad registry fails CI without a
 Docker build.
 
@@ -94,15 +104,31 @@ Consumers:
 
 ## Applying a change
 
-The JSON is baked into the image, so there is nothing to reload at runtime and **no mount to sync**:
+The documents are written by `registry-build` into a volume; nginx reads files, so there is no image to rebuild:
 
 ```sh
-docker compose up --build registry     # rebuild the image with the edited registry
+docker compose up -d registry-build     # re-validate the mounted ./registry and republish the documents
+docker compose kill -s HUP turvis       # only with the turvis profile: reload the trust view (or restart turvis)
 ```
 
-`docker compose restart registry` alone changes nothing, and the override file has no
-`develop.watch` entry for it — `docker compose watch` cannot apply a registry edit any more. The
-newly built image is what the rest of the deployment then serves.
+nginx serves the new files at once and `edelivery` picks them up within `REGISTRY_REFRESH_SECONDS`. A failed
+`registry-build` leaves the previously published documents in place. In `local/`:
+`docker compose --env-file gates/<g>.env up -d registry-build`. `docker compose restart registry` alone
+changes nothing (it does not re-run the conversion).
+
+### Production (Kubernetes)
+
+The same `registry-build` image runs as an **init container**; nothing registry-specific is built per
+deployment:
+
+- Registry pod: init container `registry-build` with `gates/`, `authorities/` and `trust-anchors/` from a
+  ConfigMap and `platforms/` (plaintext `apiKey`s, ADR-011 §5) from a Secret (ExternalSecret), writing to an
+  `emptyDir` (`REGISTRY_OUT`; `TRUST_OUT` empty) that the nginx container serves read-only.
+- Turvis pod: init container `registry-build` with only `gates/` + `trust-anchors/` (`REGISTRY_OUT` empty) →
+  `emptyDir` mounted at `/etc/turvis/trust`; `turvis.yaml` from a ConfigMap; `own.p12`, the token and the key
+  password from Secrets.
+- **Required follow-up:** the devops charts (`services/efti/devops`, outside this repository) must be changed
+  accordingly; see `docs/specs/deploy/README.md`, "Registry".
 
 ## Id case
 
@@ -149,15 +175,15 @@ the arrays keeps its canonical casing.
 | `eDeliveryCert` | string | no | Public AS4 PEM. A platform without one is invisible to `edelivery` and is served over REST only. |
 | `tlsCert` | string | no | Public TLS PEM. |
 | `status` | string | yes | `ONLINE` or `DISABLED`. Only `ONLINE` platforms authenticate. |
-| `apiKey` | string | no | **The plaintext `X-Api-Key` the platform presents to the gate.** Must be unique across platforms (a shared key would be answered 403 for both, so the build rejects it). |
+| `apiKey` | string | no | **The plaintext `X-Api-Key` the platform presents to the gate.** Must be unique across platforms (a shared key would be answered 403 for both, so `registry-build` rejects it). |
 
 `apiKey` is compared against the inbound `X-Api-Key` header by `platforms/.guard.yml`. A platform
-with no `apiKey` can never authenticate. To rotate a key, commit a new value, rebuild the image and
+with no `apiKey` can never authenticate. To rotate a key, commit a new value (in production: update the Secret), re-run `registry-build` and
 hand the key to the platform operator out of band — there is no runtime endpoint that mints keys.
 
 Because the platform object carries this credential:
 
-- the `registry` image must stay internal (no published port, no ingress rule, not proxied by the UI);
+- the `registry` service must stay internal (no published port, no ingress rule, not proxied by the UI);
 - the admin read routes **remove `apiKey`** from every response and expose a derived `hasApiKey`
   boolean instead;
 - `platforms/.guard.yml` strips `apiKey` from the platform object it passes to handlers.
@@ -186,32 +212,30 @@ is covered by the same review as the rest of the file, and newlines need no esca
 ## Turvis trust view
 
 `scripts/registry-to-json.py` also builds `turvis-trust.json` on **every** run (also when it only
-validates), so a registry the view cannot represent fails CI and both image builds.
+validates), so a registry the view cannot represent fails CI and `registry-build`.
 
 - **Trust anchors:** optional `registry/trust-anchors/<alias>.pem` (public CA certificates; the file name
   minus `.pem` is the alias, case-insensitively unique). This is the **only** directory where `.pem`
   files are allowed; any other file there, or a `.pem` in `gates/`, `platforms/` or `authorities/`,
-  fails the build. A trust anchor that does not parse, has expired, is not valid yet or is not a CA certificate
-  (`BasicConstraints CA:TRUE`) fails the build.
+  fails `registry-build`. A trust anchor that does not parse, has expired, is not valid yet or is not a CA certificate
+  (`BasicConstraints CA:TRUE`) fails it too.
 - **Allowlist:** each party carries `party_id` (the gate `id`), `status`, `verified_identity` (= the gate
   `id`), `cert_pem` (= `eDeliveryCert`), `cert_ski`, `cert_subject_dn`, `valid_until` and
   `allowed_chain_anchors`. Platforms, `apiKey`, `headers`, `tlsCert` and URLs have no code path into the
   view, and the finished document is re-checked against the allowlist.
 - **Parties:** `ONLINE` and `DISABLED` gates with a certificate; gates without one are left out.
-  `verified_identity` duplicates fail the build.
-- **A certificate that expires or is not yet valid blocks both image builds** (the `registry` image runs
-  the same converter), also for a `DISABLED` gate, and also when only an unrelated change is being
-  deployed. Fix it by replacing the certificate or deleting the gate file; rebuilding an older revision
-  after a certificate expired fails the same way. This is the fail-closed build of ADR-011 §3, applied to
-  certificate validity.
+  `verified_identity` duplicates fail `registry-build`.
+- **A certificate that expires or is not yet valid blocks `registry-build`** (and therefore the start of
+  `registry`, `turvis-trust` and `turvis`), also for a `DISABLED` gate, and also when only an unrelated change is being
+  deployed. Fix it by replacing the certificate or deleting the gate file; starting an older revision
+  after a certificate expired fails the same way. This is the fail-closed start of the ADR-011 amendment
+  (2026-11-10), applied to certificate validity.
 - **`generation`:** SHA-256 of the canonical `parties` + `trust_anchors`. It does not include the
   revision, so equal content gives an equal `generation`. Certificates are re-encoded as PEM, so line
   wrapping or a trailing newline in the YAML does not change it. `source_revision` is informational and comes
-  from the `SOURCE_REVISION` build argument (`--source-revision`, default `unknown`); pass the **same**
-  value to the `registry` and `turvis-trust` builds. The `registry` image's `health.json` carries the same
-  value as `trustViewGeneration`. GitHub Actions passes `git:<sha>` (compose interpolates
-  `SOURCE_REVISION`); the GitLab `builds:` entries pass **no** build argument yet, so images from that
-  pipeline report `unknown` until the platform component supports build args.
+  from the `SOURCE_REVISION` environment variable of `registry-build` (`--source-revision`, default
+  `unknown`). The registry `health.json` carries the same `generation` as `trustViewGeneration`; both come from
+  one run, so they cannot differ.
 - **Shared certificates:** two gates with the same certificate cannot be told apart under pinning. The
   converter prints a `WARNING` (not a failure — the dev fixture `EU-EE`/`EU-MOCK` does this, and the SPEC
   lists no such build failure); a production registry must not trigger it.
@@ -222,7 +246,7 @@ validates), so a registry the view cannot represent fails CI and both image buil
 
 This folder is committed with the local development / CI fixtures (the `EU-EE` own gate and the
 self-loopback `EU-MOCK` gate, the `mock` and `mock-edelivery` platforms, and the `auth-*` authority
-fixtures that `tests/` relies on). **An image built from this repository therefore serves the dev
-registry, including the publicly known `mock-secret-key`.** Every real deployment must replace this
-folder with its own `registry/` *before* building the image; there is no mount and no Secret that can
-override the content of an already-built image.
+fixtures that `tests/` relies on). **Compose mounts this folder into `registry-build`, so the local stack serves
+the dev registry, including the publicly known `mock-secret-key`.** No image contains it. A real deployment
+mounts its own gates/authorities/trust-anchors (ConfigMap) and its own `platforms/` (Secret) instead; it does
+not need to build an image.

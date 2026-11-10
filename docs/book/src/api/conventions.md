@@ -339,8 +339,8 @@ The gate's own tables are append-only. A change is a new row; nothing is updated
 - Search and dataset lookups use only the newest row. `DELETED` rows are never returned.
 - `users` follows the same rule: `get_users.sql` keeps the newest row per `id` and drops
   inactive users. `sessions` and `audit_log` only ever get new rows.
-- Gates, platforms and authorities are not tables. They are YAML files in `registry/`, built into
-  the registry image. Gates and platforms are `ONLINE` or `DISABLED`; authorities have no
+- Gates, platforms and authorities are not tables. They are YAML files in `registry/`, converted by
+  `registry-build` and served by the registry service. Gates and platforms are `ONLINE` or `DISABLED`; authorities have no
   status, an authority exists while its file exists.
 
 A dataset uploaded twice and then deleted. `GET /admin/v1/consignment-history?datasetId=…`,

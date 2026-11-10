@@ -60,8 +60,8 @@ path now resolves gate operators only — a competent authority proper authentic
 so the adapter does not impersonate a user. It performs the real authorisation itself: organisation
 from `X-Road-Client`, subsets from `authorities.subsets`, both before forwarding.
 
-> The service token grants full Authority-API access to whoever holds it, and it is baked into the
-> image at build time. The same network-isolation requirement therefore applies to port
+> The service token grants full Authority-API access to whoever holds it, and it lives in the mounted
+> `constants-xroad.ini` (not in any image). The same network-isolation requirement therefore applies to port
 > 8086's `/efti/api/v1/authority/*` surface. See ADR-006's open questions for production delivery.
 
 **Header mapping.** `X-Road-Id` becomes `x-request-id`. All four core authority handlers read it, and

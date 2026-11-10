@@ -7,6 +7,7 @@ Run: python3 tests/registry/test_registry_to_json.py
 
 import importlib.util
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -154,25 +155,104 @@ class RegistryToJsonTest(unittest.TestCase):
 
 
 class RevisionWiringTest(unittest.TestCase):
-    """SOURCE_REVISION must reach the converter in both images, or `source_revision` silently reads
-    `unknown` (no Docker needed: compose.yml and the Dockerfiles are read as text)."""
+    """SOURCE_REVISION must reach the converter, or `source_revision` silently reads `unknown`. Since the ADR-011
+    amendment (registry data is mounted, not baked) the converter runs in registry-build at start, so the value is
+    an environment variable of that service (no Docker needed: compose.yml and build.sh are read as text)."""
 
-    def test_compose_passes_the_same_revision_to_both_images(self):
+    def test_compose_passes_the_revision_to_registry_build(self):
         import yaml
 
         services = yaml.safe_load((ROOT / "compose.yml").read_text())["services"]
-        values = {name: services[name]["build"]["args"]["SOURCE_REVISION"] for name in ("registry", "turvis-trust")}
-        self.assertEqual({"registry": "${SOURCE_REVISION:-unknown}", "turvis-trust": "${SOURCE_REVISION:-unknown}"}, values)
+        self.assertIn("SOURCE_REVISION=${SOURCE_REVISION:-unknown}", services["registry-build"]["environment"])
 
-    def test_dockerfiles_hand_the_argument_to_the_converter(self):
-        for name in ("registry", "turvis-trust"):
-            text = (ROOT / "docker" / name / "Dockerfile").read_text()
-            self.assertIn("ARG SOURCE_REVISION", text, name)
-            self.assertIn('--source-revision "$SOURCE_REVISION"', text, name)
+    def test_build_script_hands_the_revision_to_the_converter(self):
+        text = (ROOT / "docker" / "registry-build" / "build.sh").read_text()
+        self.assertIn("REV=${SOURCE_REVISION:-unknown}", text)
+        self.assertIn('--source-revision "$REV"', text)
 
     def test_github_ci_sets_the_revision_for_the_image_build(self):
         text = (ROOT / ".github" / "workflows" / "e2e.yml").read_text()
         self.assertIn("SOURCE_REVISION: git:${{ github.sha }}", text)
+
+
+class NoRegistryDataInImagesTest(unittest.TestCase):
+    """ADR-011 amendment: no image carries registry data or a platform apiKey; the sources are mounted."""
+
+    def test_no_dockerfile_copies_the_registry_sources(self):
+        for dockerfile in (ROOT / "docker").glob("*/Dockerfile"):
+            for line in dockerfile.read_text().splitlines():
+                if line.strip().upper().startswith(("COPY", "ADD")):
+                    self.assertNotIn("registry/", line.replace("docker/registry", ""), f"{dockerfile}: {line}")
+                    self.assertNotIn("local/network", line, f"{dockerfile}: {line}")
+
+    def test_the_servers_and_turvis_mount_the_generated_volumes(self):
+        import yaml
+
+        services = yaml.safe_load((ROOT / "compose.yml").read_text())["services"]
+        self.assertIn("./registry:/registry:ro", services["registry-build"]["volumes"])
+        self.assertIn("registry-data:/usr/share/nginx/html:ro", services["registry"]["volumes"])
+        self.assertIn("turvis-trust-data:/usr/share/nginx/html:ro", services["turvis-trust"]["volumes"])
+        self.assertIn("turvis-trust-data:/etc/turvis/trust:ro", services["turvis"]["volumes"])
+        for name in ("registry", "turvis-trust", "turvis"):
+            self.assertEqual("service_completed_successfully", services[name]["depends_on"]["registry-build"]["condition"], name)
+
+
+class BuildScriptTest(unittest.TestCase):
+    """docker/registry-build/build.sh as the init step runs it, on a copy of registry/."""
+
+    def run_build(self, source, out, trust, **env):
+        return subprocess.run(
+            ["sh", str(ROOT / "docker" / "registry-build" / "build.sh")],
+            capture_output=True, text=True,
+            # python3 on PATH must be the interpreter running these tests (the one with PyYAML and cryptography).
+            env={**os.environ, "PATH": str(Path(sys.executable).parent) + os.pathsep + os.environ.get("PATH", ""), "REGISTRY_SOURCE": str(source), "REGISTRY_OUT": str(out), "TRUST_OUT": str(trust),
+                 "SOURCE_REVISION": "rev-build", "REGISTRY_CONVERTER": str(ROOT / "scripts" / "registry-to-json.py"), **env},
+        )
+
+    def test_publishes_both_outputs_with_one_generation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out, trust = Path(tmp) / "registry", Path(tmp) / "trust"
+            done = self.run_build(ROOT / "registry", out, trust)
+            self.assertEqual(0, done.returncode, done.stderr)
+            view = json.loads((trust / "turvis-trust.json").read_text())
+            self.assertEqual("rev-build", view["source_revision"])
+            self.assertEqual(view["generation"], json.loads((out / "health.json").read_text())["trustViewGeneration"])
+            self.assertTrue((out / "platforms.json").exists())
+            self.assertFalse(any(p.name.endswith(".tmp") for p in out.rglob("*")))
+
+    def test_an_invalid_source_fails_and_leaves_the_published_output_untouched(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, out, trust = Path(tmp) / "src", Path(tmp) / "registry", Path(tmp) / "trust"
+            shutil.copytree(ROOT / "registry", source)
+            self.assertEqual(0, self.run_build(source, out, trust).returncode)
+            before = (out / "health.json").read_text()
+            (source / "gates" / "BAD.yml").write_text("id: BAD\nbogusKey: 1\n")
+            done = self.run_build(source, out, trust)
+            self.assertNotEqual(0, done.returncode)
+            self.assertIn("BAD.yml", done.stderr)
+            self.assertEqual(before, (out / "health.json").read_text())
+            self.assertFalse((out / "gates" / "bad.json").exists())
+
+    def test_trust_only_needs_no_platforms_and_writes_no_registry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, trust = Path(tmp) / "src", Path(tmp) / "trust"
+            shutil.copytree(ROOT / "registry" / "gates", source / "gates")
+            done = self.run_build(source, "", trust)
+            self.assertEqual(0, done.returncode, done.stderr)
+            self.assertTrue((trust / "turvis-trust.json").exists())
+            self.assertFalse((Path(tmp) / "registry").exists())
+
+    def test_a_removed_entity_disappears_from_the_published_output(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source, out, trust = Path(tmp) / "src", Path(tmp) / "registry", Path(tmp) / "trust"
+            shutil.copytree(ROOT / "registry", source)
+            self.assertEqual(0, self.run_build(source, out, trust).returncode)
+            victim = sorted((source / "authorities").glob("*.yml"))[0]
+            served = out / "authorities" / (victim.stem.lower() + ".json")
+            self.assertTrue(served.exists())
+            victim.unlink()
+            self.assertEqual(0, self.run_build(source, out, trust).returncode)
+            self.assertFalse(served.exists())
 
 
 class CommandLineTest(unittest.TestCase):

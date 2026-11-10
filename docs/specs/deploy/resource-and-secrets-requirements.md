@@ -26,7 +26,7 @@ tootmises soovita alustada "Soovituslik prod" veerust ja mõõta reaalse koormus
 | `ruuter-xroad` (Ruuter 0.12.1-rc, `/xroad`, port 8087) | JAH (X-Roadi liidese korral) | 1.0 | 256 MiB | 0.5 vCPU / 256 MiB (mõõtmata) | Oma `constants-xroad.ini` (Secret-fail, sisaldab `INTERNAL_SERVICE_TOKEN`; sama väärtus mis `constants.ini`-s), ingressi pole. Chart `services/efti/devops` repos puudub veel. |
 | `ruuter-xroad-mock` (avalik X-Roadi arendaja-mokk, `/developer/**`) | VALIKULINE | 0.25 | 128 MiB | 0.25 vCPU / 128 MiB | Standalone, andmebaasita — vt `docs/developer/x_road_developer_mock.md`. Jäta välja, kui väliseid platvormiarendajaid ei teenindata. |
 | `tim-init` (ühekordne ettevalmistus) | JAH, ühekordne | — | — | 0.1 vCPU / 64 MiB | Init-container enne `tim`-i: CA-bundle ja (dev-is) JWT võtme genereerimine — vt §3.3 |
-| `registry` (nginx, staatiline register) | JAH | — | — | 0.1 vCPU / 64 MiB | Image sisaldab registrit (ADR-011), avaldatud pordita — vt §3.4 |
+| `registry` (nginx, staatiline register) + init-konteiner `registry-build` | JAH | — | — | 0.1 vCPU / 64 MiB (nginx); `registry-build` ühekordne, 0.1 vCPU / 64 MiB | Image sisaldab ainult nginx'i seadistust, register tuleb init-konteineri väljundist (`emptyDir`), avaldatud pordita — vt §3.4. Chart `services/efti/devops` repos vajab muutmist |
 | `cronmanager` (turnerrainer/CronManager 0.2.3-alpha, `/ops/v1/*` ajastaja) | JAH | 0.25 | 64 MiB | 0.1 vCPU / 64 MiB | Jobid image'i sees (`DSL/CronManager/efti-ops.yaml`), avaldatud pordita, oma andmebaasita — vt §3.2 ja `docs/specs/deploy/README.md` (CronManager). Chart: devops `charts/cronmanager` ([!3](https://gitlab.kemitaws.ee/services/efti/devops/-/merge_requests/3)), 1 replika (teine käivitaks iga jobi kaks korda) |
 | `tim` (Token & Identity Manager 0.4.1-alpha, distroless) | JAH | — | — | 0.5 vCPU / 256 MiB | Oma PostgreSQL DB (vt §3) |
 | `tim-database` (PostgreSQL 18, `tim` DB) | JAH | — | — | 0.5 vCPU / 512 MiB | Stateful, eraldi instants(dev)/eraldi skeem-või-instants (prod, vali) |
@@ -82,14 +82,15 @@ CI-muutujasse ega image'isse. Ainus teadlik erand on platvormide API võtmed reg
 |---|---|---|
 | **Env muutuja** (`secretKeyRef`) | `POSTGRES_PASSWORD`, `RESQL_*_PASSWORD`, `LIQUIBASE_COMMAND_PASSWORD`, `AUDIT_SALT`, `TIM_DATABASE_URL`, `TIM_ADMIN_TOKEN`, `TIM_INTROSPECT_RUUTER_SECRET`, `TIM_TARA_CLIENT_SECRET`, `KEYSTORE_PASSWORD`, `INTERNAL_SERVICE_TOKEN` (Kotlin-teenused) | Podi taaskäivitus |
 | **Fail Secretist** (`volumeMount`) | Ruuteri `constants.ini` (§3.2), TIM JWT võti (§3.3), AS4 `own.p12` (§3.5) | Podi taaskäivitus (Ruuter loeb `constants.ini` ainult käivitusel) |
-| **Image'i sees** | Platvormide `apiKey` (`registry/`, §3.4) | `registry` image'i uus build + paigaldus |
+| **Fail Secretist `registry-build`-ile** | Platvormide `apiKey` (`registry/platforms/`, §3.4) | `registry-build` init-konteineri uuesti käivitus (pod restart); image'i ei buildita |
+| **Image'i sees** | *Mitte midagi* — ükski image ei sisalda saladusi ega registri andmeid (ADR-011 täiendus 10.11.2026) | — |
 
 **Paarid, mis peavad kokku sobima.** Mitu saladust on kahes kohas korraga — muuda alati mõlemad
 samas paigalduses, muidu katkeb ühendus:
 
 | Väärtus | Kohad |
 |---|---|
-| `efti` DB parool | `database` `POSTGRES_PASSWORD` = `RESQL_EFTI_PASSWORD` = Liquibase parool |
+| `efti` DB parool | `database` `POSTGRES_PASSWORD` = `RESQL_EFTI_PASSWORD` = `LIQUIBASE_COMMAND_PASSWORD` |
 | `efti_archive` DB parool | `archive-database` `POSTGRES_PASSWORD` = `RESQL_ARCHIVE_PASSWORD` |
 | `TIM_ADMIN_TOKEN` | `tim` env = Ruuteri `constants.ini` |
 | `INTERNAL_SERVICE_TOKEN` | Ruuteri `constants.ini` = `edelivery` env = `xml-mapper` env |
@@ -106,15 +107,16 @@ tarbijad (`kubectl rollout restart`). Erijuhud:
   siis enam vanadega võrreldavad. Vahetus = teadlik otsus koos auditiandmete käsitlusega.
 - **TIM JWT võti**: vahetus logib kõik kasutajad välja (vanad JWT-d ei valideeru).
 - **AS4 võti**: koordineeritud vahetus partneritega — §3.5 "Rotatsioon".
-- **Platvormi API võti**: registrifaili muudatus + `registry` image'i paigaldus; uus võti antakse
+- **Platvormi API võti**: muudatus `platforms/` Secretis + `registry-build` uuesti käivitus; uus võti antakse
   platvormile turvalist kanalit pidi (§3.4).
 - **Lekke korral**: vaheta kohe, kontrolli `audit_log`-i ja Ruuteri/edelivery logisid lekkeaja kohta;
   `INTERNAL_SERVICE_TOKEN`-i ja `ARCHIVE_OPS_TOKEN`-i leke tähendab ka võrgupiiride (§6) ülevaatust.
 
 **Ligipääs.** SSM-i `/efti/<env>/` loe- ja kirjutusõigus ainult infra/admin rollil;
 `ExternalSecret`-i teenusekonto saab ainult lugeda. Kubernetes Secretite lugemisõigus ainult
-nimeruumi administraatoril. Kuna `registry` image sisaldab API võtmeid, kehtib sama nõue
-image-registri (Harbor) `registry/images` repositooriumi kohta.
+nimeruumi administraatoril. `registry-build` image ega `registry` image ei sisalda API võtmeid
+(need on ainult `platforms/` Secretis ja `registry-data` köites/`emptyDir`-is), seega image-registri
+ligipääs ei ole võtmete kaitse osa. Küll aga on `registry-data` sama tundlik kui Secret.
 
 ### 3.1 Peamine andmebaas (PostgreSQL, DB `efti`)
 
@@ -122,7 +124,9 @@ image-registri (Harbor) `registry/images` repositooriumi kohta.
 |---|---|---|---|---|
 | `POSTGRES_PASSWORD` | `database` teenus (`POSTGRES_PASSWORD` env) | `efti` PG kasutaja parool | `01234` | Peab kattuma järgnevate kahega — kolm eri kohta, **üks väärtus** |
 | `RESQL_EFTI_PASSWORD` | `resql` teenus | ReSql `efti` andmeallika parool (`resql.yaml` → `password_env: RESQL_EFTI_PASSWORD`, krüptovaba URL, vt `resql.yaml` kommentaari) | `01234` | Peab kattuma `POSTGRES_PASSWORD`-iga |
-| Liquibase `password` | `liquibase` konteiner (`DSL/Liquibase/liquibase.properties`) | Migratsioonide käitamise PG parool | `01234` (kõvasti failis!) | **Prod: ÄRA jäta faili sisse.** Liquibase 4.x loeb env muutujaid `LIQUIBASE_COMMAND_URL` / `LIQUIBASE_COMMAND_USERNAME` / `LIQUIBASE_COMMAND_PASSWORD`, mis kirjutavad properties-faili väärtused üle (sama muster mis ljvis2-devops kasutab, vt `environments/dev/values/ljvis2-config.yaml` selles repos) |
+| `LIQUIBASE_COMMAND_URL` / `_USERNAME` / `_PASSWORD` | `liquibase` konteiner (env) | Migratsioonide käitamise PG ühendus. **`DSL/Liquibase/liquibase.properties` ei sisalda enam ühtegi ühendust ega parooli** (fail on image'is) | dev: `jdbc:postgresql://database:5432/efti`, `efti`, `01234` (ainult `compose.yml` / `local/compose.yaml` env) | **Prod: Secret** (`secretKeyRef`); väärtus = `POSTGRES_PASSWORD` (või RDS-i migratsioonikasutaja). Ilma nendeta Liquibase ei ühendu (varasem vaikimisi kõvakodeeritud `efti`/`01234` on kadunud) |
+| `MOCK_PLATFORM_API_KEY` | Ruuteri `constants.ini` (`[#MOCK_PLATFORM_API_KEY]`, `DSL/Ruuter/mock-platform/**` võrdleb `X-Api-Key`-d sellega); `edelivery` env `MOCK_PLATFORM_API_KEY` (`RuuterClientDev`, ei saada päist, kui tühi) | Sisseehitatud mock-platvormi võti (kehtib ka tootmises, kui mock-platvormi route'id on laaditud) | `mock-secret-key` (ainult `constants.ini` / `compose.override.yml` / `local/compose.yaml`; sama mis `registry/platforms/mock.yml`) | Tootmises, kus mock-platvormi ei kasutata, sea **pikk juhuslik väärtus** (tühi võti keelab kõik kutsed). Kaks kohta, üks väärtus: `constants.ini` Secret ja `edelivery` env |
+| `app` ja `db_archiver` DB rollid | PostgreSQL (`000-extensions` lõi need paroolidega, changeset `20261110-roles-without-password` teeb need `NOLOGIN` ja `PASSWORD NULL`) | Grupirollid (`GRANT app TO efti_rw`, `SET ROLE`) | — | **Paroole ei ole.** `000-extensions` tekst (vanad literaalid) jääb liquibase image'i, aga ei ole enam kehtiv mandaat; kasutajad logivad sisse oma kasutajana (`efti`, RDS-is `efti_rw`/`efti_ro`) |
 | `AUDIT_SALT` | `liquibase` (changelog property, `-DAUDIT_SALT=...`) | Isikukoodide räsimise sool `audit_log`-is | `dev-local-audit-salt-change-me-32chars` | **KRIITILINE**: kui puudub, jääb changelogisse lahendamata `${AUDIT_SALT}` literaalina ja isikukoodid räsitakse selle stringiga — kontrolli prod-is `current_setting('app.audit_salt')` ei ole `${AUDIT_SALT}` |
 | `RESQL_INTERNAL_TOKEN` | `resql` teenus (`resql.yaml` → `security.inter_service_token_env`), `edelivery` (`ResqlClient`); sama väärtus Ruuteri `constants.ini` ja `constants-xroad.ini` võtmena `RESQL_TOKEN` | Bearer-token, mida ReSql nõuab igalt päringult (`/health` on avatud). Ilma selleta ReSql `0.0.0.0` peal ei käivitu; vale väärtuse korral vastab 401. Valdaja saab käivitada suvalise salvestatud SQL-i | `dev-resql-internal-token-change-me` (`.env`) | Kolm kohta, üks väärtus: `resql-secret`, `edelivery` env ja mõlemad `constants*.ini` Secretid. SSM: `/efti/<env>/resql/internal-token`. Vahetamisel taaskäivita `resql`, `edelivery`, `ruuter` ja `ruuter-xroad` |
 | `RESQL_ARCHIVE_PASSWORD` | `resql` teenus | ReSql `archive` andmeallika parool (`resql.yaml` → `project_datasource_map`, sama muster mis `RESQL_EFTI_PASSWORD`) | `01234` | Peab kattuma `archive-database` teenuse `POSTGRES_PASSWORD`-iga (§1). **Erinev väärtus kui `RESQL_EFTI_PASSWORD`-il** — kaks eri andmebaasi, kaks eri parooli, ainult dev-is kokkulangevad `01234` mugavuse pärast |
@@ -162,34 +166,41 @@ mallina kasutatav; tootmises:
 | `TIM_INTROSPECT_RUUTER_SECRET` | `tim` (`introspection.clients[ruuter].client_secret_env`, `tim.yaml`) | Introspektsiooni-kliendi `ruuter` saladus (`required_client_auth: true`) | `dev-introspect-secret` | TIM nõuab väärtust käivitusel. Ruuteri DSL ei kutsu praegu introspektsiooni (`/jwt/userinfo` kasutab ühilduvusrežiimi), seega teist kohta, kuhu sama väärtus panna, hetkel ei ole — aga ära jäta dev-väärtust |
 | TARA CA (`SSL_CERT_FILE`) | `tim` (`/tim-ca-bundle/ca-bundle.pem`) | TARA-Mocki isesigneeritud CA usaldamine | `tim-init` kopeerib TARA-Mocki CA | **Prod (päris TARA):** sea `tim-init`-ile `SKIP_TARA_MOCK_CA=1` või jäta `tara-mock-vault` köide ära; ära sea `SSL_CERT_FILE`-i mock-bundle'ile — päris TARA sert usaldatakse vaike-CA-dega |
 
-### 3.4 `registry/` — **konfiguratsioon, mis on ühtaegu saladus ja image'i sees**
+### 3.4 `registry/` — **konfiguratsioon, mis on ühtaegu saladus ja mountitud (mitte image'is)**
 
-**Muutunud ADR-011-ga (§3 tarneviis, §4 andmebaas, §5 avatekstiline võti).** Väravate, platvormide ja asutuste register ei
-ole enam andmebaasis (registritabelid kustutati) ega tule Admin-liidese kaudu. Allikas on repos olevad
-YAML-failid `registry/{gates,platforms,authorities}/<id>.yml`; `scripts/registry-to-json.py`
-valideerib ja konverteerib need **image'i build-ajal** JSON-iks ning `registry` image'i staatiline
-nginx (port 8080, avaldatud pordita) serveerib neid ruuterile ja edelivery'le.
+**Muutunud ADR-011 täiendusega 10.11.2026 („registri andmed paigaldatakse mountiga, mitte image'isse“).** Väravate,
+platvormide ja asutuste register ei ole andmebaasis (registritabelid kustutati) ega tule Admin-liidese kaudu.
+Allikas on YAML-failid `registry/{gates,platforms,authorities,trust-anchors}`; ükski image ei sisalda neid.
+Init-konteiner/one-shot `registry-build` (image `docker/registry-build`, AINULT KOOD) loeb mountitud allikad
+(`REGISTRY_SOURCE`, vaikimisi `/registry`), valideerib need `scripts/registry-to-json.py`-ga ja kirjutab JSON-i
+`REGISTRY_OUT`-i (registri dokumendid) ja `TRUST_OUT`-i (Turvise usaldusvaade) **ühel käivitusel**; `registry` image
+(stock nginx + `nginx.conf`, port 8080, avaldatud pordita) serveerib `REGISTRY_OUT`-i ruuterile ja edelivery'le.
 
-- **Runtime-mount'i ei ole.** `registry/` ei ole enam Secret ega ConfigMap, mida konteinerisse
-  mount'ida — see on image'isse `COPY`-tud sisu (`docker/registry/Dockerfile`). Konteiner ei loe
-  käivitusel midagi; kogu valideerimine käib build-ajal ja vigane fail **kukutab image'i buildi läbi**
-  (CI jooksutab sama konverterit ka ilma Docker-buildita).
-- **Iga keskkond buildib oma image'e.** Mount'i ei ole, seega `registry/**` tuleb enne `docker build`-i
-  asendada keskkonna omaga (haru või CI samm, mis kirjutab kataloogi üle). **Sellest repos
-  CI-builditud image serveerib dev-fixture'id** (`EU-EE`, `EU-MOCK`, platvorm `mock` avatekstilise
-  võtmega `mock-secret-key`, `auth-*` testasutused) — tootmiskeskkond ei tohi seda muutmata kujul
-  kasutada.
+- **Fail-closed on käivitamisel.** Vigane fail annab `registry-build`-ilt nullist erineva koodi (logi nimetab faili
+  ja välja), midagi ei avaldata ja sõltujad ei käivitu. CI jooksutab sama konverterit ilma `--out`-ita.
+- **Üks image kõigis keskkondades.** Keskkond ei vaja oma image'i buildi. Kubernetes:
+  - registri pod: init-konteiner `registry-build`; `gates/`, `authorities/`, `trust-anchors/` **ConfigMapist**,
+    `platforms/` (avatekst-`apiKey`-d) **Secretist** (ExternalSecret, SSM); väljund `emptyDir`, mida nginx loeb
+    kirjutuskaitstult kataloogist `/usr/share/nginx/html`;
+  - Turvise pod (kui Turvist kasutatakse): init-konteiner `registry-build` ainult `gates/` + `trust-anchors/`
+    (`REGISTRY_OUT` tühi, **`platforms/` ei mountita kunagi**) → `emptyDir` kataloogi `/etc/turvis/trust`;
+    `turvis.yaml` (`docker/turvis/turvis.yaml`) ConfigMapist kataloogi `/etc/turvis/turvis.yaml`; gate'i PKCS#12 Secretist
+    `/run/secrets/turvis/own.p12`; `TURVIS_INTERNAL_TOKEN` ja `TURVIS_KEY_PASSWORD` Secretist env-i. Turvise
+    release-image'is ei ole konfiguratsiooni, võtit ega usaldusvaadet.
+  - **Nõutav jätkutöö:** `services/efti/devops` chartid tuleb vastavalt muuta (see ei ole selles repos tehtud).
+- **Dev-fixture'id.** Compose mountib repo kataloogi `./registry`, mis sisaldab dev-fixture'id (`EU-EE`, `EU-MOCK`,
+  platvorm `mock` avatekstilise võtmega `mock-secret-key`, `auth-*` testasutused) — tootmine peab andma oma
+  allikad ConfigMapist/Secretist.
 - `registry/gates/<id>.yml` `eDeliveryCert` / `tlsCert` ja `registry/platforms/<id>.yml`
   sertifikaadid on endiselt **operatiivsed andmed**, aga nüüd failina, mitte DB-veeruna.
 - **Platvormi `X-Api-Key` on AVATEKST** (`registry/platforms/<id>.yml` väli `apiKey`).
   ADR-004 "ainult SHA-256" reegel jäeti maha, sest Ruuteri avaldisemootoris ei ole
-  räsimisfunktsiooni. **Seetõttu on võtmed image'i kihtides** — ja seega image-registris, SBOM-is ja
-  trivy skaneeringutes. Runtime-mount'i ei ole (ADR-011 §3), seega saladuse hoidmise vastutus on
-  image'i buildimise ja image-registri ligipääsu juures (kes näeb image'it, näeb võtmeid);
-  ADR-011 §2 allkiri muudaks võtme **võltsimise** tuvastatavaks, aga mitte **loetamatuks**.
-  `registry` image'i porti ei tohi
+  räsimisfunktsiooni. **Võtmed ei ole enam image'i kihtides**, SBOM-is ega trivy väljundis: need on ainult
+  `platforms/` Secretis ning `registry-build` väljundis (`emptyDir`/köide). ADR-011 §2 allkiri muudaks võtme
+  **võltsimise** tuvastatavaks, aga mitte **loetamatuks**. `registry` porti ei tohi
   kunagi ingressi/reverse proxy kaudu avada.
-- Platvormi võtme rotatsioon = commit + `registry` image'i uuesti buildimine; runtime-endpoint'i ei ole.
+- Platvormi võtme rotatsioon = `platforms/` Secreti muutus + `registry-build` uuesti käivitus (pod restart);
+  image'i ei buildita, runtime-endpoint'i ei ole.
 
 ### 3.5 `edelivery` AS4 võtmehoidla (`own.p12`) — **Secret, mitte image'i sisu**
 
@@ -289,7 +300,7 @@ Pärast seda **hävita `own.key` lahtine koopia** — privaatvõti elab edasi ai
    - **Sama PEM tuleb anda igale partnervärava operaatorile**, et nad paneksid selle oma registrisse.
      Ilma selleta ei saa partner meie allkirja kontrollida ega meile krüpteeritud sõnumit saata.
    - Kui keskkonnas on loopback-testvärav (nagu dev-i `EU-MOCK`), saab see sama serdi.
-   - Pärast muutmist ehita `registry` image uuesti (vt §3.4).
+   - Pärast muutmist käivita `registry-build` uuesti (vt §3.4); image'i ei buildita.
 
 #### Kontroll pärast paigaldust
 
@@ -311,7 +322,7 @@ Partnerid kontrollivad meid **oma registris oleva serdi järgi**, seega vahetus 
 3. Samal ajal:
    - uuenda Secret (SSM → ExternalSecret);
    - uuenda oma `registry/gates/<OWN_GATE_ID>.yml` `eDeliveryCert`;
-   - ehita ja paigalda `registry` image;
+   - käivita `registry-build` uuesti (ConfigMap uuendatud; pod restart);
    - taaskäivita `edelivery`.
 4. Partnerid uuendavad oma registri.
 
@@ -338,7 +349,7 @@ Kummalgi oma parool, oma ühendusstring, oma migratsioonid (TIM ise teeb `auto_m
 Ainus `context:dev` changeset on `20260813-auth-seed.sql` (dev-kasutajad, sh Super Admin
 `60001019906`). Väravate/platvormide/asutuste seemneid andmebaasis enam ei ole — need on
 `registry/` failid (ADR-011, vt §3.4), ja **dev-fixture'id (sh `mock-secret-key`) jõuavad tootmisse
-`registry` image'i kaudu, kui `registry/` jäetakse enne buildi asendamata**.
+`registry-build` kaudu, kui tootmise ConfigMap/Secret asemel mountitakse repo `registry/`**.
 
 `DSL/Liquibase/liquibase.properties`-is on hetkel `liquibase.contexts: dev` — kui see jääb
 prod-paigaldusse muutmata, jõuavad dev-kasutajad tootmisandmebaasi. Sea prod-is

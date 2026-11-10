@@ -32,7 +32,39 @@ The charts live in `services/efti/devops` (GitLab, `https://gitlab.kemitaws.ee/s
   - No `database:` block: CronManager keeps no execution history of its own; the gate's `jobs_execution_log` (written by every `/ops` route) is the record.
   - **Open upstream gap — production posture.** Every job targets Ruuter by its in-cluster name, which resolves to a private address. CronManager's SSRF guard (`security.block_private_networks`, default `true`) refuses those, and it has no host allow-list, so `docker/cronmanager/cronmanager.yaml` sets it to `false`. With `APP_ENV`/`ENVIRONMENT`/`DEPLOY_ENV` = `production`, `staging` or `test`, CronManager **refuses to boot** with that setting (it is only a WARN in `dev`/unset). Until CronManager accepts a per-host allow-list for private targets, the chart must leave `APP_ENV` unset (accepting the WARN, and losing the strict weak-token check — so the admin token must be generated with ≥ 32 random characters regardless).
   - Not yet deployable through GitLab: `.gitlab-ci.yml` builds and scans the `cronmanager` image, but the `cronmanager` component is not in `components:` until its wrapper chart is merged in `services/efti/devops` ([devops !3](https://gitlab.kemitaws.ee/services/efti/devops/-/merge_requests/3): `charts/cronmanager`, `cronmanager-secret` from SSM `ops/archive-token` + `cronmanager/admin-token`, egress only to `ruuter:8086`, `APP_ENV: dev` for the reason above). Rollout: merge !3 → add `cronmanager` to `components:` → seed both SSM parameters → enable it in `environments/dev/release.yaml`.
-- **Registry delivery** — the gate itself no longer receives registry data over HTTP. Each deployment supplies a `registry/` folder (`gates/`, `platforms/`, `authorities/`, one YAML file per entity, certificates inline) which `scripts/registry-to-json.py` converts and validates into JSON **at image build time**; the `registry` image's static nginx then serves that JSON. It is fail-closed at the build: a malformed entry fails `docker compose build` (and CI, which runs the same converter), so nothing unvalidated can be deployed. See [`registry/README.md`](../../../registry/README.md) and [ADR-011](../../architecture/decisions/011-registries-as-signed-config.md).
+- **Registry delivery** — the gate itself no longer receives registry data over HTTP. Each deployment supplies a `registry/` source tree (`gates/`, `platforms/`, `authorities/`, `trust-anchors/`, one YAML file per entity, certificates inline) which the one-shot `registry-build` converts and validates with `scripts/registry-to-json.py` **at every start** (fail-closed: a malformed entry makes it exit non-zero, nothing is published, the dependants do not start; CI runs the same converter). No image contains registry data or a platform `apiKey` (ADR-011 amendment 2026-11-10). See [Registry](#registry) below, [`registry/README.md`](../../../registry/README.md) and [ADR-011](../../architecture/decisions/011-registries-as-signed-config.md).
+
+## Registry
+
+The `registry` image is stock nginx plus `nginx.conf`; the registry documents and the Turvis trust view are written by the code-only image `registry-build` (`docker/registry-build`, built and scanned by `.gitlab-ci.yml` as `registry-build`) from **mounted** sources: `REGISTRY_SOURCE` (default `/registry`) → `REGISTRY_OUT` (default `/out/registry`) and `TRUST_OUT` (default `/out/trust`) in one run. A deployment with its own gates, platforms and authorities therefore needs **no image build**; a registry change is a ConfigMap/Secret update plus a pod restart.
+
+Kubernetes sketch (illustrative, not chart contents):
+
+```yaml
+# registry pod
+initContainers:
+  - name: registry-build
+    image: <registry>/registry-build:<tag>
+    env: [{name: TRUST_OUT, value: ""}]          # trust view not needed here
+    volumeMounts:
+      - {name: registry-src-public,  mountPath: /registry/gates,        subPath: gates}         # ConfigMap
+      - {name: registry-src-public,  mountPath: /registry/authorities,  subPath: authorities}   # ConfigMap
+      - {name: registry-src-public,  mountPath: /registry/trust-anchors, subPath: trust-anchors} # ConfigMap
+      - {name: registry-src-platforms, mountPath: /registry/platforms}                          # Secret (ExternalSecret): plaintext apiKeys
+      - {name: registry-out, mountPath: /out/registry}
+containers:
+  - name: registry          # nginx
+    volumeMounts: [{name: registry-out, mountPath: /usr/share/nginx/html, readOnly: true}]
+# volumes: registry-out = emptyDir
+# turvis pod: init container registry-build with REGISTRY_OUT="" and only gates/ + trust-anchors/ mounted
+#   (never platforms/), TRUST_OUT -> emptyDir mounted at /etc/turvis/trust; turvis.yaml from a ConfigMap at
+#   /etc/turvis/turvis.yaml; own.p12 (/run/secrets/turvis/own.p12), TURVIS_INTERNAL_TOKEN and
+#   TURVIS_KEY_PASSWORD from Secrets. The Turvis release image holds no config, key or trust view.
+```
+
+Platform `apiKey`s stay plaintext (ADR-011 §5, compared verbatim in the DSL); they are now only in the Secret (and the `registry-data` volume / `emptyDir`), not in image layers, the SBOM or trivy output. The `registry` port stays internal.
+
+**Required follow-up (not in this repository):** the devops charts in `services/efti/devops` must be changed accordingly: add the `registry-build` image, the init containers above, and the ConfigMap/Secret (ExternalSecret) sources for the `registry` and `turvis` components. Until then the `registry` component cannot serve a registry from this repo's images.
 
 ## What's missing (intentional Phase-2 scope)
 

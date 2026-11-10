@@ -1,9 +1,10 @@
 # ADR-011: Registrid (gate'id, platvormid, asutused) allkirjastatud konfiguratsioonina, release'iga jõustuvad
 
-**Otsus (01.10.2026, täiendatud 08.10.2026 — Sten Viljus, Rainer Türner; rakendus Anton Keks):**
+**Otsus (01.10.2026, täiendatud 08.10.2026 ja 10.11.2026 — Sten Viljus, Rainer Türner; rakendus Anton Keks):**
 Gate'ide, platvormide ja volitatud asutuste register **ei ole** runtime'i REST-ressurss ega andmebaasi
 tabel. See on repos olev konfiguratsioon (`registry/`), mida muudetakse PR-i kaudu, mis
-konverteeritakse **build-ajal** JSON-iks ja mida serveeritakse staatiliselt. **Allkirjastamine
+konverteeritakse JSON-iks (algselt **build-ajal**; alates 10.11.2026 käivitamisel, vt täiendus „registri andmed
+paigaldatakse mountiga“) ja mida serveeritakse staatiliselt. **Allkirjastamine
 (§2, §8) on endiselt nõue, mida ei ole veel rakendatud** — see on selle ADR-i peamine lahtine punkt.
 
 > **Staatus: rakendatud, välja arvatud allkiri.** Algne eelnõu (01.10.2026) kirjeldas
@@ -62,6 +63,10 @@ registri üle kirjutada. Muudatus peab jõustuma **release'iga**, mis jätab jä
    runtime-mount'i ei ole, keskkonna-spetsiifiline register tähendab keskkonna-spetsiifilist
    image'it. **Fail-closed on build-ajal**: vigane fail ei lase image'it buildida. CI jooksutab
    sama konverterit (ilma `--out`-ita), seega vigane register kukub läbi ka ilma buildita.
+   **[Asendatud 10.11.2026 täiendusega „registri andmed paigaldatakse mountiga“: image'i
+   build-ajal konverteerimine, „runtime-mount'i ei ole“, „keskkonna-spetsiifiline image“ ja
+   „fail-closed build-ajal“ EI kehti. Konverter jookseb one-shot `registry-build` sammuna
+   mountitud allikatel, fail-closed on jälle käivitamisel; CI kontroll jääb.]**
 
 4. **Andmebaasis ei ole registrit.** Tabelid `gates`, `platforms`, `authorities`, nende
    read-modelid (`rm_gates`/`rm_platforms`/`rm_authorities`) ja tüübid
@@ -74,8 +79,9 @@ registri üle kirjutada. Muudatus peab jõustuma **release'iga**, mis jätab jä
    räsimisfunktsiooni** (kontrollitud jooksva engine'i vastu: ei `crypto`, `crypto.subtle`,
    `TextEncoder` ega `atob`), seega ei saa guard SHA-256-te arvutada. `registry/platforms/<id>.yml`
    sisaldab `apiKey` avatekstina ja `platforms/.guard.yml` võrdleb `X-Api-Key`-d sellega otse,
-   lubades ainult `ONLINE` platvormi. Tagajärg: **`registry/` ja sellest builditud image on
-   saladuste hoidla** — porti ei avaldata kunagi, admin-vastused eemaldavad `apiKey`-i ja
+   lubades ainult `ONLINE` platvormi. Tagajärg: **`registry/` (ja kuni 10.11.2026 ka sellest builditud image) on
+   saladuste hoidla** [alates 10.11.2026 ei ole image saladuse kandja: `platforms/` tuleb mountina
+   Secretist, vt täiendus; avatekst-võrdlus jääb] — porti ei avaldata kunagi, admin-vastused eemaldavad `apiKey`-i ja
    tagastavad tuletatud `hasApiKey`, guard eemaldab `apiKey`-i ka handlerile antavast
    `${platform}`-ist. Allkiri (§2) muudab võtme **võltsimise** tuvastatavaks, aga mitte
    **loetamatuks** — see on eraldi probleem.
@@ -101,7 +107,8 @@ registri üle kirjutada. Muudatus peab jõustuma **release'iga**, mis jätab jä
 
 10. **Turvise usaldusvaade on registrist tuletatud (täiendus 20.10.2026, #316).** `registry/` jääb
     ainsaks tõeallikaks; eraldi käsitsi hallatavat peer-/trust-faili ei ole. Turvis (A9, krüpto
-    `edelivery`-st välja) loeb ainult build-ajal genereeritud, allowlist-põhist
+    `edelivery`-st välja) loeb ainult genereeritud (alates 10.11.2026: `registry-build` sammu poolt
+    kirjutatud), allowlist-põhist
     `turvis-trust.json`-i ja **ei pääse** `registry` teenuse juurde. Üksikasjad: järgmine jaotis.
 
 ## Täiendus: Turvise usaldusvaade (A9, #316)
@@ -118,8 +125,8 @@ kohas: rotatsioon või `DISABLED` unustataks ühes kohas ja usaldusotsus lahknek
 - `registry/gates/*.yml` (§1) on **ainus** inimese muudetav peer-identiteedi, staatuse ja sertifikaadi
   allikas. Valikulised usaldusankrud (`registry/trust-anchors/*.pem`) on samuti selle puu osa.
 - Turvise konfiguratsioon on **tuletis**, mitte teine allikas: `scripts/registry-to-json.py` (§3)
-  väljastab lisaks registri JSON-ile `turvis-trust.json`-i samast puust, samas buildis, samal
-  git-revisioonil.
+  väljastab lisaks registri JSON-ile `turvis-trust.json`-i samast puust, samal käivitusel, samal
+  git-revisioonil (algselt samas buildis; vt 10.11.2026 täiendus).
 
 ### Miks Turvis ei loe `registry` teenust
 
@@ -140,7 +147,7 @@ ainult gate'i identiteeti, staatust ja sertifikaati. Seepärast:
 | Jaotis | Mõju |
 |---|---|
 | §1 allikad | Muutumatu: failid, mitte tabelid. Lisandub ainult valikuline `registry/trust-anchors/` (konverteri reegel allpool). |
-| §3 build-ajal tarne | Laieneb teise väljundiga (`turvis-trust.json`); sama konverter on endiselt valideerija. Build kukub, kui `ONLINE` partneri olemasolev `eDeliveryCert` ei parsi, on aegunud või veel kehtetu (`notBefore` tulevikus), `verified_identity` kordub, `allowed_chain_anchors` viitab olematule aliasele või väljund sisaldab allowlist'ist väljaspool olevat võtit. `eDeliveryCert` **jääb registris valikuliseks** (vt allpool). |
+| §3 build-ajal tarne | **Asendatud 10.11.2026 täiendusega „registri andmed paigaldatakse mountiga“** (konverter jookseb `registry-build` sammuna; allpool kirjeldatud „build kukub“ tähendab nüüd „`registry-build` lõpeb nullist erineva koodiga“). Algselt: laieneb teise väljundiga (`turvis-trust.json`); sama konverter on endiselt valideerija. Build kukub, kui `ONLINE` partneri olemasolev `eDeliveryCert` ei parsi, on aegunud või veel kehtetu (`notBefore` tulevikus), `verified_identity` kordub, `allowed_chain_anchors` viitab olematule aliasele või väljund sisaldab allowlist'ist väljaspool olevat võtit. `eDeliveryCert` **jääb registris valikuliseks** (vt allpool). |
 | §4 andmebaasis ei ole registrit | Muutumatu; usaldusvaade ei puuduta andmebaasi. |
 | §5 avatekst `apiKey` | Muutumatu; just see on põhjus, miks Turvis `registry` teenust ei näe. |
 | §2 allkiri, §8 manifesti hash | **Endiselt rakendamata nõuded.** Need on Phase 2 integriteedi kandidaadid, vt allpool. |
@@ -209,8 +216,9 @@ uuendamist, mitte hetkega.
 
 ### Tagajärjed
 
-- Registri muudatus nõuab nüüd **mõlema** artefakti (`registry` ja usaldusvaade) uuesti buildimist ja
-  deploy'd; `restart` ei rakenda midagi (jätkub §3).
+- ~~Registri muudatus nõuab nüüd **mõlema** artefakti (`registry` ja usaldusvaade) uuesti buildimist ja
+  deploy'd; `restart` ei rakenda midagi (jätkub §3).~~ **Asendatud 10.11.2026:** üks `registry-build`
+  käivitus kirjutab mõlemad artefaktid; image'e ei buildita (vt järgmine täiendus).
 - Sertifikaadi rotatsioon on üks commit: uus sertifikaat lisatakse samas muudatuses, vana eemaldatakse
   pärast partneri üleminekut (SPEC §7.4).
 - Üks sama sisu hash annab mõlemale poolele võrreldava `generation`-i; erinevus on alarm, mitte
@@ -226,6 +234,70 @@ valik on **lahtine**: (a) selle ADR-i §2 release-aegne allkirjastamine (+ §8 m
 (b) A3 allkirjastatud manifest. Kumbagi ei ole repos rakendatud; see on nõue, mitte praegune kontroll.
 Otsus tuleb teha enne, kui usaldusvaadet väidetakse krüptograafiliselt kaitstuks (jälgitav lahtise
 küsimusena nr 5 allpool).
+
+## Täiendus (10.11.2026): registri andmed paigaldatakse mountiga, mitte image'isse
+
+Otsus: Rainer Türner, 10.11.2026. Põhjus: §3 kohaselt jõudsid platvormide avatekst-`apiKey`-d,
+sertifikaadid ja (Turvise puhul) konfiguratsioon image'i kihtidesse ja sealt image-registrisse, SBOM-i ja
+trivy väljundisse, ning iga oma registriga deployment pidi buildima oma image'i. Uus reegel kogu gate'ile:
+**ükski image ei sisalda registri andmeid, platvormi `apiKey`-sid, sertifikaate, tokeneid, paroole ega
+keystore'e.** Image'is on kood ja mitte-salajane staatiline konfiguratsioon (`nginx.conf`, `ruuter.yaml`).
+
+### Mis muutub
+
+- **Uus image `registry-build`** (`docker/registry-build`, AINULT KOOD: python + `scripts/registry-to-json.py` +
+  `build.sh`). See jookseb one-shot sammuna: Compose'is teenus, millest sõltujad ootavad
+  `service_completed_successfully`, Kubernetes'es init-konteiner. Ta loeb **mountitud** allikaid
+  (`/registry`: `gates/`, `platforms/`, `authorities/`, `trust-anchors/`; env `REGISTRY_SOURCE`),
+  valideerib neid **sama konverteriga** ja kirjutab registri dokumendid `REGISTRY_OUT`-i (vaikimisi
+  `/out/registry`, volume `registry-data`) ning Turvise usaldusvaate `TRUST_OUT`-i (vaikimisi `/out/trust`,
+  volume `turvis-trust-data`) **ühel käivitusel**. Seetõttu on registri `health.json`-i
+  `trustViewGeneration` ja usaldusvaate `generation` automaatselt võrdsed. Avaldamine asendab failid
+  `rename`-iga, `health.json` viimasena. Tühi `REGISTRY_OUT` = ainult usaldusvaade (Turvise pod saab ainult
+  `gates/` + `trust-anchors/`, mitte kunagi `platforms/`).
+- **`registry` ja `turvis-trust` on stock nginx + ainult `nginx.conf`.** Nad mountivad `registry-data` /
+  `turvis-trust-data` kirjutuskaitstult kataloogi `/usr/share/nginx/html`. URL-id, port 8080,
+  `Cache-Control: no-store`, JSON 404 ja `health.json` on muutumatud.
+- **`turvis` kasutab Turvise release-image'it muutmata** (`${TURVIS_IMAGE:-turvis:0.1.0-alpha}`; see ei sisalda
+  enam konfiguratsiooni, usaldusvaadet ega võtmeid). Mountitud on `docker/turvis/turvis.yaml` →
+  `/etc/turvis/turvis.yaml`, `turvis-trust-data` → `/etc/turvis/trust` ja PKCS#12 →
+  `/run/secrets/turvis/own.p12` (kõik kirjutuskaitstult); `TURVIS_INTERNAL_TOKEN` ja `TURVIS_KEY_PASSWORD`
+  tulevad env-ist. `docker/turvis/Dockerfile` ja `local/registry.Dockerfile` kustutati.
+- **Registri muudatus rakendub käsuga `docker compose up -d registry-build`** (ei mingit rebuild'i; nginx
+  serveerib uued failid kohe, `edelivery` võtab need `REGISTRY_REFRESH_SECONDS` jooksul, Turvis laeb
+  usaldusvaate uuesti käsuga `docker compose kill -s HUP turvis` või restardiga). Kataloogis `local/`:
+  `docker compose --env-file gates/<g>.env up -d registry-build` (kohalik `registry-build` kooste
+  `registry/{authorities,platforms,trust-anchors}` + `local/network` kui `gates/` + selle gate'i
+  `mock-edelivery` platvorm, tuletatud `network/<GATE_ID>.yml`-ist — seda tegi varem `local/registry.Dockerfile`).
+- **Tootmine / Kubernetes.** Registri pod: init-konteiner `registry-build`, kus `gates/`, `authorities/`,
+  `trust-anchors/` tulevad ConfigMapist ja `platforms/` (avatekst-`apiKey`-d) Secretist (ExternalSecret);
+  väljund `emptyDir`, mida serveerib nginx-konteiner. Turvise pod: init-konteiner `registry-build` ainult
+  `gates/` + `trust-anchors/` (`REGISTRY_OUT` tühi) → `emptyDir`, mountitud kataloogi `/etc/turvis/trust`;
+  `turvis.yaml` ConfigMapist; `own.p12`, token ja võtme parool Secretitest. Oma registriga deployment
+  **ei vaja enam oma image'i buildi**. **Nõutav jätkutöö:** `services/efti/devops` chartid (sellest repost
+  väljas) tuleb vastavalt muuta — `registry-build` image, init-konteinerid, ConfigMap/Secret.
+
+### Mida see asendab
+
+| Jaotis / tekst | Mõju |
+|---|---|
+| §3 „konverteerimine image'i build-ajal“, „runtime-mount'i ei ole“, „keskkonna-spetsiifiline register = keskkonna-spetsiifiline image“ | **Asendatud.** Konverter jookseb `registry-build` sammuna mountitud allikatel; image on kogu keskkonnas sama. |
+| §3 „fail-closed on build-ajal“ | **Asendatud.** Valideerimine toimub (1) CI-s (muutumatu: konverter ilma `--out`-ita mõlemas CI jobis) ja (2) **igal käivitusel** `registry-build` sammus. Vigane fail annab nullist erineva väljumiskoodi, nimetab faili ja välja, **ei avalda midagi** ja sõltujad (`registry`, `turvis-trust`, `turvis`, `ruuter`, `edelivery`) ei käivitu — fail-closed on jälle käivituse, mitte buildi hetkel. |
+| Tagajärjed: „Platvormi võtmed on image'i kihtides“ | **Asendatud.** `apiKey`-d ei reisi image'i kihtides, SBOM-is, trivy väljundis ega image-hoidlas; need on ainult Secretis (ja arenduses repo `registry/platforms/`). Reegel „image ei ole saladuse kandja“ kehtib uuesti. |
+| Tagajärjed: „Registri muudatus nõuab image'i uuesti buildimist“, „`develop.watch` ei aita“ | **Asendatud.** `docker compose up -d registry-build`; image'it ei buildita. |
+| Tagajärjed: „Runtime-valideerimist ei ole“ | **Asendatud** (vt fail-closed). |
+| Turvise täiendus: „mõlema artefakti uuesti buildimine“ | **Asendatud.** Üks `registry-build` käivitus kirjutab mõlemad; `generation` ühtib automaatselt. |
+| §5 avatekst-`apiKey`, võrdlus DSL-is sõna-sõnalt | **Muutumatu.** Ruuteril ei ole räsimisfunktsiooni; muutus on ainult selles, kust võti tuleb. |
+| §1, §4, §6, §7, §9; §2 allkiri ja §8 manifesti hash | Muutumatud; §2 ja §8 on endiselt rakendamata. |
+
+### Tagajärjed
+
+- `registry` ja `turvis-trust` port 8080 jääb sisemiseks (`platforms.json` kannab endiselt avatekst-võtmeid);
+  `registry-data` volume on sama tundlik kui Secret.
+- Dev-vaikimisi kasutab Compose repo kataloogi `./registry` (arenduse fikstuurid, sh `mock-secret-key`); tootmises tuleb
+  `platforms/` anda Secretist, mitte repost.
+- Phase 1 `generation`-i kontroll ja Phase 2 (allkiri) jäävad nagu Turvise täienduses; image digest enam
+  usaldusvaadet deploymentiga ei seo — see side tuleb admission-policy või Secret/ConfigMap-i versiooni kaudu.
 
 ## Kuidas allkirja rakendada
 
@@ -270,11 +342,14 @@ Neli otsust, millest esimene määrab, kas allkirjast on üldse kasu:
   sõltuvad teenuse tervisest.
 - **Ruuter teeb rohkem tööd päringu kohta** (JSON-dokument + filter DSL-avaldisena, mitte
   indekseeritud SQL-päring). Registrid on väikesed, seega aktsepteeritav.
-- **Platvormi võtmed on image'i kihtides** (ja seega image-registris, SBOM-is, trivy
-  skaneeringutes). See on vastuolus reegliga "container image is never the carrier"
+- ~~**Platvormi võtmed on image'i kihtides** (ja seega image-registris, SBOM-is, trivy
+  skaneeringutes).~~ **Asendatud 10.11.2026:** võtmed on ainult mountitud Secretis, ükski image neid ei sisalda.
+  Algne tekst: see oli vastuolus reegliga "container image is never the carrier"
   (`identity-and-access/README.md`) — teadlik kompromiss, mida §2 allkiri ei leevenda.
-- **Registri muudatus nõuab image'i uuesti buildimist**; `develop.watch` ei aita, sest mount'i ei ole.
-- **Runtime-valideerimist ei ole** — kogu kontroll on build-ajal.
+- ~~**Registri muudatus nõuab image'i uuesti buildimist**; `develop.watch` ei aita, sest mount'i ei ole.~~
+  **Asendatud 10.11.2026:** muudatus rakendub `docker compose up -d registry-build` abil, image'it ei buildita.
+- ~~**Runtime-valideerimist ei ole** — kogu kontroll on build-ajal.~~ **Asendatud 10.11.2026:** valideerimine
+  toimub CI-s ja igal `registry-build` käivitusel.
 - **`/<tüüp>/<ID>.json` suurtähtedega annab 404.** Staatiline failiserver on tõstutundlik, aga id-d
   olid varem `CITEXT`. Seetõttu **DSL väiketähestab id enne päringut** (7 kohta), nii et `EU-EE`,
   `eu-ee` ja `Eu-Ee` käituvad ühtemoodi; dokumentides on `id` endiselt kanoonilises kujus.
@@ -286,7 +361,7 @@ Neli otsust, millest esimene määrab, kas allkirjast on üldse kasu:
 |---|---|
 | YAML + sertifikaadid eraldi PEM-failidena | YAML, sertifikaadid literaalsete plokkidena |
 | Platvormi võtmest ainult hash | **Avatekst** `apiKey` (§5) |
-| Init-konteiner laeb andmed append-only tabelitesse | Tabeleid ei ole; konverter build-ajal, nginx serveerib |
+| Init-konteiner laeb andmed append-only tabelitesse | Tabeleid ei ole; konverter build-ajal, nginx serveerib (10.11.2026: konverter `registry-build` init-konteinerina mountitud allikatel, nginx serveerib) |
 | `app` roll kaotab INSERT-õiguse | Moot — registritabeleid ei ole |
 | Kataloogist kadunud kirje → tombstone | Moot — puudumine **on** kustutamine (§7) |
 | Lugejad loevad samu tabeleid | Lugejad loevad HTTP kaudu (§8 muutus) |
@@ -300,7 +375,9 @@ Neli otsust, millest esimene määrab, kas allkirjast on üldse kasu:
 2. **Drift-tuvastus** (§8) — kus manifesti hash konstandis elab ja kes seda võrdleb.
 3. **API-võtmete väljastamine ja rotatsioon** ilma runtime-endpoint'ita: rotatsioon = commit +
    build + deploy. Kas ja millal viia võtmed registrist välja (Secret), et rotatsioon ei nõuaks
-   uut release'i ja et "image ei ole saladuse kandja" reegel taastuks?
+   uut release'i ja et "image ei ole saladuse kandja" reegel taastuks? **Osaliselt lahendatud
+   10.11.2026:** võtmed on Secretis ja image'is neid ei ole; rotatsioon = Secreti muutus +
+   `registry-build` uuesti käivitamine, ilma image'i buildita. Avatekst-võrdlus (§5) jääb.
 4. **Hotfix-release'i protsess** — lekkinud võtme või vigase kirje korral on ainus tee uus
    allkirjastatud release; vaja dokumenteeritud kiiret teed (nt kahe isiku reegel).
 5. **Turvise usaldusvaate Phase 2 integriteet** — release-aegne allkiri (§2/§8) või A3 allkirjastatud

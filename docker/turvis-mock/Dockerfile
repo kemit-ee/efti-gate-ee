@@ -1,11 +1,11 @@
 # Turvis mock (SPEC docs/specs/turvis/SPEC.md, issue #306): the Turvis contract DSL served by a
-# standalone Ruuter. DEVELOPMENT AND TEST ONLY: no real cryptography, a committed dev token, and no
-# place in a production Compose set or Helm release. It has no database and no dependency on the
+# standalone Ruuter. DEVELOPMENT AND TEST ONLY: no real cryptography and no place in a production
+# Compose set or Helm release. Its token is not in the image: constants-turvis-mock.ini (the committed dev
+# token) is mounted at /app/constants.ini (compose.yml). It has no database and no dependency on the
 # gate; every route answers from the request or a canned literal.
 FROM turnerrainer/ruuter:0.12.1-rc
 
 COPY ruuter-turvis-mock.yaml /app/ruuter.yaml
-COPY constants-turvis-mock.ini /app/constants.ini
 COPY DSL/Ruuter-turvis-mock /app/DSL
 
 # The base image ships demo projects under /app/DSL; COPY merges rather than replaces,

@@ -1,27 +1,32 @@
 # Registry documents
 
 The registry is the gate's list of peer gates, platforms and competent authorities (ADR-011). It
-is a set of static JSON files, generated from `registry/**/*.yml` when the image is built and
-served by nginx. There is no write path and no database table.
+is a set of static JSON files, generated from `registry/**/*.yml` by the one-shot `registry-build` (at every start, from
+mounted sources) and served by nginx. No image contains the data. There is no write path and no database table.
 
-`GET /<document>` · on registry (G1 :27080, G2 :28080, inside `registry:8080` = `[#REGISTRY_URL]`) · no auth · source `registry/`, `scripts/registry-to-json.py`, `docker/registry/`
+`GET /<document>` · on registry (G1 :27080, G2 :28080, inside `registry:8080` = `[#REGISTRY_URL]`) · no auth · source `registry/`, `scripts/registry-to-json.py`, `docker/registry-build/`, `docker/registry/`
 
-## How it is built
+## How it is produced
 
-1. `docker/registry/Dockerfile` stage 1 (`python:3.13-alpine`, PyYAML 6.0.2, cryptography
-   50.0.1) copies `${REGISTRY_SOURCE}/` (build arg, default `registry`) and runs
-   `python3 /registry-to-json.py --source /registry --out /srv/registry --source-revision "$SOURCE_REVISION"`.
+1. `registry-build` (`docker/registry-build`, `python:3.13-alpine`, PyYAML 6.0.2, cryptography
+   50.0.1; code only) reads the **mounted** source `/registry` (env `REGISTRY_SOURCE`) and runs
+   `registry-to-json.py --source … --out … --trust-out … --source-revision "$SOURCE_REVISION"` into a work
+   directory, then publishes the result to `REGISTRY_OUT` (default `/out/registry`, volume `registry-data`) and
+   `TRUST_OUT` (default `/out/trust`, volume `turvis-trust-data`) by rename, `health.json` last.
 2. The script validates every file (required keys, all scalars strings, `id` = file name, `status`
    enum, `countryCode`, absolute URLs, PEM shape, certificate validity, subset codes, unknown keys,
-   case-insensitive duplicate ids, shared `apiKey`) and fails the build on the first error. It
+   case-insensitive duplicate ids, shared `apiKey`) and exits non-zero on the first error: nothing is published and `registry`,
+   `turvis-trust` and `turvis` do not start (read the `registry-build` container log). It
    also builds the Turvis trust view, so a registry the view cannot represent fails too.
-3. Stage 2 (`nginx:stable-alpine`, `docker/registry/nginx.conf`) serves `/srv/registry` on port 8080.
+3. `registry` (stock `nginx:stable-alpine` + `docker/registry/nginx.conf`, no data in the image) mounts
+   `registry-data` read-only at `/usr/share/nginx/html` and serves it on port 8080.
 
-Each gate of the local network builds its own registry image with `local/registry.Dockerfile`: the
+Each gate of the local network runs its own `registry-build` (`local/compose.yaml`) over the
 repository's `authorities/`, `platforms/` and `trust-anchors/`, with `gates/` replaced by
 `local/network/` (one file per gate) and `mock-edelivery` derived from the gate's own entry. So each
-gate's registry holds every other gate's current certificate. A registry change needs an image
-rebuild; `docker compose restart registry` changes nothing.
+gate's registry holds every other gate's current certificate. A registry change applies with
+`docker compose --env-file gates/<gate>.env up -d registry-build` (no image rebuild);
+`docker compose restart registry` changes nothing.
 
 ## Documents
 
@@ -52,7 +57,7 @@ The served folder of the local G1 registry (`docker exec efti-g1-registry find /
 /usr/share/nginx/html/platforms/mock.json
 ```
 
-`turvis-trust.json` is **not** served here. It is in the separate `turvis-trust` image (below).
+`turvis-trust.json` is **not** served here. It is in the separate `turvis-trust-data` volume, served by `turvis-trust` (below).
 
 nginx adds `Cache-Control: no-store` to every answer, has `autoindex off`, and answers any unknown
 path with `404 {"error":"not found"}`. The per-entity paths are lower-case; the `id` inside keeps
@@ -230,9 +235,10 @@ Cache-Control: no-store
 ## The Turvis trust view
 
 `registry-to-json.py --trust-out <dir>` writes `turvis-trust.json` and a `health.json` for
-[Turvis](./turvis.md). `docker/turvis-trust/Dockerfile` copies only `registry/gates/` and
-`registry/trust-anchors/` into its build, so platforms, `apiKey`, `headers`, `tlsCert` and URLs
-cannot reach the view; the script re-checks the result against an allowlist.
+[Turvis](./turvis.md). The view is built from `gates/` and `trust-anchors/` only (a Turvis pod's
+`registry-build` is not even given `platforms/`), so platforms, `apiKey`, `headers`, `tlsCert` and URLs
+cannot reach the view; the script re-checks the result against an allowlist. The `turvis-trust` image is stock
+nginx; it and the real Turvis (at `/etc/turvis/trust`) mount the volume.
 
 | Field | Meaning |
 |---|---|
@@ -240,8 +246,8 @@ cannot reach the view; the script re-checks the result against an allowlist.
 | `trust_anchors[]` | `{alias, cert_pem}` from `registry/trust-anchors/<alias>.pem` (CA certificates) |
 | `parties[]` | one per gate with an `eDeliveryCert`: `party_id`, `status`, `verified_identity` (= gate id), `cert_pem`, `cert_ski`, `cert_subject_dn`, `valid_until`, `allowed_chain_anchors` |
 
-The `turvis-trust` image is not part of the local two-gate stack. The output below is from an older
-image on this machine (`efti_gate_ee-turvis-trust:latest`, built from the committed `registry/`,
+The `turvis-trust` service is not part of the local two-gate stack. The output below is from an older
+image of this machine (when the view was still baked into the image) (`efti_gate_ee-turvis-trust:latest`, built from the committed `registry/`,
 gates `EU-EE` and `EU-MOCK`), read with `docker run --rm --entrypoint sh … -c 'cat …'`:
 
 ```json
@@ -280,14 +286,14 @@ Its `health.json`:
 }
 ```
 
-The registry's own `health.json` carries the `trustViewGeneration` of the view built from the same
-revision, so the two images can be compared.
+The registry's own `health.json` carries the `trustViewGeneration` of the view written in the same
+`registry-build` run, so the two always match.
 
 ## Notes
 
 - In the committed `registry/`, gate `EU-MOCK` uses the same certificate as `EU-EE` (same
   `cert_ski`, subject `CN=G1`). The converter only prints a `WARNING: parties … share one
-  certificate` for this (`shared_certificate_warnings`); it is not a build failure.
+  certificate` for this (`shared_certificate_warnings`); it is not a `registry-build` failure.
 - Running the converter on the host failed here with `AttributeError: … has no attribute
   'not_valid_before_utc'`: the host has `cryptography` 41.0.7, the script needs 42 or newer. The
   image pins 50.0.1.

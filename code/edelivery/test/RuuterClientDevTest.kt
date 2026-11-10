@@ -19,7 +19,7 @@ class RuuterClientDevTest {
   }
 
   private val http = mockk<HttpClient>()
-  private val client = RuuterClientDev(http, URI("http://ruuter:8086"), "test-service-token")
+  private val client = RuuterClientDev(http, URI("http://ruuter:8086"), "test-service-token", "test-mock-platform-key")
   private val requestId = UUID.randomUUID()
 
   @Test fun `defaults baseUrl and internalServiceToken from Config`() {
@@ -35,6 +35,14 @@ class RuuterClientDevTest {
     every { http.send(any(), any<BodyHandler<String>>()) } returns response
   }
 
+  @Test fun `without a configured mock platform key no x-api-key is sent (the mock then denies)`() {
+    stub("<FTI010GetCmdsResponse/>")
+
+    RuuterClientDev(http, URI("http://ruuter:8086"), "test-service-token", "").getDataset("<FTI009GetCmdsRequest/>", requestId, PartyId("mock-edelivery"))
+
+    verify { http.send(match<HttpRequest> { it.headers().firstValue("x-api-key").isEmpty }, any<BodyHandler<String>>()) }
+  }
+
   @Test fun `getDataset routes mock-edelivery to the mock platform instead of Ruuter`() {
     stub("<FTI010GetCmdsResponse/>")
 
@@ -44,7 +52,7 @@ class RuuterClientDevTest {
     verify {
       http.send(match<HttpRequest> {
         it.uri().toString().endsWith("/mock-platform/v1/dataset-edelivery") &&
-          it.headers().firstValue("x-api-key").orElse("") == "mock-secret-key"
+          it.headers().firstValue("x-api-key").orElse("") == "test-mock-platform-key"
       }, any<BodyHandler<String>>())
     }
   }
@@ -66,7 +74,7 @@ class RuuterClientDevTest {
     verify {
       http.send(match<HttpRequest> {
         it.uri().toString().endsWith("/mock-platform/v1/dataset-edelivery/$requestId/follow-up") &&
-          it.headers().firstValue("x-api-key").orElse("") == "mock-secret-key"
+          it.headers().firstValue("x-api-key").orElse("") == "test-mock-platform-key"
       }, any<BodyHandler<String>>())
     }
   }

@@ -48,7 +48,7 @@ one is commissioned.
 |---|---|
 | AS4 keystore | Loaded at runtime from a mounted path, never baked into any image (PR #296, `code/.dockerignore`) |
 | Application secrets (`INTERNAL_SERVICE_TOKEN`, `ARCHIVE_OPS_TOKEN`, DB passwords, etc.) | Environment variables, the native way Kubernetes Secrets reach a container |
-| Platform API keys | Plaintext in the `registry` git repo / baked image (ADR-011 §5) — a deliberate, documented tradeoff: Ruuter's expression engine has no hash function, so the registry is treated as a secret store with no published port |
+| Platform API keys | Plaintext in the `registry` git repo and, in production, a mounted Secret; in no image since 2026-11-10 (ADR-011 §5 and amendment) — a deliberate, documented tradeoff: Ruuter's expression engine has no hash function, so the registry is treated as a secret store with no published port |
 
 ## Audit & compliance (GDPR Art. 30)
 

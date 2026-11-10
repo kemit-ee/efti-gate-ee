@@ -29,7 +29,7 @@ your machine.
 | What | Value | Used by |
 |---|---|---|
 | Internal service token | `X-Internal-Service-Token: dev-internal-service-token-change-me` | gate-internal APIs: edelivery send, `/efti/api/v1/**` |
-| Platform API key | `X-Api-Key: mock-secret-key` (platform `mock`) | `/platforms/v1/**`, `/mock-platform/v1/**` |
+| Platform API key | `X-Api-Key: mock-secret-key` (platform `mock`; `MOCK_PLATFORM_API_KEY` in `constants.ini`, a dev value, not in any image) | `/platforms/v1/**`, `/mock-platform/v1/**` |
 | X-Road client, EU01 | `X-Road-Client: DEV/GOV/70000099/testSubsystem` → `auth-xroad-test` | X-Road provider API |
 | X-Road client, EU01 + EU02 | `X-Road-Client: DEV/GOV/70000093/ants` → `auth-xroad-tm` | X-Road provider API, transport means |
 | Ops token | `Authorization: Bearer dev-archive-ops-token-change-me` | `/ops/v1/**` |
@@ -37,6 +37,8 @@ your machine.
 | Admin JWT | `POST /auth/dev-login` with `{"personalCode":"60001019906","firstName":"Super","lastName":"Admin"}` → `{"token":"eyJ…"}`; send `Authorization: Bearer <token>` (valid 60 min) | `/admin/v1/**`, `/auth/user` |
 | Test scheduler | `Authorization: Bearer dev-test-scheduler-token` | the test-scheduler's CronManager admin API |
 | PostgreSQL | user `efti`, password `01234`, database `efti` | `psql -h 127.0.0.1 -p 27032 -U efti efti` |
+| Liquibase | `LIQUIBASE_COMMAND_URL` / `_USERNAME` / `_PASSWORD` (`efti` / `01234` in Compose); `liquibase.properties` holds none | the `liquibase` container |
+| DB roles `app`, `db_archiver` | `NOLOGIN` group roles without a password | granted to the login users; nobody connects as them |
 | AS4 keystores | `own.p12`, password `changeit`, alias = gate id | edelivery ([certificates](../getting-started/certificates.md)) |
 
 The tokens Ruuter reads come from the repository's `constants.ini` and `constants-xroad.ini`; the

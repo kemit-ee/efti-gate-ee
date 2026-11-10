@@ -1,4 +1,7 @@
-# Turvis configuration of the eFTI Gate (docker/turvis/Dockerfile copies it to /etc/turvis/turvis.yaml).
+# Turvis configuration of the eFTI Gate. MOUNTED read-only at /etc/turvis/turvis.yaml (compose.yml,
+# local/compose.yaml); the Turvis release image ships no configuration, no key and no trust view. The trust
+# view at trust_view.path is written by registry-build into the turvis-trust-data volume; the PKCS#12 key is
+# mounted at /run/secrets/turvis/own.p12. In Kubernetes: this file from a ConfigMap, the key from a Secret.
 #
 # Derived from the Turvis shipping default. The wire contract is docs/specs/turvis/SPEC.md (Turvis ADR-0006).
 # Production class by default; the interim switch (Turvis ADR-0007) lets it run without the mTLS mesh, as the

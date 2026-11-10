@@ -34,7 +34,7 @@
 1. General Ruuter outage: follow [pod-crash-loop.md](pod-crash-loop.md) or
    [database-connectivity-loss.md](database-connectivity-loss.md) as appropriate.
 2. Unregistered/misconfigured authority: this is a registry change, not a hotfix — add/correct the
-   authority's `registry/authorities/<id>.yml`, commit, `docker compose up --build registry`.
+   authority's `registry/authorities/<id>.yml`, commit, `docker compose up -d registry-build`.
 3. Subset permission dispute: confirm with the authority what they expect to query vs. what their
    registry entry grants before changing anything — a permission change is a deliberate registry edit,
    not something to loosen reactively under incident pressure.

@@ -102,8 +102,8 @@ No registry lookup; see [Developer mock](../api/authorities/developer-mock.md).
 2. The platforms guard accepts the internal token plus `X-Platform-Id` on **every** `/platforms/**`
    route, not only on `consignments-xml` as its description says. The platform is then whatever
    `X-Platform-Id` names; it is not checked against the registry.
-3. The mock platform has no guard file. Each route compares `X-Api-Key` with the literal
-   `mock-secret-key`.
+3. The mock platform has no guard file. Each route compares `X-Api-Key` with
+   `[#MOCK_PLATFORM_API_KEY]` from the mounted `constants.ini` (dev value `mock-secret-key`; empty denies).
 4. Ruuter's `/services/msh` checks only the media type (`multipart/related` with
    `type="application/soap+xml"` and a boundary; else 415 or 400) and passes the bytes to
    edelivery. The AS4 signature inside the message is the credential; edelivery rejects anything a

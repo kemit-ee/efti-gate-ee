@@ -108,10 +108,10 @@ with [`GET /admin/v1/audit`](./audit.md), which lists every action.
 
 ## Registries are read-only
 
-Gates, platforms and authorities live in YAML files in `registry/` and are baked into the
-`registry` image at build time (ADR-011, `registry/README.md`). The admin API only reads them:
+Gates, platforms and authorities live in YAML files in `registry/` and are converted by `registry-build` from
+mounted sources and served by the `registry` service (ADR-011, `registry/README.md`; no image contains them). The admin API only reads them:
 `POST`, `PUT` and `DELETE` on these paths answer 405. To change an entry, edit the YAML, open a
-PR and rebuild the image. Users are the only thing an administrator can change through the API,
+PR and re-run `docker compose up -d registry-build`. Users are the only thing an administrator can change through the API,
 apart from soft-deleting a consignment.
 
 ## Common conventions

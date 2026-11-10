@@ -14,8 +14,8 @@ docker compose --env-file gates/g1.env logs --tail 50 edelivery
 | `required variable COMPOSE_PROJECT_NAME is missing a value` (or `GATE_ID`, `PORT_PREFIX`, …) | `docker compose` was run without `--env-file gates/<gate>.env`, or outside `local/` | run it in `local/` with the gate's env file |
 | `Bind for 127.0.0.1:27086 failed: port is already allocated` | another process uses the port, often another gate with the same `PORT_PREFIX` | find it with `ss -ltnp \| grep 27086`; stop it or give the gate another prefix |
 | `liquibase-seed` is `Exited (1)` and ReSql never starts | the seed failed, e.g. a changed changeset that was already applied (checksum) | `… logs liquibase-seed`; then `… down -v` and `… up -d --wait` for that gate |
-| the `registry` build fails with `no local/network/<GATE_ID>.yml` | the gate has no registry entry yet | `… run --rm keygen` ([certificates](../getting-started/certificates.md)) |
-| the `registry` build fails in `registry-to-json.py` | an entry is invalid: unknown key, id ≠ file name, expired or unparseable certificate | the build log names the file; a hand-edited file in `network/` is the usual culprit |
+| `registry-build` fails with `no local/network/<GATE_ID>.yml` | the gate has no registry entry yet | `… run --rm keygen` ([certificates](../getting-started/certificates.md)) |
+| `registry-build` fails in `registry-to-json.py` | an entry is invalid: unknown key, id ≠ file name, expired or unparseable certificate | `… logs registry-build` names the file; a hand-edited file in `network/` is the usual culprit |
 | edelivery restarts in a loop with no `partyId: …` log line | `own.p12` missing in `GATE_CERTS_DIR`, wrong `KEYSTORE_PASSWORD`, or alias ≠ gate id | check the folder; recreate the keystore with `keygen` |
 | edelivery logs a permission error on `/app/certs` | the key files are not readable for edelivery's user | `chmod 644` the files in `GATE_CERTS_DIR` (`keygen` does this) |
 | containers are killed (`Exited (137)`) | out of memory | free about 4 GB, or start one gate at a time |

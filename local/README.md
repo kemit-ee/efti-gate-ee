@@ -13,9 +13,8 @@ The full guide, with every endpoint and sample request, is the mdBook in `docs/b
 |---|---|
 | `compose.yaml` | One gate. Every gate runs this same file. |
 | `gates/<gate>.env` | Everything that differs per gate: project name, gate id, country, AS4 keystore, sample data, host port prefix. |
-| `network/<GATE_ID>.yml` | The registry entry of each gate (id, AS4 URL, certificate). Every gate's registry is built from all of them. |
+| `network/<GATE_ID>.yml` | The registry entry of each gate (id, AS4 URL, certificate). Every gate's `registry-build` mounts all of them as `gates/`. |
 | `certs/<gate>/` | Each gate's AS4 keystore (dev keys, created by `keygen`). |
-| `registry.Dockerfile` | Builds a gate's registry image from `registry/` with `gates/` replaced by `network/`. |
 | `test-scheduler.Dockerfile` | Newman plus CronManager, for scheduled test runs. |
 | `postman/` | The Postman collection (gate-agnostic), one environment per gate, and the known-issues collection. |
 
@@ -33,7 +32,7 @@ docker compose --env-file gates/g1.env run --rm newman
 docker compose --env-file gates/g2.env run --rm newman
 ```
 
-The first `up` builds edelivery, xml-mapper and the registry from source (a few minutes) and pulls
+The first `up` builds edelivery, xml-mapper and `registry-build` from source (a few minutes) and pulls
 the rest from Docker Hub. Each Newman run ends with 0 failed assertions. Run Newman after both gates
 are up, because the collection tests G1 ↔ G2.
 
@@ -94,12 +93,13 @@ Example: G3 with ports `29xxx`, no sample data.
 
    This writes `certs/g3/own.{key,crt,p12}` and `network/G3.yml`. On Linux, if your user id is not
    1000, add `-e HOST_UID=$(id -u) -e HOST_GID=$(id -g)` so the files are yours.
-3. Start it, then run `up -d --wait` on every existing gate so their registries learn the new gate:
+3. Start it, then re-run `registry-build` on every existing gate so their registries learn the new gate
+   (no image is rebuilt; `edelivery` picks the change up within `REGISTRY_REFRESH_SECONDS`):
 
    ```sh
    docker compose --env-file gates/g3.env up -d --wait
-   docker compose --env-file gates/g1.env up -d --wait
-   docker compose --env-file gates/g2.env up -d --wait
+   docker compose --env-file gates/g1.env up -d registry-build
+   docker compose --env-file gates/g2.env up -d registry-build
    ```
 
 The Postman collection expects a seeded peer, so it needs a `postman/G3.postman_environment.json`
@@ -107,8 +107,8 @@ before Newman can test the new gate.
 
 ## Rotate a gate's key
 
-Delete the gate's `own.*` files, run `keygen`, then `up -d --wait` on every gate. Until a peer's
-registry is rebuilt, AS4 between the two fails (`EBMS:0101 SIG_CRYPTO_FAIL` one way,
+Delete the gate's `own.*` files, run `keygen`, then `up -d registry-build` on every gate. Until a peer's
+registry has been republished, AS4 between the two fails (`EBMS:0101 SIG_CRYPTO_FAIL` one way,
 `EBMS:0004` the other).
 
 ## Ports
@@ -136,3 +136,15 @@ Tokens and passwords are dev values, public in the repository; see the book's
   `POST /auth/dev-login`.
 - **The ops CronManager, Turvis, the UI and monitoring.** These are in the repository's
   `compose.yml`. Call the `/ops/v1/*` jobs by hand.
+
+## Registry
+
+No image contains registry data. Per gate, the one-shot `registry-build` (the repo's `docker/registry-build`
+image) mounts `../registry/{authorities,platforms,trust-anchors}` and `network/` (as `gates/`), derives this
+gate's `mock-edelivery` platform from `network/<GATE_ID>.yml`, validates everything with
+`scripts/registry-to-json.py` and writes the documents into the volumes `registry-data` and
+`turvis-trust-data`; `registry` is stock nginx serving `registry-data`. A change in `network/` or `registry/`
+applies with `docker compose --env-file gates/<gate>.env up -d registry-build`. A bad file makes
+`registry-build` exit non-zero (its log names file and field) and the dependants do not start. The Turvis
+container (profile `turvis`) mounts `../docker/turvis/turvis.yaml`, the `turvis-trust-data` volume and the
+gate's `own.p12`; reload it after a registry change with `docker compose --env-file gates/<gate>.env kill -s HUP turvis`.

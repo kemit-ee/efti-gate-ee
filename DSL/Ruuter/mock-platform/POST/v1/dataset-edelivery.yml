@@ -19,7 +19,7 @@ check_path:
 
 check_api_key:
   switch:
-    - condition: ${incoming.headers['x-api-key'] != 'mock-secret-key'}
+    - condition: ${incoming.headers['x-api-key'] == null || incoming.headers['x-api-key'] == '' || incoming.headers['x-api-key'] != '[#MOCK_PLATFORM_API_KEY]'}
       next: unauthorized
 
 assign:

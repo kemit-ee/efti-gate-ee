@@ -11,8 +11,9 @@ CREATE EXTENSION IF NOT EXISTS "citext";
 CREATE EXTENSION IF NOT EXISTS "pg_trgm";
 CREATE EXTENSION IF NOT EXISTS "btree_gin";
 
-CREATE USER app WITH PASSWORD 'app-secret';
-CREATE USER db_archiver WITH PASSWORD 'archiver-secret';
+-- Group roles without login or password (changelog/20261110-roles-without-password.sql).
+CREATE ROLE app NOLOGIN;
+CREATE ROLE db_archiver NOLOGIN;
 
 GRANT USAGE ON SCHEMA public TO app;
 GRANT USAGE ON SCHEMA public TO db_archiver;

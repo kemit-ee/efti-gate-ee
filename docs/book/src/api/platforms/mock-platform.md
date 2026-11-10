@@ -6,9 +6,9 @@ and edelivery's dev client uses it for the AS4 platform `mock-edelivery`. It let
 dataset and follow-up requests without a real platform.
 
 `/mock-platform/**` · on ruuter (G1 `:27086`, G2 `:28086`) · `X-Api-Key: mock-secret-key`
-(hard-coded in each route; `health` has no check) · source `DSL/Ruuter/mock-platform/`
+(each route compares with `[#MOCK_PLATFORM_API_KEY]` from the mounted `constants.ini`; `health` has no check) · source `DSL/Ruuter/mock-platform/`
 
-For development only. The key `mock-secret-key` is public in the repository.
+For development only. The dev value `mock-secret-key` is public in the repository (`constants.ini`, `registry/platforms/mock.yml`); an empty or missing key denies every call, and a deployment without the mock platform sets a long random value.
 
 ## Routes
 
@@ -254,14 +254,13 @@ content-length: 4
 `mock-edelivery` has no Ruuter routes of its own. edelivery runs `RuuterClientDev` whenever
 `Config.isProd` is false (`code/edelivery/src/Launcher.kt`). For an inbound `FTI009` or `FTI025`
 addressed to `mock-edelivery`, `RuuterClientDev` calls the `dataset-edelivery` routes above with
-`x-api-key: mock-secret-key` instead of the normal gate handlers. For every other receiver it
+`x-api-key` from env `MOCK_PLATFORM_API_KEY` (dev `mock-secret-key`; no header if empty) instead of the normal gate handlers. For every other receiver it
 behaves like the production client.
 
 ## Notes
 
 - **The routes are not dev-only in the image.** `docker/ruuter/Dockerfile` copies all of
-  `DSL/Ruuter/` into the one Ruuter image, so `/mock-platform/**` with the hard-coded
-  `mock-secret-key` is served by every gate built from this repository, not only in development
+  `DSL/Ruuter/` into the one Ruuter image, so `/mock-platform/**` are served by every gate built from this repository, not only in development
   (also noted in `HANDOFF.md`). What is dev-only is the registry entry `mock` and edelivery's
   `RuuterClientDev`. A production deployment must remove the folder or block the path.
 - The mock never returns an error for a dataset, so it cannot show how the gate handles a failing

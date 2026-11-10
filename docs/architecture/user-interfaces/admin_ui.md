@@ -5,7 +5,7 @@
 - **v1.3** — [ADR-011](../decisions/011-registries-as-signed-config.md) §3/§5: the read-only registry
   screens now read the `registry` service (the `registry/**` git folder served over HTTP), not database
   tables — those were dropped. The served documents are JSON generated from the `registry/**` YAML at
-  image build time and served statically by nginx; the screens are unchanged by that, they just read a
+  start by `registry-build` (from mounted sources) and served statically by nginx; the screens are unchanged by that, they just read a
   static file server. Platform responses expose a derived `hasApiKey` boolean and never the `apiKey`
   itself, which is a plaintext secret in the registry folder.
 - **v1.2** — Gates, platforms and authorities are **read-only** in the Admin UI. The backend

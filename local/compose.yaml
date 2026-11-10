@@ -13,7 +13,8 @@
 #
 # Prebuilt images (Docker Hub): Ruuter, ReSql, TIM, Liquibase, PostgreSQL, Newman. The gate's DSL,
 # SQL and config files are mounted from the repository. Built from source: edelivery and
-# xml-mapper (Kotlin), and the registry image (it bakes registry/ plus network/ into JSON).
+# xml-mapper (Kotlin), and registry-build / registry (code and nginx config only; the registry data,
+# registry/ plus network/, is mounted and converted at start).
 #
 # Docs: local/README.md and the mdBook (docs/book, "Getting started").
 
@@ -73,6 +74,10 @@ services:
   liquibase:
     container_name: ${COMPOSE_PROJECT_NAME}-liquibase
     image: liquibase/liquibase:4.29.2
+    environment: &liquibase-connection
+      LIQUIBASE_COMMAND_URL: jdbc:postgresql://database:5432/efti
+      LIQUIBASE_COMMAND_USERNAME: efti
+      LIQUIBASE_COMMAND_PASSWORD: "01234"
     depends_on:
       database:
         condition: service_healthy
@@ -90,6 +95,7 @@ services:
   liquibase-seed:
     container_name: ${COMPOSE_PROJECT_NAME}-liquibase-seed
     image: liquibase/liquibase:4.29.2
+    environment: *liquibase-connection
     profiles: [seed]
     depends_on:
       liquibase:
@@ -132,19 +138,58 @@ services:
       retries: 20
       start_period: 10s
 
-  # Gates, platforms and authorities as static JSON (ADR-011): registry/ of the repository with
-  # gates/ replaced by network/ (every gate of the local network), plus this gate's eDelivery
-  # loopback platform mock-edelivery. Built on every `up` (a few seconds, cached), so a change in
-  # network/ reaches the gate with a plain `up -d`.
-  registry:
-    container_name: ${COMPOSE_PROJECT_NAME}-registry
-    image: efti-gate/registry:${GATE_SLUG}
+  # Registry of this gate (ADR-011, data mounted): registry-build converts and validates the mounted sources
+  # into the volumes registry-data and turvis-trust-data on every `up`; no image holds registry data.
+  #   registry/authorities, platforms, trust-anchors   the repository's (unchanged)
+  #   gates                                             local/network/ (every gate of the network)
+  #   platforms/mock-edelivery.yml                      this gate's eDelivery loopback platform: its own AS4
+  #                                                     address and certificate, from network/<GATE_ID>.yml
+  registry-build:
+    container_name: ${COMPOSE_PROJECT_NAME}-registry-build
+    image: efti-gate/registry-build:local
     pull_policy: build
     build:
       context: ..
-      dockerfile: local/registry.Dockerfile
-      args:
-        GATE_ID: ${GATE_ID:?set GATE_ID in the gate env file}
+      dockerfile: docker/registry-build/Dockerfile
+    environment:
+      GATE_ID: ${GATE_ID:?set GATE_ID in the gate env file}
+      SOURCE_REVISION: local
+      REGISTRY_SOURCE: /tmp/src
+    volumes:
+      - ../registry/authorities:/sources/authorities:ro
+      - ../registry/platforms:/sources/platforms:ro
+      - ../registry/trust-anchors:/sources/trust-anchors:ro
+      - ./network:/sources/gates:ro
+      - registry-data:/out/registry
+      - turvis-trust-data:/out/trust
+    entrypoint:
+      - sh
+      - -ec
+      - |
+        test -f "/sources/gates/$$GATE_ID.yml" || { echo "no local/network/$$GATE_ID.yml - run the keygen service of this gate first" >&2; exit 1; }
+        mkdir -p /tmp/src && cp -RL /sources/authorities /sources/platforms /sources/trust-anchors /sources/gates /tmp/src/
+        sed -e 's/^id: .*/id: mock-edelivery/' -e '/^countryCode:/d' -e 's/^eDeliveryUrl:/baseUrl:/' \
+          "/sources/gates/$$GATE_ID.yml" > /tmp/src/platforms/mock-edelivery.yml
+        echo 'headers: {}' >> /tmp/src/platforms/mock-edelivery.yml
+        exec /usr/local/bin/registry-build
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    restart: "no"
+
+  registry:
+    container_name: ${COMPOSE_PROJECT_NAME}-registry
+    image: efti-gate/registry:local
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: docker/registry/Dockerfile
+    depends_on:
+      registry-build:
+        condition: service_completed_successfully
+    volumes:
+      - registry-data:/usr/share/nginx/html:ro
     ports:
       - "127.0.0.1:${PORT_PREFIX}080:8080"
     healthcheck:
@@ -256,6 +301,8 @@ services:
       LOGGER_SERVICE_NAME: edelivery
       KEYSTORE_DIR: /app/certs
       KEYSTORE_PASSWORD: ${KEYSTORE_PASSWORD:-changeit}
+      # Dev fixture: the built-in mock platform's key (constants.ini MOCK_PLATFORM_API_KEY).
+      MOCK_PLATFORM_API_KEY: ${MOCK_PLATFORM_API_KEY:-mock-secret-key}
       # legacy (default) | shadow | turvis; set per gate in gates/<gate>.env. shadow and turvis need the
       # `turvis` profile (COMPOSE_PROFILES=seed,turvis).
       TURVIS_INTEGRATION_MODE: ${TURVIS_INTEGRATION_MODE:-legacy}
@@ -292,20 +339,19 @@ services:
   turvis:
     container_name: ${COMPOSE_PROJECT_NAME}-turvis
     profiles: ["turvis"]
-    image: efti-gate/turvis:${GATE_SLUG}
-    pull_policy: build
-    build:
-      context: ..
-      dockerfile: docker/turvis/Dockerfile
-      args:
-        TURVIS_IMAGE: ${TURVIS_IMAGE:-turvis:0.1.0-alpha}
-        GATES_DIR: local/network
-        SOURCE_REVISION: local
+    # The Turvis release image as shipped (no config, key or trust view inside): the gate config, the trust
+    # view registry-build wrote from local/network and this gate's PKCS#12 key are mounted read-only.
+    image: ${TURVIS_IMAGE:-turvis:0.1.0-alpha}
+    depends_on:
+      registry-build:
+        condition: service_completed_successfully
     environment:
       TURVIS_INTERNAL_TOKEN: *turvis-token
       TURVIS_KEY_HANDLE: ${GATE_ID}
       TURVIS_KEY_PASSWORD: ${KEYSTORE_PASSWORD:-changeit}
     volumes:
+      - ../docker/turvis/turvis.yaml:/etc/turvis/turvis.yaml:ro
+      - turvis-trust-data:/etc/turvis/trust:ro
       - ${GATE_CERTS_DIR}/own.p12:/run/secrets/turvis/own.p12:ro
     read_only: true
     cap_drop: [ALL]
@@ -575,6 +621,8 @@ networks:
 volumes:
   data:
   archive-data:
+  registry-data:
+  turvis-trust-data:
   tim-data:
   tim-jwt-key:
   test-reports:

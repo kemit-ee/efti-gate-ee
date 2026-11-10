@@ -12,7 +12,7 @@ call them. None of them needs a credential.
 | edelivery | `GET /health`, `GET /services/msh`, `GET /metrics` | no | none set |
 | xml-mapper | `GET /health`, `GET /metrics` | no | none set |
 | resql | `GET /health` | no | yes (`resql health --url …/health`) |
-| registry | `GET /health.json` | no (built at image build time) | yes (`wget --spider …/health.json`) |
+| registry | `GET /health.json` | no (written by `registry-build`) | yes (`wget --spider …/health.json`) |
 | ruuter | `GET /efti/api/v1/test/baasikontoroll` | database | no |
 | ruuter | `GET /efti/api/v1/test/lubatud`, `/test/piiratud` | TIM | no |
 
@@ -265,8 +265,8 @@ To check the database through ReSql, call `get_db_status` with the ReSql token (
 
 ## Registry
 
-`GET /health.json` is a static file written at image build time by `scripts/registry-to-json.py`.
-It proves nginx serves the documents; the counts show what the image contains.
+`GET /health.json` is a static file written by the `registry-build` run (`scripts/registry-to-json.py`) into the `registry-data` volume.
+It proves nginx serves the documents; the counts show what was published.
 
 ```bash
 curl -s -i http://127.0.0.1:27080/health.json

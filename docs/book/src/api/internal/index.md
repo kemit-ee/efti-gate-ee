@@ -15,7 +15,7 @@ One gate is one Compose project (`efti-g1`, `efti-g2` locally). The containers:
 | `edelivery` | Kotlin, `code/edelivery` | 8081 | AS4 access point: send API and MSH |
 | `xml-mapper` | Kotlin, `code/xml-mapper` | 8082 | FTI XML ↔ JSON |
 | `resql` | ReSql 0.5.1, `DSL/Resql/**`, `resql.yaml` | 8090 | named SQL over HTTP, datasources `efti` and `archive` |
-| `registry` | nginx, `docker/registry` (locally `local/registry.Dockerfile`) | 8080 | static JSON of `registry/**` |
+| `registry` | stock nginx (`docker/registry`, config only) serving the output of the `registry-build` one-shot | 8080 | static JSON of `registry/**` |
 | `database`, `archive-database` | PostgreSQL | 5432 | live and archive data |
 | `tim`, `tim-database` | TIM | 8085 | JWT issue and validation |
 | `tara-mock` | TARA mock | 8080 | dev OIDC login (not in the local stack; use `/auth/dev-login`) |

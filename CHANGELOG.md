@@ -18,6 +18,18 @@ All notable changes to the **eFTI Gate (EE)** specification corpus are documente
   - `non-functional.md` now gives the reference Service/Action (`tc1` `bdx:noprocess` / `eftiGateAction`) and the 16-byte AES key.
   - `as4_message_flow.md` names the right endpoints.
   - The book documents the key size and Turvis-mode behaviour.
+
+### Security — no credentials or registry data in images
+
+Decision: ADR-011 amendment "registry data is mounted, not baked" (2026-11-10, Rainer Türner). No image contains registry data, platform `apiKey`s, certificates, tokens, passwords or keystores any more.
+
+- **`registry-build` + mounted registry.** New code-only image `docker/registry-build` (Compose one-shot / Kubernetes init container) converts and validates the mounted `registry/` sources with `scripts/registry-to-json.py` at every start and writes the registry documents (`registry-data`) and the Turvis trust view (`turvis-trust-data`) in one run, so `trustViewGeneration` equals the view's `generation`. Fail-closed at start again (bad file: non-zero exit naming file and field, nothing published, dependants do not start); CI is unchanged. `registry` and `turvis-trust` are stock nginx plus `nginx.conf`. A registry edit applies with `docker compose up -d registry-build` (no rebuild). `local/registry.Dockerfile` is removed; `local/` assembles its per-gate source in its own `registry-build`. Production: init container with `gates/`, `authorities/`, `trust-anchors/` from a ConfigMap and `platforms/` from a Secret; the `services/efti/devops` charts still have to be changed (required follow-up). ADR-011 §3 and the "platform keys are in the image layers" consequence are superseded; §5 (plaintext key) is unchanged.
+- **Turvis.** The Turvis release image is used unchanged (it now ships no config, trust view or key); `docker/turvis/turvis.yaml`, the trust view and the PKCS#12 are mounted read-only (`docker/turvis/Dockerfile` removed).
+- **Liquibase.** `liquibase.properties` holds no url, username or password; pass `LIQUIBASE_COMMAND_URL` / `_USERNAME` / `_PASSWORD` (a Secret in production).
+- **DB roles.** `app` and `db_archiver` are `NOLOGIN` group roles without a password (`20261110-roles-without-password`); the old literals in `000-extensions` are no longer valid credentials.
+- **Mock platform key.** `DSL/Ruuter/mock-platform/**` compares against `MOCK_PLATFORM_API_KEY` from the mounted `constants.ini` (dev `mock-secret-key`, empty denies); edelivery's `RuuterClientDev` reads env `MOCK_PLATFORM_API_KEY`.
+- **Test keystore.** The test-only PKCS#12 moved out of `KeyManager.kt` into a test resource and is not in the service jar or image; the gate keystore is always the mounted `$KEYSTORE_DIR/own.p12`.
+- **turvis-mock.** Its dev token file `constants-turvis-mock.ini` is mounted at `/app/constants.ini` instead of being copied into the image.
 ## [1.0.0] — 2026-05-18
 
 First public release of the eFTI Gate (EE) specification corpus by KeMIT.

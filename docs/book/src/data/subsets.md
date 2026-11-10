@@ -67,14 +67,14 @@ subsets:
 
 | Rule | Enforced by |
 |---|---|
-| `subsets` is required and is a list | `scripts/registry-to-json.py` (build fails) |
+| `subsets` is required and is a list | `scripts/registry-to-json.py` (`registry-build` fails) |
 | every entry matches `^EU0[1-7]$`; no duplicates | same |
 | `subsets: []` means "entitled to nothing" and stays in the JSON | same |
 | the X-Road memberCode is matched against `registryCode` (`===`, string) | `DSL/Ruuter-xroad/xroad/.guard.yml` |
 | two files with the same `registryCode` deny both (`403 FORBIDDEN`) | same |
 
-A change means editing the file and rebuilding the registry image
-(`docker compose up --build registry`); there is no API to change entitlements. Because the
+A change means editing the file and re-running `registry-build`
+(`docker compose up -d registry-build`); there is no API to change entitlements. Because the
 converter accepts only `EU01`…`EU07`, no authority can be entitled to a national code.
 
 Fixtures in this repo:

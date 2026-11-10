@@ -18,11 +18,11 @@ Get `$TOKEN` with [dev-login](./auth.md#post-authdev-login).
 
 ## Where the data comes from
 
-The registries are YAML files in `registry/` (ADR-011). At image build time
+The registries are YAML files in `registry/` (ADR-011). When `registry-build` runs (at every start)
 `scripts/registry-to-json.py` validates them and writes JSON, which the `registry` container serves
 (`/gates.json`, `/gates/<id lower>.json`, and the same for `platforms` and `authorities`). There
 are no registry tables in the database and no HTTP write route. To change an entry: edit the YAML,
-open a PR, rebuild the `registry` image. See `registry/README.md`.
+open a PR, run `docker compose up -d registry-build`. See `registry/README.md`.
 
 Every `POST`, `PUT` or `DELETE` on these paths answers 405:
 

@@ -1,6 +1,6 @@
 # ADR-004: Platvormide autentimine API võtmega (`X-Api-Key`)
 
-> **Muudetud [ADR-011](011-registries-as-signed-config.md) §5-ga (08.10.2026):** platvormi võti on nüüd `registry/platforms/<id>.yml` allikas **avattekstina** (`apiKey`), sest Ruuteri avaldisemootoris ei ole räsimisfunktsiooni. SHA-256 `api_key_hash` ja `X-Api-Key` hash-võrdlus on maha jäetud; võtme väljastamise endpoint'i ei ole. `registry/` on seega **saladuste hoidla**, aga runtime-mount'i ei ole: kataloog on `registry` image'isse builditud (ADR-011 §3), seega võtmed on **image'i kihtides** — image-registris, SBOM-is ja trivy skaneeringutes — ning kaitse on võrguisolatsioon ning build- ja registri-ligipääsu kontroll.
+> **Muudetud [ADR-011](011-registries-as-signed-config.md) §5-ga (08.10.2026):** platvormi võti on nüüd `registry/platforms/<id>.yml` allikas **avattekstina** (`apiKey`), sest Ruuteri avaldisemootoris ei ole räsimisfunktsiooni. SHA-256 `api_key_hash` ja `X-Api-Key` hash-võrdlus on maha jäetud; võtme väljastamise endpoint'i ei ole. `registry/` on seega **saladuste hoidla**, aga alates 10.11.2026 (ADR-011 täiendus „registri andmed paigaldatakse mountiga“) ei ole võtmed ühegi image'i kihtides: `platforms/` mountitakse `registry-build` sammule Secretist ja võrdlus jääb avatekstiks. Kaitse on võrguisolatsioon (`registry` port ei ole avalik) ning Secreti ja registri-ligipääsu kontroll. (Kuni 10.11.2026 oli kataloog `registry` image'isse builditud ja võtmed olid image'i kihtides.)
 
 
 **Otsus (Rainer Türner, Sten Viljus, Anton Keks, 25.08.2026):**

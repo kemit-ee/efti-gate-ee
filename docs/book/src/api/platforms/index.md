@@ -23,16 +23,16 @@ What the gate calls on the platform, for both kinds, is on
 ## How a platform is registered
 
 There is no API that creates a platform. Platforms are files in the repository,
-`registry/platforms/<id>.yml`. The `registry` image is built from that folder and serves it inside
-the Compose network (`/platforms.json`, `/platforms/<id lower>.json`). To add or change a platform,
-commit the file and rebuild the `registry` image. See `registry/README.md`.
+`registry/platforms/<id>.yml`. `registry-build` reads that folder (mounted; in production `platforms/` comes from a Secret) and the
+`registry` service serves the result inside the Compose network (`/platforms.json`, `/platforms/<id lower>.json`). To add or change a platform,
+commit the file and re-run `docker compose up -d registry-build` (no image rebuild). See `registry/README.md`.
 
 | Field | Required | Type | Meaning |
 |---|---|---|---|
 | `id` | yes | string | Platform id. Must equal the file name. It is the `PlatformID` of every UIL the platform owns. |
 | `baseUrl` | yes | string | REST platforms: the base URL the gate calls (`<baseUrl>/v1/dataset/…`). AS4 platforms: the platform's AS4 endpoint (MSH URL). |
 | `headers` | no | object | Headers the gate sends **to** the platform on every REST call, e.g. the platform's own API key. `{}` for none. |
-| `apiKey` | no | string | The `X-Api-Key` the platform sends **to** the gate. Plaintext. Unique across platforms; the image build fails on a duplicate. No `apiKey` means the platform cannot use the REST upload. |
+| `apiKey` | no | string | The `X-Api-Key` the platform sends **to** the gate. Plaintext. Unique across platforms; `registry-build` fails on a duplicate. No `apiKey` means the platform cannot use the REST upload. |
 | `eDeliveryCert` | no | PEM | Public AS4 certificate. If set, the platform is an AS4 party for edelivery, and the gate sends dataset and follow-up requests to it over AS4 instead of REST. |
 | `tlsCert` | no | PEM | Public TLS certificate (AS4 transport). |
 | `status` | yes | `ONLINE` / `DISABLED` | `DISABLED` stops everything: the key no longer authenticates, dataset and follow-up requests answer "Platform Not Found", edelivery drops the party. |
@@ -50,7 +50,7 @@ apiKey: mock-secret-key
 ```
 
 ```yaml
-# platforms/mock-edelivery.yml as G1's registry image serves it (local/registry.Dockerfile) - AS4 platform
+# platforms/mock-edelivery.yml as G1's registry serves it (derived by the local `registry-build` from `network/G1.yml`) - AS4 platform
 id: mock-edelivery
 baseUrl: http://g1-edelivery:8081/services/msh
 headers: {}
@@ -79,8 +79,8 @@ Every request to `/platforms/v1/**` passes `DSL/Ruuter/platforms/.guard.yml` fir
 3. Exactly one match: accepted. The platform object (without `apiKey`) is passed to the route.
 4. No match, no header, or the registry is not reachable: `401`, and an audit row
    `platform.auth_denied` is written.
-5. More than one match: `403` `forbidden-multi-platform`. The registry build rejects shared keys,
-   so this cannot happen with a registry built from the repository.
+5. More than one match: `403` `forbidden-multi-platform`. `registry-build` rejects shared keys,
+   so this cannot happen with a registry that passed it.
 
 ```http
 HTTP/1.1 401 Unauthorized

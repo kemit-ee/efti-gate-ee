@@ -30,7 +30,7 @@
 
 ## Resolution
 1. If the peer is `DISABLED` in our registry by mistake: fix `registry/<type>/<id>.yml`, commit, and
-   `docker compose up --build registry` (takes effect for `edelivery` within `REGISTRY_REFRESH_SECONDS`).
+   `docker compose up -d registry-build` (takes effect for `edelivery` within `REGISTRY_REFRESH_SECONDS`).
 2. If it's a signature/cert mismatch: see [certificate-expiry.md](certificate-expiry.md) — coordinate the
    cert exchange with the peer rather than retrying.
 3. If it's a transient network/timeout issue on one peer: no action needed beyond waiting/retrying — AS4

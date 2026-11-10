@@ -14,8 +14,8 @@ services:
 
   # Loopback-only, for debugging. The registry holds live platform API keys, so it deliberately has
   # no public binding anywhere (compose.yml publishes nothing) — keep any manual binding on 127.0.0.1.
-  # No `develop.watch` here: the JSON is generated at image build time (ADR-011), so a registry edit
-  # needs `docker compose up --build registry`. There is no mount to sync.
+  # The sources are mounted into registry-build (compose.yml): a registry edit applies with
+  # `docker compose up -d registry-build`; no image rebuild.
   registry:
     ports:
       - "127.0.0.1:${EFTI_REGISTRY_PORT:-8080}:8080"
@@ -80,6 +80,8 @@ services:
       # Turvis: TURVIS_URL=http://turvis:8091 and `--profile turvis`; both use the same dev token below.
       - TURVIS_URL=${TURVIS_URL:-http://turvis-mock:8091}
       - TURVIS_INTERNAL_TOKEN=${TURVIS_INTERNAL_TOKEN:-dev-turvis-internal-token-change-me-32chars}
+      # Dev fixture: the built-in mock platform's key (constants.ini MOCK_PLATFORM_API_KEY, registry/platforms/mock.yml).
+      - MOCK_PLATFORM_API_KEY=${MOCK_PLATFORM_API_KEY:-mock-secret-key}
       - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5051
   xml-mapper:
     ports:

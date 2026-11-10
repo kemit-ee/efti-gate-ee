@@ -777,7 +777,7 @@ The gate's own private key is held exclusively inside Turvis (or a KMS behind it
 
 > **Status: agreed** (kemit-ee#304 merge condition 1; approved on PR #311). This section replaces the earlier separately maintained `parties.yml` design. The ADR-011 amendment recording this design is [ADR-011, "Täiendus: Turvise usaldusvaade"](../../architecture/decisions/011-registries-as-signed-config.md) (kemit-ee#316); the `registry-to-json.py` extension that emits `turvis-trust.json` is tracked in kemit-ee#315; the Phase-2 integrity mechanism (ADR-011 §2 release signing vs an A3 signed manifest) is left open.
 
-**Authoritative source.** `registry/` (ADR-011) stays the only human-edited store of peer identity, status and certificates. There is no second hand-maintained peer file. Turvis's trust configuration is **generated** from `registry/gates/*.yml` (and the optional `registry/trust-anchors/*.pem`) at build time.
+**Authoritative source.** `registry/` (ADR-011) stays the only human-edited store of peer identity, status and certificates. There is no second hand-maintained peer file. Turvis's trust configuration is **generated** from `registry/gates/*.yml` (and the optional `registry/trust-anchors/*.pem`) when `registry-build` runs (ADR-011 amendment 2026-11-10), not at image build time.
 
 **Who reads what.**
 
@@ -788,12 +788,12 @@ The gate's own private key is held exclusively inside Turvis (or a KMS behind it
 
 edelivery keeps `RegistryClient` and its 60 s refresh; nothing about routing moves. Turvis never gains network access to the `registry` service, which also serves `platforms.json` with plaintext `apiKey` values (ADR-011 §5).
 
-**Generation (build time, allowlist-based).**
+**Generation (by the `registry-build` step at start, allowlist-based; ADR-011 amendment 2026-11-10).**
 - `scripts/registry-to-json.py` (already converter and validator, ADR-011 §3) gains a second output, `turvis-trust.json`. Fields are copied by **allowlist**, never by denylist: `party_id` (the registry `id`), `status`, `verified_identity`, `cert_pem` (= `eDeliveryCert`), `cert_ski`, `cert_subject_dn`, `valid_until` (derived from the certificate), and `trust_anchors[]`.
 - Only `ONLINE` and `DISABLED` exist (the registry has no `OFFLINE`); `DISABLED` entries are kept in the view so Turvis can answer with a precise detail line instead of "unknown".
 - A gate **without** `eDeliveryCert` (optional in the registry) is **left out of the view**, exactly as edelivery leaves it out of the AS4 party map, so both sides deny it (ADR-011 amendment, "`eDeliveryCert` jääb valikuliseks"). `registry/trust-anchors/*.pem` is accepted by the converter only under that directory.
-- Build fails if: an existing `eDeliveryCert` does not parse; a certificate (gate or trust anchor) is already expired or not yet valid (`notBefore` in the future); an `allowed_chain_anchors` alias names no file in `registry/trust-anchors/`; `verified_identity` is duplicated; the output contains any key outside the allowlist (a unit test asserts `apiKey`, `headers`, `tlsCert` and URLs never appear).
-- The view is packaged as its own small static artifact (same build, same git SHA, separate image) and delivered to Turvis by image/volume, not through the apiKey-bearing `registry` image.
+- `registry-build` fails (non-zero exit, nothing published) if: an existing `eDeliveryCert` does not parse; a certificate (gate or trust anchor) is already expired or not yet valid (`notBefore` in the future); an `allowed_chain_anchors` alias names no file in `registry/trust-anchors/`; `verified_identity` is duplicated; the output contains any key outside the allowlist (a unit test asserts `apiKey`, `headers`, `tlsCert` and URLs never appear).
+- The view is its own small static artifact (written in the same `registry-build` run as the registry documents, same source revision, separate output `TRUST_OUT`) and delivered to Turvis by volume (a Kubernetes init container with only `gates/` + `trust-anchors/` mounted), not through the apiKey-bearing `registry` service. No image contains it.
 
 ```json
 {
@@ -817,7 +817,7 @@ edelivery keeps `RegistryClient` and its 60 s refresh; nothing about routing mov
 - `allowed_chain_anchors: [alias,…]` → the certificate must chain to one of those anchors (**chain of trust**, §9.4). Introduced per party when eFTI PKI governance supplies anchors.
 
 **Integrity.**
-- Phase 1: Turvis recomputes `generation` on load and refuses a file whose hash does not match. The artifact itself is bound to the deployment by image digest (provenance via the existing SBOM/trivy pipeline).
+- Phase 1: Turvis recomputes `generation` on load and refuses a file whose hash does not match. The artifact is bound to the deployment by the mounted ConfigMap/volume it is generated from (it is in no image, so there is no image digest to bind it to).
 - Phase 2: a detached signature over `generation` (ADR-011 §2 release-time signing, or the A3 signed manifest) is verified against a configured anchor before loading. This is **not implemented yet** in the repo; it is a stated requirement, not a current control.
 - On any verification or parse failure Turvis keeps the previous snapshot and answers `TRUST_STORE_UNAVAILABLE` only if no snapshot was ever loaded (fail-closed at start-up; see §7.3).
 
@@ -825,11 +825,11 @@ edelivery keeps `RegistryClient` and its 60 s refresh; nothing about routing mov
 
 ### 7.3 Reload semantics
 
-- Delivery is image- or volume-based; Turvis re-reads the artifact on change (file watch) or at `TRUST_STORE_REFRESH_SECONDS` (default 60; edelivery's `REGISTRY_REFRESH_SECONDS` default is 10).
+- Delivery is volume-based (the view is in no image); Turvis re-reads the artifact on change (file watch) or at `TRUST_STORE_REFRESH_SECONDS` (default 60; edelivery's `REGISTRY_REFRESH_SECONDS` default is 10).
 - In-flight requests finish against the snapshot they started with; the next request uses the new one. No mid-request switch.
 - **Load failure after a successful earlier load**: the current snapshot stays in use, `turvis_trust_store_load_failed_total` increments, and the divergence alert (§7.4) fires if the failure persists.
 - **Load failure with no snapshot** (first start): `/readyz` stays non-ready and crypto endpoints answer `TRUST_STORE_UNAVAILABLE`.
-- A registry edit applies only after the registry **and** trust artifacts are rebuilt and deployed (ADR-011: a restart alone applies nothing).
+- A registry edit applies after `registry-build` has been re-run (one run rewrites the registry **and** the trust view; `docker compose up -d registry-build`; no image is rebuilt), then Turvis reloads the view (`SIGHUP` or restart, or its refresh interval).
 
 ### 7.4 Consistency, revocation and divergence
 

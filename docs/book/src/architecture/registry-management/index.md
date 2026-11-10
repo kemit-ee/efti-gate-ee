@@ -5,10 +5,11 @@
 - _Initial state. Change tracking begins at v1.0.0._
 - **2026-10-08 — [ADR-011](../decisions/011-registries-as-signed-config.md): §1.1, §1.3 and §1.5 rewritten; the registries left the Admin API and the database.**
   The three registries are declared in the git folder `registry/**` (§1 sources), converted and
-  validated into JSON at **image build time** by `scripts/registry-to-json.py` and served statically by
-  nginx from the `registry` image (§3 — no application server, no `registry-sync`/ReSQL step, no runtime
-  mount, so a malformed registry fails the build instead of the container start and platform API keys
-  live in image layers). `gates`, `platforms` and `authorities`, their read models and the
+  validated into JSON by `scripts/registry-to-json.py` and served statically by nginx
+  (§3 — no application server, no `registry-sync`/ReSQL step). Since the 2026-11-10 amendment the conversion
+  runs in the one-shot `registry-build` on **mounted** sources at every start, not at image build time: a
+  malformed registry fails `registry-build` (the dependants do not start) and platform API keys are in no
+  image layer. `gates`, `platforms` and `authorities`, their read models and the
   `gate_status`/`authority_status` types were **dropped** (§4), the platform credential is **plaintext**
   in the folder, which amends ADR-004 (§5), the admin write surface for those three registries —
   including `ping` and `api-key` — is deleted (§6), and there is **no tombstone**: deleting the file
@@ -17,10 +18,10 @@
 
 > Theme-wide architectural rules. Every sub-area below — and every Acceptance Criterion (AC) it carries — must derive from or at minimum **not conflict with** the rules stated here. AC live in the corresponding sub-area files under [`docs/cfr/registry-management/`](https://github.com/kemit-ee/efti-gate-ee/blob/dev/docs/cfr/registry-management/); this document describes the *contract those AC implement*.
 
-> **`registry/**` is a secret store (ADR-011 §5), and per §3 it is baked into an image**:
-> platform entries carry a plaintext `apiKey`, and there is no runtime mount to supply it, so the keys
-> end up in the `registry` image layers (and in image storage, SBOM and trivy output). The image is
-> internal-only and its port must never be published, proxied or ingressed.
+> **`registry/**` is a secret store (ADR-011 §5), but since the 2026-11-10 amendment it is mounted, not baked**:
+> platform entries carry a plaintext `apiKey`; in production `platforms/` comes from a Secret and is mounted into
+> `registry-build`, so no image layer, image-registry copy, SBOM or trivy output holds a key. The `registry`
+> service is internal-only and its port must never be published, proxied or ingressed.
 
 **System-wide reference:** [eFTI Gate Reference Architecture](../reference-architecture.md). This document narrows the system-wide rules to the Registry Management surface.
 
@@ -43,7 +44,7 @@ The registries have **one** writer each, and no second way in:
 
 | Registry | Sole mutation path | Authorisation |
 |---|---|---|
-| `gates`, `platforms`, `authorities` | the YAML sources in the git folder `registry/**` — the only store; `scripts/registry-to-json.py` converts and validates them into JSON at image build time, and the `registry` image's static nginx serves that (`GET /<type>.json`, `GET /<type>/<id>.json`) for each consumer to filter | PR review + the release process (ADR-011 §3); the `registry` image is reachable only on the internal Compose network |
+| `gates`, `platforms`, `authorities` | the YAML sources in the git folder `registry/**` — the only store; `scripts/registry-to-json.py` converts and validates them into JSON when `registry-build` runs (at every start), and the static nginx `registry` service serves that (`GET /<type>.json`, `GET /<type>/<id>.json`) for each consumer to filter | PR review + the release process (ADR-011 §3); the `registry` service is reachable only on the internal Compose network |
 | `consignments` | admin-API write endpoints | TARA-issued JWT resolving to an active `users` row |
 | `users` | admin-API write endpoints | TARA-issued JWT resolving to an active `users` row |
 
@@ -65,7 +66,7 @@ has `SELECT, INSERT` only — no UPDATE/DELETE grants. CronManager-driven archiv
 
 `gates`, `platforms` and `authorities` have **no table at all** since ADR-011 §4 (§1.1), so nothing in this rule
 applies to them: their history is git, their concurrency control is the review process, and their only
-read path is the generated JSON served statically from the `registry` image.
+read path is the generated JSON served statically by the `registry` service (written by `registry-build`).
 
 ### 1.4 Listing scope
 

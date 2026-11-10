@@ -9,13 +9,13 @@ setup:
 
 check_api_key:
   switch:
-    - condition: ${incoming.headers['x-api-key'] != 'mock-secret-key'}
+    - condition: ${incoming.headers['x-api-key'] == null || incoming.headers['x-api-key'] == '' || incoming.headers['x-api-key'] != '[#MOCK_PLATFORM_API_KEY]'}
       next: unauthorized
 
 call_consignment:
   template: v1/dataset
   headers:
-    x-api-key: "mock-secret-key"
+    x-api-key: "[#MOCK_PLATFORM_API_KEY]"
   result: consignment_response
 
 respond:

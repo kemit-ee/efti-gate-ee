@@ -81,6 +81,11 @@ include:
         - name: registry
           image_repository: registry/images
           dockerfile: docker/registry/Dockerfile
+        # Registry build step (ADR-011 amendment "registry data is mounted, not baked"): code only, runs as
+        # the init container of `registry` (and of `turvis`, trust view only) on the mounted sources.
+        - name: registry-build
+          image_repository: registry-build/images
+          dockerfile: docker/registry-build/Dockerfile
         # Turvis trust view (ADR-011 amendment): built and scanned from the same revision as `registry`,
         # not yet deployed — nothing consumes it until the Turvis integration (#305/#308) and its
         # `turvis-trust` component in services/efti/devops exist.

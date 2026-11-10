@@ -21,10 +21,11 @@
      (`depends_on: tim-init: condition: service_completed_successfully`). If `tim-init` failed, `tim`
      never gets a trusted CA bundle or JWT signing key. Use the `tim healthcheck` subcommand, not `curl`
      (none is installed).
-   - **`registry`** — this one fails at **image build time**, not at container start (ADR-011 §3): a bad
-     `registry/**/*.yml` fails `scripts/registry-to-json.py` during `docker build`, so a running
-     container crash-looping here most likely means a stale/partial image — rebuild with
-     `docker compose up --build registry` and read the build log, not the container log.
+   - **`registry`** — nginx only serves what the one-shot **`registry-build`** published (ADR-011 amendment
+     2026-11-10). A bad `registry/**/*.yml` fails `scripts/registry-to-json.py` in `registry-build`, which exits
+     non-zero and publishes nothing, so `registry` (and `ruuter`/`edelivery` behind it) does not start. Read the
+     **`registry-build` container log** (`docker compose logs registry-build`; in Kubernetes the init container's
+     log), fix the file and re-run it with `docker compose up -d registry-build`; no image rebuild is needed.
    - **`liquibase`** — one-shot migration job; a failed changelog blocks every dependent service from
      starting (`depends_on`). Check `docker compose logs liquibase` for the specific changeset.
 4. Check resource limits — an OOM-killed container (`docker compose logs` showing `Killed`, or
