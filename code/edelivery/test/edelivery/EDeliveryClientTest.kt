@@ -28,9 +28,10 @@ class EDeliveryClientTest {
     every { onChange(capture(onChangeListener)) } returns Unit
   }
   val turvisOutbound = mockk<TurvisOutbound>(relaxed = true)
+  val turvisInbound = mockk<TurvisInbound>(relaxed = true)
   val messageGenerator = mockk<EDeliveryMessageGenerator>(relaxed = true)
   val eDeliveryClient =
-    EDeliveryClient(mockk(relaxed = true), trustStore, messageGenerator, partyRegistry, turvisOutbound, msInSec = 10L)
+    EDeliveryClient(mockk(relaxed = true), trustStore, messageGenerator, partyRegistry, turvisOutbound, turvisInbound, msInSec = 10L)
 
   val http = mockk<HttpClient>(relaxed = true).also {
     eDeliveryClient.javaClass.getDeclaredField("http").apply { isAccessible = true }.set(eDeliveryClient, it)
@@ -82,11 +83,53 @@ class EDeliveryClientTest {
 
     assertEquals(true, String(body).contains("<legacy/>"))
     verify(exactly = 0) { turvisOutbound.requestMessage(any(), any(), any()) }
+    verify(exactly = 0) { turvisInbound.verifyReceipt(any(), any(), any()) }
+  }
+
+  private fun sendInTurvisMode(answer: HttpResponse<String>): String {
+    every { turvisOutbound.authoritative } returns true
+    every { turvisOutbound.requestMessage(any(), any()) } returns OutboundMessage("<env/>".toByteArray(), ByteArray(4), "enc-1", "sig-1")
+    every { messageGenerator.messageId(any()) } returns "req-1@EU-EE"
+    every { http.send(any(), any<BodyHandler<String>>()) } returns answer
+    return eDeliveryClient.send(URI("https://example.com/services/msh"), UserMessageParams(RequestKey(PartyId("EU-FR"))), "<payload/>")
+  }
+
+  @Test fun `turvis mode has the peer's receipt verified by Turvis for exactly the sent message`() {
+    sendInTurvisMode(failedAnswer(200, "<receipt/>"))
+
+    verify { turvisInbound.verifyReceipt("<receipt/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE") }
+  }
+
+  @Test fun `a receipt Turvis does not accept is a failed send`() {
+    every { turvisInbound.verifyReceipt(any(), any(), any()) } throws InvalidReceiptException("receipt refers to another message")
+
+    val e = assertFailsWith<InvalidReceiptException> { sendInTurvisMode(failedAnswer(200, "<receipt/>")) }
+
+    assertEquals("receipt refers to another message", e.message)
+  }
+
+  @Test fun `an ebMS error signal answered with HTTP 200 is a failed send, not a delivery`() {
+    val e = assertFailsWith<InvalidReceiptException> { sendInTurvisMode(failedAnswer(200, ownFaults.soapFault(FaultReason.SIG_CRYPTO_FAIL))) }
+
+    assertEquals("peer answered with an ebMS error: EBMS:0101 - SIG_CRYPTO_FAIL", e.message)
+    verify(exactly = 0) { turvisInbound.verifyReceipt(any(), any(), any()) }
+  }
+
+  @Test fun `an empty 2xx answer is not a receipt`() {
+    every { turvisInbound.verifyReceipt(any(), any(), any()) } throws InvalidReceiptException("peer answered without a receipt")
+
+    assertFailsWith<InvalidReceiptException> { sendInTurvisMode(failedAnswer(202, "")) }
+  }
+
+  @Test fun `a multipart receipt is verified on its SOAP part only`() {
+    sendInTurvisMode(failedAnswer(200, "--b\r\nContent-Type: application/soap+xml\r\n\r\n<receipt/>\r\n--b--"))
+
+    verify { turvisInbound.verifyReceipt("<receipt/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE") }
   }
 
   @Test fun `a failed send drops the waiter instead of leaking it`() {
     val provider = mockk<AsyncResponseProvider>(relaxed = true)
-    val client = EDeliveryClient(provider, trustStore, messageGenerator, partyRegistry, turvisOutbound, msInSec = 10L)
+    val client = EDeliveryClient(provider, trustStore, messageGenerator, partyRegistry, turvisOutbound, turvisInbound, msInSec = 10L)
     every { turvisOutbound.authoritative } returns true
     every { turvisOutbound.requestMessage(any(), any()) } throws TurvisUnavailableException("down")
     val params = UserMessageParams(RequestKey(PartyId("EU-FR")))

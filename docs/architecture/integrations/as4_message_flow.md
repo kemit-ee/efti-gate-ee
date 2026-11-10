@@ -36,8 +36,8 @@ sequenceDiagram
     Gate->>Gate: Build identifierQuery XML (UIL / vehicle_plate)
     Gate->>Gate: Wrap in AS4 envelope (SOAP header: From, To, Service, Action)
     Gate->>Gate: Sign and encrypt payload (WS-Security)
-    Gate->>EDelivery: POST /services/backend (SOAP/AS4)
-    EDelivery->>RemoteEDelivery: AS4 message (over internet)
+    Gate->>EDelivery: POST /api/v1/send/<partyId> (internal, FTI XML)
+    EDelivery->>RemoteEDelivery: POST /services/msh (AS4 message, over internet)
     RemoteEDelivery->>RemoteGate: POST /services/msh (forwarded payload)
     RemoteGate->>RemoteGate: Process identifierQuery
     RemoteGate-->>RemoteEDelivery: identifierResponse XML
@@ -62,7 +62,7 @@ sequenceDiagram
     Gate->>Platform: GET /datasets/:datasetId (subset request)
     Platform-->>Gate: XML dataset
     Gate->>Gate: Build uilResponse AS4 message
-    Gate->>EDelivery: POST /services/backend (uilResponse)
+    Gate->>EDelivery: POST /api/v1/send/<partyId> (uilResponse)
     EDelivery-->>RemoteGate: AS4 response
 ```
 

@@ -5,6 +5,7 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.*
 import klite.HttpExchange
 import klite.base64Encode
+import klite.StatusCode.Companion.BadRequest
 import klite.StatusCode.Companion.InternalServerError
 import klite.StatusCode.Companion.OK
 import klite.StatusCode.Companion.ServiceUnavailable
@@ -23,7 +24,10 @@ class EDeliveryRoutesTurvisModeTest {
     every { get(PartyId("DE")) } returns sender
     every { get(PartyId("MALLORY")) } throws NoSuchElementException("unknown")
   }
-  private val keyManager = mockk<KeyManager> { every { partyId } returns PartyId("EU-EE") }
+  private val keyManager = mockk<KeyManager> {
+    every { partyId } returns PartyId("EU-EE")
+    every { acceptsReceiver(any()) } answers { firstArg<PartyId>() == PartyId("EU-EE") }
+  }
   private val handler = mockk<(MessageContext) -> String?>()
   private val messageHandlers = mockk<MessageHandlers> { every { rootTags } returns mapOf("hello" to handler) }
   private val generator = mockk<EDeliveryMessageGenerator>(relaxed = true)
@@ -228,8 +232,19 @@ class EDeliveryRoutesTurvisModeTest {
     verify(exactly = 0) { handler.invoke(any()) }
   }
 
-  @Test fun `a malformed multipart body is a parse fault and never dispatches`() {
-    every { turvis.process(any()) } throws IllegalArgumentException("Multipart body has no closing boundary")
+  @Test fun `a malformed multipart body is a 400 parse fault and never dispatches, as on the legacy path`() {
+    every { turvis.process(any()) } throws MalformedMultipartException()
+    every { generator.soapFault(any()) } returns "<fault/>"
+
+    routes.msh(exchange)
+
+    verify { generator.soapFault(FaultReason.XML_PARSE_FAIL) }
+    verify { exchange.send(BadRequest, "<fault/>", soap) }
+    verify(exactly = 0) { handler.invoke(any()) }
+  }
+
+  @Test fun `another parse failure stays a 500 parse fault`() {
+    every { turvis.process(any()) } throws IllegalArgumentException("Message has no conversation id")
     every { generator.soapFault(any()) } returns "<fault/>"
 
     routes.msh(exchange)
@@ -248,14 +263,52 @@ class EDeliveryRoutesTurvisModeTest {
     verify(exactly = 0) { handler.invoke(any()) }
   }
 
-  @Test fun `a conversation id that is not a UUID is refused before dispatch`() {
-    every { turvis.process(any()) } returns verified(conversationId = "not-a-uuid")
+  @Test fun `a conversation id that is not a UUID is accepted and echoed on the answer`() {
+    every { turvis.process(any()) } returns verified(conversationId = "conv-from-a-domibus-peer")
+    every { handler.invoke(any()) } returns "<answer/>"
+    val params = slot<UserMessageParams>()
+    every { eDeliveryClient.send(any(), capture(params), any()) } returns ""
+
+    routes.msh(exchange)
+
+    verify { exchange.send(OK, receiptBytes, soap) }
+    expect(params.captured.conversationId).toEqual("conv-from-a-domibus-peer")
+    expect(params.captured.requestKey.requestId).toEqual(internalRequestId("conv-from-a-domibus-peer"))
+  }
+
+  @Test fun `a UUID conversation id is the request id and is not repeated as a separate wire value`() {
+    every { turvis.process(any()) } returns verified()
+    every { handler.invoke(any()) } returns "<answer/>"
+    val params = slot<UserMessageParams>()
+    every { eDeliveryClient.send(any(), capture(params), any()) } returns ""
+
+    routes.msh(exchange)
+
+    expect(params.captured.conversationId).toEqual(null)
+    expect(params.captured.requestKey.requestId.toString()).toEqual(conversation)
+  }
+
+  @Test fun `a conversation id with a control character is refused before dispatch`() {
+    every { turvis.process(any()) } returns verified(conversationId = "a\u0001b")
     every { generator.soapFault(any()) } returns "<fault/>"
 
     routes.msh(exchange)
 
     verify { exchange.send(InternalServerError, "<fault/>", soap) }
     verify(exactly = 0) { handler.invoke(any()) }
+  }
+
+  @Test fun `a verified message addressed to another gate is refused with RECEIVER_MISMATCH before dispatch`() {
+    every { turvis.process(any()) } returns verified(to = "EU-LV")
+    val reason = slot<FaultReason>()
+    every { generator.soapFault(capture(reason)) } returns "<fault/>"
+
+    routes.msh(exchange)
+
+    expect(reason.captured).toEqual(FaultReason.RECEIVER_MISMATCH)
+    verify { exchange.send(InternalServerError, "<fault/>", soap) }
+    verify(exactly = 0) { handler.invoke(any()) }
+    verify(exactly = 0) { outbound.receipt(any(), any(), any()) }
   }
 
   @Test fun `a verified signer that is not a registered party is refused before dispatch`() {

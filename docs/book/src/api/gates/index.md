@@ -80,7 +80,7 @@ This is what edelivery does in `TURVIS_INTEGRATION_MODE=legacy`, the mode the lo
 | ebMS | ebMS 3.0 / AS4, SOAP 1.2 (`http://www.w3.org/2003/05/soap-envelope`) |
 | Message packaging | `multipart/related; type="application/soap+xml"`, part 1 = SOAP envelope, part 2 = attachment `Content-ID: <message>` |
 | Payload | The FTI XML, gzip-compressed (`CompressionType` = `application/gzip`, `MimeType` = `text/xml`), then encrypted |
-| Payload encryption | AES-GCM, 12-byte random IV prepended to the ciphertext, 128-bit tag. URI `http://www.w3.org/2009/xmlenc11#aes128-gcm` |
+| Payload encryption | AES-128-GCM with a 16-byte key, 12-byte random IV prepended to the ciphertext, 128-bit tag. URI `http://www.w3.org/2009/xmlenc11#aes128-gcm` |
 | Key transport | RSA-OAEP with SHA-256 and MGF1-SHA-256 (`http://www.w3.org/2009/xmlenc11#rsa-oaep`), key referenced by the receiver certificate's Subject Key Identifier |
 | Signature | RSA-SHA256 (`http://www.w3.org/2001/04/xmldsig-more#rsa-sha256`), exclusive C14N, SHA-256 digests |
 | Signed parts | `#MSG-ID` (the `eb:Messaging` header), `#BODY-ID` (the empty SOAP body), `cid:message` (the compressed payload before encryption, SwA Attachment-Content-Signature-Transform) |
@@ -94,6 +94,37 @@ On receipt, a message is accepted only if the `KeyIdentifier` (or `X509SerialNum
 `EncryptedKey` names this gate's own certificate, the key and payload decrypt, and the signature
 uses exclusive C14N, RSA-SHA256 and SHA-256 and verifies against the sender's registered
 certificate. An unexpected key or data encryption URI is only logged as a warning.
+
+### With Turvis (`TURVIS_INTEGRATION_MODE=turvis`)
+
+Turvis does the cryptography (compose profile `turvis`). The legacy in-process path above is due for
+removal once Turvis is the default. Outbound messages are unchanged on the wire. Inbound and receipts
+differ:
+
+- **Key references.** The signer and the `EncryptedKey` recipient may be named by SKI
+  `KeyIdentifier`, by `X509IssuerSerial` (issuer and serial), or by a `wsse:Reference` to a
+  `BinarySecurityToken`. The token form (`X509v3` or `X509PKIPathv1`) is Domibus's `DirectReference`,
+  the EFTI4EU reference gate setting; the legacy path answers it with `EBMS:0004`.
+- **Algorithms.** Any algorithm URI other than the ones in the table, and an AES key that is not
+  16 bytes, are refused (`ALGO_UNSUPPORTED`, `EBMS:0003`).
+- **Attachment.** It must be gzip.
+- **Signed parts.** The signature must cover `eb:Messaging`, the body and `cid:message`.
+- **Receiver.** The signed `To/PartyId` must be this gate. Any other value is refused with
+  `RECEIVER_MISMATCH` (`EBMS:0003`, *Message not addressed to this gate*).
+- **ConversationId.** It may be any string up to 255 characters without control characters (ebMS3).
+  - A canonical UUID is used as the request id.
+  - Any other value maps to a stable name-based UUID internally, and the answer repeats the peer's
+    own value.
+- **Receipt sent.** It repeats the received `ds:Reference` elements verbatim (not just three, and not
+  rebuilt). A repeat of an accepted MessageId gets the stored receipt and is not dispatched again.
+- **Receipt received.** A 2xx answer to an outbound message is a delivery only if Turvis verifies it
+  as the peer's signed receipt for exactly that message. The signer must be the peer, the receipt
+  must sign its `eb:Messaging` and body, and `RefToMessageId` must equal the sent `MessageId`.
+  - An empty answer, an ebMS `Error` signal sent with a 2xx, or a receipt that fails these checks is
+    a failed send.
+  - The failure is logged as `eDelivery receipt invalid`, with only a fingerprint of the answer.
+
+Verified against Domibus 5.2.1 in both directions, with `IssuerSerial` and with `DirectReference`.
 
 ## Two HTTP exchanges per request
 

@@ -394,11 +394,17 @@ class TurvisClient(
     try { body?.takeIf { it.isNotBlank() }?.let { jsonMapper.parse<Map<String, Any?>>(it) } } catch (e: Exception) { null }
 
   /** The five fields the contract requires must be present and non-empty; conversation and ref-to may be empty. */
+  /**
+   * A `UserMessage` routing carries every field; a `SignalMessage` (a receipt) has no party info or collaboration
+   * info, so Turvis sends those as empty strings and only `message_id` + `ref_to_message_id` are required then.
+   */
   private fun routing(m: Map<String, Any?>) = m.only("ebms_routing", "message_id", "conversation_id", "ref_to_message_id", "from_party_id", "to_party_id", "service", "action").let {
+    val refTo = m.string("ref_to_message_id")
+    val user = refTo.isNullOrEmpty()
     TurvisEbmsRouting(
-      m.string("message_id", true, nonEmpty = true)!!, m.string("conversation_id"), m.string("ref_to_message_id"),
-      m.string("from_party_id", true, nonEmpty = true)!!, m.string("to_party_id", true, nonEmpty = true)!!,
-      m.string("service", true, nonEmpty = true)!!, m.string("action", true, nonEmpty = true)!!,
+      m.string("message_id", true, nonEmpty = true)!!, m.string("conversation_id"), refTo,
+      m.string("from_party_id", true, nonEmpty = user)!!, m.string("to_party_id", true, nonEmpty = user)!!,
+      m.string("service", true, nonEmpty = user)!!, m.string("action", true, nonEmpty = user)!!,
     )
   }
 

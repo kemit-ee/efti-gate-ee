@@ -132,11 +132,17 @@ class EDeliveryRoutes(
     try {
       val inbound = turvisInbound.process(bodyBytes)
       val routing = inbound.routing
-      val conversationId = routing.conversationId?.let(UUID::fromString) ?: throw IllegalArgumentException("Message has no conversation id")
+      val conversation = routing.conversationId ?: throw IllegalArgumentException("Message has no conversation id")
+      val conversationId = internalRequestId(conversation)
+      // A peer conversation id that is not our UUID is answered with its own value (ebMS3 allows any string, S4).
+      val wireConversationId = conversation.takeIf { it != conversationId.toString() }
       currentThread().name = conversationId.toString()
 
       val receiverId = PartyId(routing.toPartyId)
-      if (receiverId != keyManager.partyId) log.warn("Unknown receiver: ${receiverId.toString().logSafe()}")
+      if (!keyManager.acceptsReceiver(receiverId)) {
+        log.warn("Unknown receiver: ${receiverId.toString().logSafe()}")
+        throw ReceiverMismatchException()
+      }
       val senderId = PartyId(inbound.signer.verifiedIdentity) // the signature's identity, never routing.fromPartyId
       val party = partyRegistry[senderId]
       e.attr("client", party.id)
@@ -186,7 +192,7 @@ class EDeliveryRoutes(
       dispatch(auditRef, mapOf("response_key" to responseKey.toString())) {
         val result = handler(MessageContext(responseKey, inbound.payloadXml))
         if (result != null)
-          eDeliveryClient.send(party.eDeliveryUrl, UserMessageParams(responseKey), result)
+          eDeliveryClient.send(party.eDeliveryUrl, UserMessageParams(responseKey, conversationId = wireConversationId), result)
       }
     } catch (ex: Exception) {
       if (recordedAndAnswered) {
@@ -208,7 +214,7 @@ class EDeliveryRoutes(
       log.error("Error when processing message via turvis: audit_ref=$auditRef reason=$reason turvis_audit_ref=$turvisAuditRef " +
         "body_sha256=${bodyBytes.sha256Hex()} body_size_bytes=${bodyBytes.size} content_type=${e.header("Content-Type")}", ex.withoutMessages())
       if (noFault) e.send(ServiceUnavailable, "", soap)
-      else e.send(InternalServerError, eDeliveryMessageGenerator.soapFault(FaultReason.of(ex)), soap)
+      else e.send(if (ex is MalformedMultipartException) BadRequest else InternalServerError, eDeliveryMessageGenerator.soapFault(FaultReason.of(ex)), soap)
     }
   }
 
@@ -275,6 +281,21 @@ class EDeliveryRoutes(
 }
 
 internal fun ByteArray.sha256Hex() = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(this))
+
+private const val MAX_CONVERSATION_ID_LENGTH = 255
+
+/**
+ * The internal request key of a peer's `ConversationId`. ebMS3 allows any string (S4): a canonical UUID is used as is;
+ * anything else maps to a stable name-based UUID, and the original is echoed on the answer (see [UserMessageParams.conversationId]).
+ * Empty, over-long or control-character ids are refused as malformed.
+ */
+internal fun internalRequestId(conversationId: String): UUID {
+  require(conversationId.isNotBlank() && conversationId.length <= MAX_CONVERSATION_ID_LENGTH && conversationId.none { it < ' ' || it == '\u007f' }) {
+    "ConversationId is empty, longer than $MAX_CONVERSATION_ID_LENGTH characters or has a control character"
+  }
+  return runCatching { UUID.fromString(conversationId) }.getOrNull()?.takeIf { it.toString().equals(conversationId, ignoreCase = true) }
+    ?: UUID.nameUUIDFromBytes("ebms-conversation:$conversationId".toByteArray())
+}
 
 /**
  * klite's own body cap setting (`BODY_LIMIT_MB`, default 10 MiB): the HTTP cap of the legacy and shadow paths and,

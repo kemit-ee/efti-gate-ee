@@ -1,0 +1,132 @@
+# Turvis configuration of the eFTI Gate (docker/turvis/Dockerfile copies it to /etc/turvis/turvis.yaml).
+#
+# Derived from the Turvis shipping default. The wire contract is docs/specs/turvis/SPEC.md (Turvis ADR-0006).
+# Production class by default; the interim switch (Turvis ADR-0007) lets it run without the mTLS mesh, as the
+# gate's other internal calls do today: the dedicated TURVIS_INTERNAL_TOKEN (>= 32 characters, not a known weak
+# value) is then the only caller check, and the service must not be reachable from outside the gate's network.
+#
+# Per-gate values come from the environment (compose.yml):
+#   TURVIS_INTERNAL_TOKEN  shared with edelivery          TURVIS_KEY_HANDLE    = OWN_GATE_ID
+#   TURVIS_KEY_PASSWORD    password of the PKCS#12 file   TURVIS_ENV           = prod (default here) | staging | dev
+#
+# Production deployments MUST override at least:
+#   env.mode                  → "prod"
+#   auth.mode                 → "mtls" (or "mtls-or-token" during migration)
+#   auth.mtls.allowed_spiffe_ids
+#   listener.tls.*
+#   keys[0].source + path/vault/kms
+#   trust_view.path
+#
+# The boot checklist (SPEC §11.3) refuses to start if any of the above
+# are left at the shipping default under env.mode in {prod, staging}.
+
+listener:
+  bind: "0.0.0.0:8091"
+  tls:
+    mode: "disabled"               # disabled | server-only | mtls
+    cert_file: null
+    key_file: null
+    client_ca_bundle: null
+  max_request_body_bytes: 56623104 # 54 MiB (base64 of 40 MiB plaintext)
+
+limits:
+  max_decrypted_bytes: 41943040          # 40 MiB
+  max_xml_depth: 100
+  max_xml_elements: 50000
+  max_xml_namespaces: 100
+  # Cap on any single XML attribute value. Protects against hostile
+  # attribute-stuffing that would otherwise fit under element / depth
+  # caps. OWASP ASVS V5 §V5.1.5.
+  max_xml_attribute_value_bytes: 1048576 # 1 MiB
+  max_json_depth: 100
+  # Cap on any single JSON string literal.
+  max_json_string_bytes: 4194304         # 4 MiB
+  xmlsec_timeout_ms: 5000
+
+auth:
+  mode: "shared-token"             # mtls | mtls-or-token | shared-token | none
+  shared_token_env: "TURVIS_INTERNAL_TOKEN"
+  mtls:
+    # Non-empty required when mode is mtls or mtls-or-token.
+    # Each entry is a full SPIFFE URI: spiffe://cluster.local/ns/<ns>/sa/<sa>
+    allowed_spiffe_ids: []
+    # RFC 3339 timestamp; required when mode is mtls-or-token.
+    # After this timestamp, token-bearer requests reject with 401 regardless
+    # of auth.mode. Prevents a "temporary" migration overlap from becoming
+    # permanent.
+    token_expiry: null
+  # Startup refuse-to-boot list for TURVIS_INTERNAL_TOKEN. Any token in this
+  # list causes immediate exit. SPEC §11.3.
+  known_weak_tokens:
+    - ""
+    - "dev-token-change-me"
+    - "changeme"
+    - "turvis-dev"
+    - "default-service-token"
+    - "turvis"
+
+keys:
+  # One or more key handles. First entry is the "default" handle used when
+  # a caller passes key_handle = "default" (dev convenience).
+  #
+  # In production, each named key maps to a distinct cryptographic identity.
+  # Example (not shipped):
+  #   - handle: "efti-gate-ee-as4"
+  #     source: "vault"
+  #     vault_handle: "kv/data/turvis/efti-gate-ee-as4@7"
+  #     algorithms: ["rsa-sha256", "rsa-oaep", "aes-128-gcm"]
+  #
+  # Dev-local default: a PKCS#12 file with a stub self-signed key.
+  # The password_env indirection means the password is NEVER in this file.
+  - handle: "EU-EE"               # overridden by TURVIS_KEY_HANDLE (the gate id)
+    source: "file"               # file | vault | kms
+    path: "/run/secrets/turvis/own.p12"   # the gate's AS4 keystore, mounted read-only
+    password_env: "TURVIS_KEY_PASSWORD"
+    algorithms: ["rsa-sha256", "rsa-oaep", "aes-128-gcm"]
+
+trust_view:
+  path: "/etc/turvis/trust/turvis-trust.json"
+  reload:
+    on_sighup: true
+    on_admin_endpoint: false
+    automatic_poll_seconds: null # null = disabled
+
+env:
+  mode: "prod"                   # dev-local | dev | staging | prod (env: TURVIS_ENV / ENVIRONMENT)
+  startup_refuse_on_weak_defaults: true
+  # Interim (ADR-0007): allow prod/staging with shared-token auth and a
+  # plaintext listener until the mTLS mesh exists. Env:
+  # TURVIS_ALLOW_INTERIM_WITHOUT_MTLS=true. Token strength rules still apply.
+  allow_interim_without_mtls: true
+
+observability:
+  log_level: "info"              # trace | debug | info | warn | error
+  log_format: "ecs-json"         # ecs-json | plain
+  metrics_bind: "127.0.0.1:9100"
+  otlp_endpoint: null            # e.g. "http://otel-collector:4317"
+  audit_log_output: "stdout"     # stdout | file | both
+  audit_log_file: null
+
+# Algorithm policy — DOCUMENTATION ONLY. Pinned to the eFTI Gate contract
+# (SPEC §6, ADR-0006).
+#
+# The code's compile-time constants in src/algorithms.rs are the authoritative
+# allow-list. This block exists so operators can see what the running instance
+# accepts without reading source. CI asserts no drift between this block and
+# the compiled constants.
+algorithms:
+  xmldsig:
+    signature:
+      - "http://www.w3.org/2001/04/xmldsig-more#rsa-sha256"
+    digest:
+      - "http://www.w3.org/2001/04/xmlenc#sha256"
+    canonicalization:
+      - "http://www.w3.org/2001/10/xml-exc-c14n#"
+    transforms:
+      - "http://www.w3.org/2001/10/xml-exc-c14n#"
+      - "http://docs.oasis-open.org/wss/oasis-wss-SwAProfile-1.1#Attachment-Content-Signature-Transform"
+  xmlenc:
+    data:
+      - "http://www.w3.org/2009/xmlenc11#aes128-gcm"
+    key_wrap:
+      - "http://www.w3.org/2009/xmlenc11#rsa-oaep"

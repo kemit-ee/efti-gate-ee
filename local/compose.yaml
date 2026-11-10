@@ -25,6 +25,7 @@ x-gate:
   internal-token: &internal-token ${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-me}
   resql-token: &resql-token ${RESQL_INTERNAL_TOKEN:-dev-resql-internal-token-change-me}
   audit-salt: &audit-salt ${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
+  turvis-token: &turvis-token ${TURVIS_INTERNAL_TOKEN:-dev-turvis-internal-token-change-me-32chars}
 
 services:
   # ------------------------------------------------------------------------------------------
@@ -255,7 +256,11 @@ services:
       LOGGER_SERVICE_NAME: edelivery
       KEYSTORE_DIR: /app/certs
       KEYSTORE_PASSWORD: ${KEYSTORE_PASSWORD:-changeit}
-      TURVIS_INTEGRATION_MODE: legacy
+      # legacy (default) | shadow | turvis; set per gate in gates/<gate>.env. shadow and turvis need the
+      # `turvis` profile (COMPOSE_PROFILES=seed,turvis).
+      TURVIS_INTEGRATION_MODE: ${TURVIS_INTEGRATION_MODE:-legacy}
+      TURVIS_URL: http://turvis:8091
+      TURVIS_INTERNAL_TOKEN: *turvis-token
     volumes:
       - ${GATE_CERTS_DIR:?set GATE_CERTS_DIR in the gate env file}:/app/certs:ro
     ports:
@@ -271,12 +276,41 @@ services:
         condition: service_healthy
       registry:
         condition: service_healthy
+      turvis:
+        condition: service_healthy
+        required: false
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:8081/health || exit 1"]
       interval: 5s
       timeout: 3s
       retries: 30
       start_period: 15s
+
+  # Turvis (docs/specs/turvis/SPEC.md): AS4 crypto for this gate's edelivery when TURVIS_INTEGRATION_MODE is
+  # shadow or turvis. Profile `turvis`. Needs the Turvis base image (turvis:0.1.0-alpha, built from the Turvis
+  # repository). Its trust view is built from local/network, the same files as this gate's registry.
+  turvis:
+    container_name: ${COMPOSE_PROJECT_NAME}-turvis
+    profiles: ["turvis"]
+    image: efti-gate/turvis:${GATE_SLUG}
+    pull_policy: build
+    build:
+      context: ..
+      dockerfile: docker/turvis/Dockerfile
+      args:
+        TURVIS_IMAGE: ${TURVIS_IMAGE:-turvis:0.1.0-alpha}
+        GATES_DIR: local/network
+        SOURCE_REVISION: local
+    environment:
+      TURVIS_INTERNAL_TOKEN: *turvis-token
+      TURVIS_KEY_HANDLE: ${GATE_ID}
+      TURVIS_KEY_PASSWORD: ${KEYSTORE_PASSWORD:-changeit}
+    volumes:
+      - ${GATE_CERTS_DIR}/own.p12:/run/secrets/turvis/own.p12:ro
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 512M
 
   xml-mapper:
     container_name: ${COMPOSE_PROJECT_NAME}-xml-mapper

@@ -37,6 +37,7 @@ enum class FaultReason(val ebmsCode: String, val category: String, val shortDesc
   AES_UNWRAP_FAIL("EBMS:0102", "PROCESSING", "DecryptionFailure", "Key unwrap failed"),
   ALGO_UNSUPPORTED("EBMS:0003", "CONTENT", "ValueInconsistent", "Algorithm not allowed"),
   // In-process path only, no Turvis code.
+  RECEIVER_MISMATCH("EBMS:0003", "CONTENT", "ValueInconsistent", "Message not addressed to this gate"),
   UNSUPPORTED_MESSAGE("EBMS:0002", "CONTENT", "FeatureNotSupported", "Unsupported message"),
   UNAVAILABLE("EBMS:0005", "COMMUNICATION", "ConnectionFailure", "Temporarily unable to process the message"),
   OTHER("EBMS:0004", "CONTENT", "Other", "Failed to process eDelivery message");
@@ -52,6 +53,7 @@ enum class FaultReason(val ebmsCode: String, val category: String, val shortDesc
     fun of(ex: Throwable): FaultReason = when (ex) {
       is TurvisRejectException -> ofTurvis(ex.rejection.effectiveReason) ?: UNAVAILABLE
       is PayloadTooLargeException -> PAYLOAD_TOO_LARGE
+      is ReceiverMismatchException -> RECEIVER_MISMATCH
       is ZipException, is EOFException -> XML_PARSE_FAIL
       is SecurityException, is XMLSignatureException, is MarshalException -> SIG_CRYPTO_FAIL
       is GeneralSecurityException -> PAYLOAD_DECRYPT_FAIL
@@ -68,6 +70,12 @@ class MalformedMultipartException : IllegalArgumentException("Malformed multipar
 
 /** A decompressed payload over the size limit; ordered before [IllegalArgumentException] in [FaultReason.of]. */
 class PayloadTooLargeException(message: String) : IllegalArgumentException(message)
+
+/** The verified `To/PartyId` is not this gate (S9); ordered before [IllegalArgumentException] in [FaultReason.of]. */
+class ReceiverMismatchException : IllegalArgumentException("Message not addressed to this gate")
+
+/** A peer's answer to our outbound message is not a valid receipt for it: not delivered, the caller sees a failed send. */
+class InvalidReceiptException(message: String, cause: Throwable? = null) : java.io.IOException(message, cause)
 
 /**
  * A copy of [this] for the log that keeps the class names and stack frames but none of the messages, which

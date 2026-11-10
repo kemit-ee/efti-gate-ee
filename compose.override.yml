@@ -65,6 +65,9 @@ services:
         - action: sync+restart
           path: ./DSL/Ruuter-turvis-mock
           target: /app/DSL
+  turvis:
+    environment:
+      - TURVIS_INTERNAL_TOKEN=${TURVIS_INTERNAL_TOKEN:-dev-turvis-internal-token-change-me-32chars}
   edelivery:
     ports:
       - 8081:8081
@@ -73,9 +76,10 @@ services:
       - RESQL_INTERNAL_TOKEN=${RESQL_INTERNAL_TOKEN:-dev-resql-internal-token-change-me}
       - INTERNAL_SERVICE_TOKEN=${INTERNAL_SERVICE_TOKEN:-dev-internal-service-token-change-me}
       # Dev/CI default target of the Turvis calls: the turvis-mock (start it with `docker compose up turvis-mock`
-      # before switching TURVIS_INTEGRATION_MODE to shadow or turvis). The default mode stays legacy.
+      # before switching TURVIS_INTEGRATION_MODE to shadow or turvis). The default mode stays legacy. For the real
+      # Turvis: TURVIS_URL=http://turvis:8091 and `--profile turvis`; both use the same dev token below.
       - TURVIS_URL=${TURVIS_URL:-http://turvis-mock:8091}
-      - TURVIS_INTERNAL_TOKEN=${TURVIS_INTERNAL_TOKEN:-dev-turvis-mock-token}
+      - TURVIS_INTERNAL_TOKEN=${TURVIS_INTERNAL_TOKEN:-dev-turvis-internal-token-change-me-32chars}
       - JAVA_TOOL_OPTIONS=-agentlib:jdwp=transport=dt_socket,server=y,suspend=n,address=*:5051
   xml-mapper:
     ports:

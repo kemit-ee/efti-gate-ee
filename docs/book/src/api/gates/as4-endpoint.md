@@ -36,9 +36,9 @@ What edelivery reads from the envelope (`MessageHeader.kt`):
 | Element | Use |
 |---|---|
 | `UserMessage/PartyInfo/From/PartyId` | The sender. Must be a party in the registry, its `eDeliveryCert` verifies the signature, and the answer goes to its `eDeliveryUrl`. |
-| `UserMessage/PartyInfo/To/PartyId` | Should be the own gate id. A different value is only logged (`Unknown receiver`). |
+| `UserMessage/PartyInfo/To/PartyId` | Should be the own gate id. A different value is only logged (`Unknown receiver`); in Turvis mode it is refused (`RECEIVER_MISMATCH`). |
 | `UserMessage/MessageInfo/MessageId` | Copied into the receipt's `RefToMessageId`. |
-| `UserMessage/CollaborationInfo/ConversationId` | Must be a UUID. Becomes the request id of the handler call and the `ConversationId` of the answer. |
+| `UserMessage/CollaborationInfo/ConversationId` | Must be a UUID (legacy). Becomes the request id of the handler call and the `ConversationId` of the answer. In Turvis mode any string up to 255 characters is accepted; a non-UUID maps to a name-based UUID internally and is echoed on the answer. |
 | `EncryptedKey/KeyInfo/SecurityTokenReference/KeyIdentifier` or `X509Data/X509IssuerSerial/X509SerialNumber` | Must name the own certificate (SKI or serial number). |
 | `EncryptedKey/CipherValue` | The RSA-OAEP-wrapped AES key. |
 | `EncryptedKey/EncryptionMethod/@Algorithm`, `EncryptedData/EncryptionMethod/@Algorithm` | Expected `xmlenc11#rsa-oaep` and `xmlenc11#aes128-gcm`; anything else is logged as a warning, decryption is still attempted with the same algorithms. |
@@ -102,6 +102,7 @@ edelivery never sends the exception text to the peer. It maps the exception to a
 | `PAYLOAD_DECRYPT_FAIL` | `EBMS:0102` | PROCESSING / DecryptionFailure | Payload decryption failed | RSA or AES-GCM decryption fails (e.g. encrypted for another key) |
 | `PAYLOAD_TOO_LARGE` | `EBMS:0003` | CONTENT / ValueInconsistent | Oversize payload | Decompressed payload over 10 MiB |
 | `UNSUPPORTED_MESSAGE` | `EBMS:0002` | CONTENT / FeatureNotSupported | Unsupported message | Root element of the payload has no handler |
+| `RECEIVER_MISMATCH` | `EBMS:0003` | CONTENT / ValueInconsistent | Message not addressed to this gate | Turvis mode: the signed `To/PartyId` is not this gate |
 | `UNAVAILABLE` | `EBMS:0005` | COMMUNICATION / ConnectionFailure | Temporarily unable to process the message | I/O error or timeout before the receipt |
 | `OTHER` | `EBMS:0004` | CONTENT / Other | Failed to process eDelivery message | Anything else, e.g. a sender that is not in the registry |
 

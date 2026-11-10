@@ -4,6 +4,20 @@ All notable changes to the **eFTI Gate (EE)** specification corpus are documente
 
 ## [Unreleased]
 
+### Fixed — AS4 interoperability (Domibus 5.2.1 / EFTI4EU reference)
+
+- **AES key size.** Outbound session keys are AES-128 (16 bytes), matching the `aes128-gcm` URI. They were 32 bytes before, which strict peers cannot decrypt.
+- **Real Turvis service.** Behind compose profile `turvis` (`TURVIS_INTEGRATION_MODE=turvis`). Inbound it accepts SKI, IssuerSerial and `DirectReference` (BinarySecurityToken) key references. Legacy rejects `DirectReference`, the EFTI4EU reference setting, with `EBMS:0004`.
+- **Turvis mode:**
+  - The peer's receipt is verified for the sent `MessageId`. An empty answer, an ebMS `Error` sent with a 2xx, or an invalid receipt is a failed send.
+  - A wrong signed `To/PartyId` is refused with the new `RECEIVER_MISMATCH` (`EBMS:0003`).
+  - A non-UUID `ConversationId` is accepted and echoed on the answer.
+
+  See `docs/specs/turvis/SPEC.md` §13.13.
+- **Docs:**
+  - `non-functional.md` now gives the reference Service/Action (`tc1` `bdx:noprocess` / `eftiGateAction`) and the 16-byte AES key.
+  - `as4_message_flow.md` names the right endpoints.
+  - The book documents the key size and Turvis-mode behaviour.
 ## [1.0.0] — 2026-05-18
 
 First public release of the eFTI Gate (EE) specification corpus by KeMIT.

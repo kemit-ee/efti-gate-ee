@@ -31,6 +31,7 @@ class SoapFaultReasonsTest {
       ZipException("Not in GZIP format") to FaultReason.XML_PARSE_FAIL,
       EOFException("Unexpected end of ZLIB input stream") to FaultReason.XML_PARSE_FAIL,
       PayloadTooLargeException("too large") to FaultReason.PAYLOAD_TOO_LARGE,
+      ReceiverMismatchException() to FaultReason.RECEIVER_MISMATCH,
       IOException("down") to FaultReason.UNAVAILABLE,
       TimeoutException() to FaultReason.UNAVAILABLE,
     )

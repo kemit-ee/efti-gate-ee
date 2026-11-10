@@ -46,7 +46,7 @@ A **separate compose service** (`turvis-mock`, container `efti_turvis_mock`), mi
 ```sh
 docker compose up --build -d turvis-mock          # health: curl http://127.0.0.1:8091/turvis/health/ready
 curl -X POST http://127.0.0.1:8091/turvis/v1/signatures/xmldsig \
-  -H 'content-type: application/json' -H 'x-internal-service-token: dev-turvis-mock-token' \
+  -H 'content-type: application/json' -H 'x-internal-service-token: dev-turvis-internal-token-change-me-32chars' \
   -d '{"soap_xml_b64":"PHg+","sign_xpaths":["//eb:Messaging"],"sign_cid_refs":[],"key_handle":"EU-EE","return_fields":["signatures"]}'
 ```
 

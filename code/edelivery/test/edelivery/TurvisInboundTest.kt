@@ -169,7 +169,7 @@ class TurvisInboundTest {
   }
 
   @Test fun `malformed multipart never reaches Turvis`() {
-    expect { inbound().process("not multipart".toByteArray()) }.toThrow<IllegalArgumentException>()
+    expect { inbound().process("not multipart".toByteArray()) }.toThrow<MalformedMultipartException>()
     expect { inbound().process("--b1\r\nX: 1\r\n\r\nonly one\r\n--b1--\r\n".toByteArray()) }.toThrow<IllegalArgumentException>()
     expect { inbound().process("--b1\r\n\r\na\r\n--b1\r\n\r\nb\r\n--b1\r\n\r\nc\r\n--b1--\r\n".toByteArray()) }.toThrow<IllegalArgumentException>()
 
@@ -205,5 +205,59 @@ class TurvisInboundTest {
     stub(decrypt = TurvisResult.Accept(decryptResponse.copy(decryptedAttachmentB64 = mid.base64Encode())))
 
     expect(inbound().process(message()).payloadXml.length).toEqual(11 * 1024 * 1024)
+  }
+
+  private fun receiptVerify(identity: String = "EU-FR", refTo: String? = "req-1@EU-EE", xpaths: List<String> = TurvisInbound.REQUIRED_SIGNED_XPATHS) =
+    TurvisResult.Accept(TurvisVerifyResponse("ver-r", signer(identity), xpaths, null, null, TurvisEbmsRouting("r-1@fr", null, refTo, "", "", "", "")))
+
+  private fun stubReceipt(result: TurvisResult<TurvisVerifyResponse>) {
+    every { client.verify(capture(verifySoap), capture(verifyAttachments), any(), any(), capture(verifyFields), captureNullable(verifyClaimed), any(), any()) } returns result
+  }
+
+  @Test fun `a receipt is verified by Turvis against the claimed peer with no attachment`() {
+    stubReceipt(receiptVerify())
+
+    expect(inbound().verifyReceipt("<receipt/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE")).toEqual("ver-r")
+
+    expect(verifySoap.captured.base64Decode().decodeToString()).toEqual("<receipt/>")
+    expect(verifyAttachments.captured).toBeEmpty()
+    expect(verifyClaimed.captured).toEqual("EU-FR")
+    expect(verifyFields.captured).toEqual(TurvisInbound.RECEIPT_FIELDS)
+  }
+
+  @Test fun `a receipt for another message is refused`() {
+    stubReceipt(receiptVerify(refTo = "other@EU-EE"))
+    assertFailsWith<InvalidReceiptException> { inbound().verifyReceipt("<r/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE") }
+  }
+
+  @Test fun `a receipt without a RefToMessageId is refused`() {
+    stubReceipt(receiptVerify(refTo = null))
+    assertFailsWith<InvalidReceiptException> { inbound().verifyReceipt("<r/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE") }
+  }
+
+  @Test fun `a receipt signed by another party is refused`() {
+    stubReceipt(receiptVerify(identity = "EU-DE"))
+    assertFailsWith<InvalidReceiptException> { inbound().verifyReceipt("<r/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE") }
+  }
+
+  @Test fun `a receipt whose signature does not cover eb Messaging and the body is refused`() {
+    stubReceipt(receiptVerify(xpaths = listOf("//env:Body")))
+    assertFailsWith<InvalidReceiptException> { inbound().verifyReceipt("<r/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE") }
+  }
+
+  @Test fun `a receipt Turvis rejects is an invalid receipt`() {
+    stubReceipt(reject("verifications", "SIG_CRYPTO_FAIL"))
+    assertFailsWith<InvalidReceiptException> { inbound().verifyReceipt("<r/>".toByteArray(), PartyId("EU-FR"), "req-1@EU-EE") }
+  }
+
+  @Test fun `an empty answer is not a receipt and Turvis is not called`() {
+    assertFailsWith<InvalidReceiptException> { inbound().verifyReceipt(ByteArray(0), PartyId("EU-FR"), "req-1@EU-EE") }
+    verify(exactly = 0) { client.verify(any(), any(), any(), any(), any(), any(), any(), any()) }
+  }
+
+  @Test fun `a user message with signal-shaped routing (no party info) is refused`() {
+    stub(verify = TurvisResult.Accept(TurvisVerifyResponse("ver-1", signer(), TurvisInbound.REQUIRED_SIGNED_XPATHS, TurvisInbound.REQUIRED_SIGNED_CID_REFS,
+      emptyList(), TurvisEbmsRouting("m-1@x", null, "x@y", "", "", "", ""))))
+    assertFailsWith<IllegalArgumentException> { inbound().process(message()) }
   }
 }

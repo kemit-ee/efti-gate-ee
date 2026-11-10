@@ -22,6 +22,7 @@ class EDeliveryClient(
   private val eDeliveryMessageGenerator: EDeliveryMessageGenerator,
   partyRegistry: PartyRegistry,
   private val turvisOutbound: TurvisOutbound,
+  private val turvisInbound: TurvisInbound,
   private val msInSec: Long = 1000L
 ) {
   private val log = logger()
@@ -100,6 +101,8 @@ class EDeliveryClient(
 
     val resBody = res.body()
     return if (res.statusCode() in 200..299) {
+      // The dev/CI turvis-mock has no cryptography and cannot verify a receipt; its host is refused in prod/staging.
+      if (turvisOutbound.authoritative && !turvisOutbound.allowUnsignedEcho) checkReceipt(params, resBody)
       EDeliveryMetrics.outboundSuccess()
       log.info("eDelivery accepted message to $endpoint: status=${res.statusCode()}, conversationId=${params.requestKey}")
       resBody
@@ -109,6 +112,27 @@ class EDeliveryClient(
       // the log and the exception; the answer itself is represented by its size and fingerprint.
       log.warn(faultLine(endpoint, params, res.statusCode(), resBody)) // pii-ok: faultLine writes status, a known reason name, sha256 and size only
       throw IOException("eDelivery request failed with status ${res.statusCode()}: ${safeFaultReason(resBody)}")
+    }
+  }
+
+  /**
+   * A 2xx is a delivery only with the peer's signed receipt for this message (turvis mode; the legacy path is being removed).
+   * An ebMS `Error` signal sent with a 2xx is a failed send. Only a bounded code from the answer reaches the exception
+   * and the log ([safeFaultReason]); the receipt itself is verified by Turvis, edelivery parses none of it.
+   */
+  private fun checkReceipt(params: UserMessageParams, answer: String?) {
+    val text = answer.orEmpty()
+    try {
+      if (EBMS_ERROR.containsMatchIn(text.take(MAX_FAULT_SCAN)))
+        throw InvalidReceiptException("peer answered with an ebMS error: ${safeFaultReason(text)}")
+      val bytes = text.toByteArray()
+      val soap = if (bytes.firstOrNull() == '-'.code.toByte()) MimeSplitter.split(bytes).first().bytes else bytes
+      turvisInbound.verifyReceipt(soap, params.requestKey.receiverId, eDeliveryMessageGenerator.messageId(params))
+    } catch (e: Exception) {
+      EDeliveryMetrics.outboundFailure()
+      log.warn("eDelivery receipt invalid: conversationId=${params.requestKey}, body_sha256=${text.toByteArray().sha256Hex()}, " +
+        "body_size_bytes=${text.toByteArray().size}", e.withoutMessages())
+      throw e as? InvalidReceiptException ?: InvalidReceiptException("receipt not verifiable", e)
     }
   }
 
@@ -152,4 +176,6 @@ private const val MAX_FAULT_SCAN = 64 * 1024
 /** `NAME` or `NAME: detail` at the start of a fault text. */
 private val FAULT_NAME = Regex("^([A-Z][A-Z0-9_]{2,63})(?::|$)")
 private val EBMS_CODE = Regex("errorCode=\"(EBMS:\\d{4})\"")
+/** An ebMS `Error` element in a signal: `<eb:Error ` (any prefix). */
+private val EBMS_ERROR = Regex("<(?:[A-Za-z_][\\w.-]*:)?Error[\\s>]")
 private val KNOWN_REASONS = FaultReason.entries.map { it.name }.toSet()

@@ -24,7 +24,7 @@ import kotlin.test.assertTrue
  */
 class TurvisClientMockContractTest {
   private val mockUrl = System.getenv("TURVIS_MOCK_URL")
-  private val token = System.getenv("TURVIS_MOCK_TOKEN") ?: "dev-turvis-mock-token"
+  private val token = System.getenv("TURVIS_MOCK_TOKEN") ?: "dev-turvis-internal-token-change-me-32chars"
   private val http = HttpClient.newHttpClient()
   private val json = JsonMapper()
 

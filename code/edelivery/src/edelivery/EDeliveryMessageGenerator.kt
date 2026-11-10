@@ -43,6 +43,9 @@ class EDeliveryMessageGenerator(
 ) {
   private fun timestamp() = Instant.ofEpochMilli(currentTimeMillis())
 
+  /** The `eb:MessageId` of an outbound user message; a peer's receipt must refer to exactly this value. */
+  fun messageId(params: UserMessageParams) = "${params.requestKey.requestId}@${keyManager.partyId}"
+
   fun requestMessage(params: UserMessageParams, payload: String): Pair<String, ByteArray> {
     val compressedPayload = gzip(payload.toByteArray())
     val aesKey = generateAESKey()
@@ -104,7 +107,8 @@ class EDeliveryMessageGenerator(
       template.substringAfter(REF_SLOT).let { it.substringBefore(PARTS_SLOT) + parts + it.substringAfter(PARTS_SLOT) }
   }
 
-  internal fun generateAESKey(): SecretKey = KeyGenerator.getInstance("AES").apply { init(256) }.generateKey()
+  /** AES-128: the key size of the `aes128-gcm` URI written in [encryptedDataXml] (eDelivery AS4 profile, SPEC 6.2). */
+  internal fun generateAESKey(): SecretKey = KeyGenerator.getInstance("AES").apply { init(128) }.generateKey()
 
   fun responseMessage(header: MessageHeader): String {
     val messagingXml = signalMessageXml(header)
@@ -257,7 +261,7 @@ class EDeliveryMessageGenerator(
   <eb:UserMessage>
     <eb:MessageInfo>
       <eb:Timestamp>${timestamp()}</eb:Timestamp>
-      <eb:MessageId>${params.requestKey.requestId}@${keyManager.partyId}</eb:MessageId>
+      <eb:MessageId>${messageId(params)}</eb:MessageId>
     </eb:MessageInfo>
     <eb:PartyInfo>
       <eb:From>
@@ -272,7 +276,7 @@ class EDeliveryMessageGenerator(
     <eb:CollaborationInfo>
       <eb:Service${params.serviceType?.let { " type=\"$it\"" } ?: ""}>${params.service}</eb:Service>
       <eb:Action>${params.action}</eb:Action>
-      <eb:ConversationId>${params.requestKey.requestId}</eb:ConversationId>
+      <eb:ConversationId>${(params.conversationId ?: params.requestKey.requestId.toString()).xmlEscaped()}</eb:ConversationId>
     </eb:CollaborationInfo>
     <eb:MessageProperties>
       <eb:Property name="originalSender" type="urn:oasis:names:tc:ebcore:partyid-type:iso6523:actorid-upis">iso6523-actorid-upis::9915:${keyManager.partyId}</eb:Property>

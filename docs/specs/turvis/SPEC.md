@@ -1059,6 +1059,7 @@ A3 (strict mTLS mesh + NetworkPolicy) is a hard dependency on this build's final
 - **mTLS identity check**: ServiceAccount identity is in the client cert's **SAN (SubjectAlternativeName)** URI entries, typically formatted as `spiffe://cluster.local/ns/<namespace>/sa/<name>`. The guard matches against SAN entries, NOT the Subject DN (`client_subject_dn.indexOf(...)` would never match). See `.guard.yml` for the exact predicate.
 - **Fail-closed**:
   - **Environment guard**: with `ENVIRONMENT` / `APP_ENV` / `DEPLOY_ENV` set to `prod` or `staging`, Turvis refuses to start when `AUTH_MODE=shared-token` (same shape as the §13.0 start-up guard against the mock). `shared-token` is the Phase-1 interim for compose dev; `mtls` is the target once #309 lands. `mtls-or-token` remains allowed in those environments only as the time-boxed migration overlap (`AUTH_MODE_TOKEN_EXPIRY` required). Neither mode replaces WS-Security or the trust-view match on the AS4 side. The Phase-1 Ruuter mock cannot enforce this (see below); a real Turvis must.
+  - **Interim exception before A3 (Turvis ADR-0007)**: `TURVIS_ALLOW_INTERIM_WITHOUT_MTLS=true` lets `prod`/`staging` start with `AUTH_MODE=shared-token` and a plaintext listener. Today's legacy edelivery crypto path has no mTLS either. Turvis logs the WARN event `interim_without_mtls` at boot. `AUTH_MODE=none` stays refused, and the token rules below still apply. The service publishes no port, and the ingress must never reach it. `docker/turvis/turvis.yaml` sets the switch. Remove it when A3 lands.
   - On startup: if `AUTH_MODE=shared-token` or `mtls-or-token` and `TURVIS_INTERNAL_TOKEN` is unset / equals a known-weak default / has length < 32 → Turvis refuses to boot.
   - Known-weak defaults (minimum): `""`, `"dev-token-change-me"`, `"changeme"`, `"turvis-dev"`.
   - This fail-closed check lives in the real Turvis startup code. The Phase 1 Ruuter mock **cannot** enforce it — that's a known gap documented here, not a mock bug.
@@ -1319,6 +1320,40 @@ AS4 reception awareness expects a receiver to eliminate duplicates: a peer that 
 - **Same id, another payload** (hash differs): **not dispatched and not receipted**: the peer gets a SOAP fault (`FaultReason.OTHER`, ebMS `EBMS:0004` "Other", HTTP 500), because the stored receipt's references are the first message's and would claim that the second was accepted. Counted as `content_mismatch` (`edelivery_inbound_duplicates_total_content_mismatch`) and logged with ids only; the first message wins.
 - **Known window**: a node that dies between recording and the dispatch loses the message, because the peer's repeat is then answered as a duplicate. The window is small; closing it needs a two-phase record (#336 option O3).
 - A handler that fails after the 200 is a separate matter (`audit_log` row `as4.handler_failed`); dedup neither fixes nor worsens it.
+
+### 13.13 Outbound receipt verification, receiver and ConversationId (2026-11-10)
+
+`turvis` mode only. The legacy path is not changed: it is due for removal.
+
+- **Receipt.**
+  - A 2xx answer to an outbound user message counts as delivered only if
+    `TurvisInbound.verifyReceipt` verifies it as the peer's receipt for that message. The answer
+    must not be empty.
+  - It sends the answer to `verify` with no attachments, `required_signed_xpaths`
+    `["//eb:Messaging", "//env:Body"]`, `claimed_signer_id` = the peer and the return fields
+    `signer`, `ebms_routing` and `matched_signed_xpaths`.
+  - Accepted only if:
+    - `signer.verified_identity` is the peer;
+    - both XPaths matched;
+    - `ebms_routing.ref_to_message_id` equals the sent `MessageId` (`<requestId>@<own id>`).
+  - A 2xx answer that carries an ebMS `Error` element (a byte scan, the same bounded scan as
+    `safeFaultReason`) is a failed send without a verify.
+  - A multipart answer is verified on its first part.
+  - Any failure is an `InvalidReceiptException` (an `IOException`). The send failed: it is counted as
+    an outbound failure and logged `eDelivery receipt invalid` with the body fingerprint only.
+  - The dev/CI `turvis-mock` host is exempt, because it has no cryptography.
+- **Signal routing.** For a signal message Turvis's `ebms_routing` has empty `from_party_id`,
+  `to_party_id`, `service` and `action`. The client accepts those empty values only when
+  `ref_to_message_id` is set. `TurvisInbound.process` still refuses a business message without
+  party or collaboration info.
+- **Receiver.** An inbound user message whose verified `to_party_id` is not this gate
+  (`KeyManager.acceptsReceiver`) is refused with `RECEIVER_MISMATCH` (`EBMS:0003`) before the
+  receipt and before dispatch.
+- **ConversationId.** Any string of 1–255 characters without control characters is accepted (ebMS3).
+  - A canonical UUID (case-insensitive) is the request id.
+  - Any other value maps to `UUID.nameUUIDFromBytes("ebms-conversation:" + id)` internally. The answer
+    carries the peer's own value XML-escaped (`UserMessageParams.conversationId`), while its
+    `MessageId` stays `<requestId>@<own id>`.
 
 ## 14. Example requests + responses
 

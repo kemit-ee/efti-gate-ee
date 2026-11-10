@@ -29,7 +29,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body:
         soap_xml_b64: "PHg+"
         attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }]
@@ -63,7 +63,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], claimed_signer_id: "EU-DE", return_fields: ["signer"] }
     expect:
       status: 200
@@ -74,7 +74,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-sig-policy-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-sig-policy-fail" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -85,7 +85,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-unknown-return-field" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-unknown-return-field" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["bogus"] }
     expect:
       status: 422
@@ -96,7 +96,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+" }
     expect:
       status: 400
@@ -105,7 +105,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: ["signatures"] }
     expect:
       status: 200
@@ -116,7 +116,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "11111111-1111-4111-8111-111111111111" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "11111111-1111-4111-8111-111111111111" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging", "//env:Body"], sign_cid_refs: ["cid:message"], key_handle: "EU-EE", return_fields: ["signatures"] }
     expect:
       status: 200
@@ -144,7 +144,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "11111111-1111-4111-8111-111111111111" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "11111111-1111-4111-8111-111111111111" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 200
@@ -155,7 +155,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: ["signatures", "nope"] }
     expect:
       status: 422
@@ -166,7 +166,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-FR", return_fields: [] }
     expect:
       status: 422
@@ -177,7 +177,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [], trace_id: "not-hex" }
     expect:
       status: 400
@@ -187,7 +187,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-key-unavailable" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-key-unavailable" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: [], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 503
@@ -198,7 +198,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "wss-encrypted", return_fields: ["wrapped_key_xml", "encrypted_data_xml"] }
     expect:
       status: 200
@@ -208,7 +208,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: ["wrapped_key_xml", "encrypted_data_xml"] }
     expect:
       status: 200
@@ -219,7 +219,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "22222222-2222-4222-8222-222222222222" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "22222222-2222-4222-8222-222222222222" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: ["wrapped_key_xml", "encrypted_data_xml", "wrapped_key_b64"] }
     expect:
       status: 200
@@ -235,7 +235,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "22222222-2222-4222-8222-222222222222" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "22222222-2222-4222-8222-222222222222" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "wss-encrypted", return_fields: ["wrapped_key_b64"] }
     expect:
       status: 200
@@ -246,7 +246,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "wss-encrypted", return_fields: ["wrapped_key_xml", "encrypted_data_xml"] }
     expect:
       status: 200
@@ -259,7 +259,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "22222222-2222-4222-8222-222222222222" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "22222222-2222-4222-8222-222222222222" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 200
@@ -270,7 +270,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: ["signer"] }
     expect:
       status: 422
@@ -281,7 +281,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "rot13", return_fields: [] }
     expect:
       status: 400
@@ -291,7 +291,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", encrypted_attachment_b64: "QUJD", key_handle: "EU-EE", return_fields: ["decrypted_soap_xml_b64", "decrypted_attachment_b64"] }
     expect:
       status: 200
@@ -302,7 +302,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "33333333-3333-4333-8333-333333333333" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "33333333-3333-4333-8333-333333333333" }
       body:
         soap_xml_b64: &fti010_response "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PC9lbnY6SGVhZGVyPjxlbnY6Qm9keSB3c3U6SWQ9IkJPRFktSUQiLz48L2VudjpFbnZlbG9wZT4="
         key_handle: "EU-EE"
@@ -325,7 +325,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "33333333-3333-4333-8333-333333333333" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "33333333-3333-4333-8333-333333333333" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 200
@@ -345,7 +345,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "33333333-3333-4333-8333-333333333333" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "33333333-3333-4333-8333-333333333333" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["decrypted_soap_xml_b64", "decrypted_attachment_b64"] }
     expect:
       status: 200
@@ -356,7 +356,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 400
@@ -366,7 +366,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["signer"] }
     expect:
       status: 422
@@ -377,7 +377,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-FR", return_fields: ["decrypted_soap_xml_b64"] }
     expect:
       status: 422
@@ -388,7 +388,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-key-handle-unknown" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-key-handle-unknown" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["decrypted_soap_xml_b64"] }
     expect:
       status: 422
@@ -399,7 +399,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PC9lbnY6SGVhZGVyPjxlbnY6Qm9keSB3c3U6SWQ9IkJPRFktSUQiLz48L2VudjpFbnZlbG9wZT4=", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["ebms_routing"] }
     expect:
       status: 200
@@ -420,7 +420,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PC9lbnY6SGVhZGVyPjxlbnY6Qm9keSB3c3U6SWQ9IkJPRFktSUQiLz48L2VudjpFbnZlbG9wZT4=", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer"] }
     expect:
       status: 200
@@ -438,7 +438,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PC9lbnY6SGVhZGVyPjxlbnY6Qm9keSB3c3U6SWQ9IkJPRFktSUQiLz48L2VudjpFbnZlbG9wZT4=", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer"], claimed_signer_id: "eu-de" }
     expect:
       status: 200
@@ -449,7 +449,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PC9lbnY6SGVhZGVyPjxlbnY6Qm9keSB3c3U6SWQ9IkJPRFktSUQiLz48L2VudjpFbnZlbG9wZT4=", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer"], claimed_signer_id: "EU-FR" }
     expect:
       status: 422
@@ -460,7 +460,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PGRzOlNpZ25hdHVyZSB4bWxuczpkcz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC8wOS94bWxkc2lnIyI+PGRzOlNpZ25lZEluZm8+PGRzOlJlZmVyZW5jZSBVUkk9IiNNU0ctSUQiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMDQveG1sZW5jI3NoYTI1NiIvPjxkczpEaWdlc3RWYWx1ZT5aR2xuWlhOMExXMXpadz09PC9kczpEaWdlc3RWYWx1ZT48L2RzOlJlZmVyZW5jZT48ZHM6UmVmZXJlbmNlIFVSST0iI0JPRFktSUQiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMDQveG1sZW5jI3NoYTI1NiIvPjxkczpEaWdlc3RWYWx1ZT5aR2xuWlhOMExXSnZaSGs9PC9kczpEaWdlc3RWYWx1ZT48L2RzOlJlZmVyZW5jZT48ZHM6UmVmZXJlbmNlIFVSST0iY2lkOm1lc3NhZ2UiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c3Mvb2FzaXMtd3NzLVN3QVByb2ZpbGUtMS4xI0F0dGFjaG1lbnQtQ29udGVudC1TaWduYXR1cmUtVHJhbnNmb3JtIi8+PC9kczpUcmFuc2Zvcm1zPjxkczpEaWdlc3RNZXRob2QgQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGVuYyNzaGEyNTYiLz48ZHM6RGlnZXN0VmFsdWU+WkdsblpYTjBMV0YwZEE9PTwvZHM6RGlnZXN0VmFsdWU+PC9kczpSZWZlcmVuY2U+PC9kczpTaWduZWRJbmZvPjxkczpTaWduYXR1cmVWYWx1ZT5BQUFBPC9kczpTaWduYXR1cmVWYWx1ZT48L2RzOlNpZ25hdHVyZT48L2VudjpIZWFkZXI+PGVudjpCb2R5IHdzdTpJZD0iQk9EWS1JRCIvPjwvZW52OkVudmVsb3BlPg==", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signature_digests", "matched_signed_xpaths", "matched_signed_cid_refs"] }
     expect:
       status: 200
@@ -493,7 +493,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PGRzOlNpZ25hdHVyZSB4bWxuczpkcz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC8wOS94bWxkc2lnIyI+PGRzOlNpZ25lZEluZm8+PGRzOlJlZmVyZW5jZSBVUkk9IiNNU0ctSUQiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMDQveG1sZW5jI3NoYTI1NiIvPjxkczpEaWdlc3RWYWx1ZT5aR2xuWlhOMExXMXpadz09PC9kczpEaWdlc3RWYWx1ZT48L2RzOlJlZmVyZW5jZT48ZHM6UmVmZXJlbmNlIFVSST0iI0JPRFktSUQiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMDQveG1sZW5jI3NoYTI1NiIvPjxkczpEaWdlc3RWYWx1ZT5aR2xuWlhOMExXSnZaSGs9PC9kczpEaWdlc3RWYWx1ZT48L2RzOlJlZmVyZW5jZT48ZHM6UmVmZXJlbmNlIFVSST0iY2lkOm1lc3NhZ2UiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c3Mvb2FzaXMtd3NzLVN3QVByb2ZpbGUtMS4xI0F0dGFjaG1lbnQtQ29udGVudC1TaWduYXR1cmUtVHJhbnNmb3JtIi8+PC9kczpUcmFuc2Zvcm1zPjxkczpEaWdlc3RNZXRob2QgQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGVuYyNzaGEyNTYiLz48ZHM6RGlnZXN0VmFsdWU+WkdsblpYTjBMV0YwZEE9PTwvZHM6RGlnZXN0VmFsdWU+PC9kczpSZWZlcmVuY2U+PC9kczpTaWduZWRJbmZvPjxkczpTaWduYXR1cmVWYWx1ZT5BQUFBPC9kczpTaWduYXR1cmVWYWx1ZT48L2RzOlNpZ25hdHVyZT48L2VudjpIZWFkZXI+PGVudjpCb2R5IHdzdTpJZD0iQk9EWS1JRCIvPjwvZW52OkVudmVsb3BlPg==", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Header"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer"] }
     expect:
       status: 422
@@ -504,7 +504,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PGRzOlNpZ25hdHVyZSB4bWxuczpkcz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC8wOS94bWxkc2lnIyI+PGRzOlNpZ25lZEluZm8+PGRzOlJlZmVyZW5jZSBVUkk9IiNNU0ctSUQiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMDQveG1sZW5jI3NoYTI1NiIvPjxkczpEaWdlc3RWYWx1ZT5aR2xuWlhOMExXMXpadz09PC9kczpEaWdlc3RWYWx1ZT48L2RzOlJlZmVyZW5jZT48ZHM6UmVmZXJlbmNlIFVSST0iI0JPRFktSUQiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMDQveG1sZW5jI3NoYTI1NiIvPjxkczpEaWdlc3RWYWx1ZT5aR2xuWlhOMExXSnZaSGs9PC9kczpEaWdlc3RWYWx1ZT48L2RzOlJlZmVyZW5jZT48ZHM6UmVmZXJlbmNlIFVSST0iY2lkOm1lc3NhZ2UiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy93c3Mvb2FzaXMtd3NzLVN3QVByb2ZpbGUtMS4xI0F0dGFjaG1lbnQtQ29udGVudC1TaWduYXR1cmUtVHJhbnNmb3JtIi8+PC9kczpUcmFuc2Zvcm1zPjxkczpEaWdlc3RNZXRob2QgQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGVuYyNzaGEyNTYiLz48ZHM6RGlnZXN0VmFsdWU+WkdsblpYTjBMV0YwZEE9PTwvZHM6RGlnZXN0VmFsdWU+PC9kczpSZWZlcmVuY2U+PC9kczpTaWduZWRJbmZvPjxkczpTaWduYXR1cmVWYWx1ZT5BQUFBPC9kczpTaWduYXR1cmVWYWx1ZT48L2RzOlNpZ25hdHVyZT48L2VudjpIZWFkZXI+PGVudjpCb2R5IHdzdTpJZD0iQk9EWS1JRCIvPjwvZW52OkVudmVsb3BlPg==", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message", "cid:other"], return_fields: ["signer"] }
     expect:
       status: 422
@@ -515,7 +515,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PGRzOlNpZ25hdHVyZSB4bWxuczpkcz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC8wOS94bWxkc2lnIyI+PGRzOlNpZ25lZEluZm8+PGRzOlJlZmVyZW5jZSBVUkk9IiNNU0ctSUQiPjxkczpUcmFuc2Zvcm1zPjxkczpUcmFuc2Zvcm0gQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvMDkveG1sZHNpZyNzaGExIi8+PGRzOkRpZ2VzdFZhbHVlPlpHbG5aWE4wTFcxelp3PT08L2RzOkRpZ2VzdFZhbHVlPjwvZHM6UmVmZXJlbmNlPjxkczpSZWZlcmVuY2UgVVJJPSIjQk9EWS1JRCI+PGRzOlRyYW5zZm9ybXM+PGRzOlRyYW5zZm9ybSBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMTAveG1sLWV4Yy1jMTRuIyIvPjwvZHM6VHJhbnNmb3Jtcz48ZHM6RGlnZXN0TWV0aG9kIEFsZ29yaXRobT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS8wNC94bWxlbmMjc2hhMjU2Ii8+PGRzOkRpZ2VzdFZhbHVlPlpHbG5aWE4wTFdKdlpIaz08L2RzOkRpZ2VzdFZhbHVlPjwvZHM6UmVmZXJlbmNlPjxkczpSZWZlcmVuY2UgVVJJPSJjaWQ6bWVzc2FnZSI+PGRzOlRyYW5zZm9ybXM+PGRzOlRyYW5zZm9ybSBBbGdvcml0aG09Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL3dzcy9vYXNpcy13c3MtU3dBUHJvZmlsZS0xLjEjQXR0YWNobWVudC1Db250ZW50LVNpZ25hdHVyZS1UcmFuc2Zvcm0iLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZCBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMDQveG1sZW5jI3NoYTI1NiIvPjxkczpEaWdlc3RWYWx1ZT5aR2xuWlhOMExXRjBkQT09PC9kczpEaWdlc3RWYWx1ZT48L2RzOlJlZmVyZW5jZT48L2RzOlNpZ25lZEluZm8+PGRzOlNpZ25hdHVyZVZhbHVlPkFBQUE8L2RzOlNpZ25hdHVyZVZhbHVlPjwvZHM6U2lnbmF0dXJlPjwvZW52OkhlYWRlcj48ZW52OkJvZHkgd3N1OklkPSJCT0RZLUlEIi8+PC9lbnY6RW52ZWxvcGU+", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer"] }
     expect:
       status: 422
@@ -526,7 +526,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0idHJ1ZSIgd3N1OklkPSJNU0ctSUQiPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOlRpbWVzdGFtcD4yMDI2LTEwLTIwVDEwOjAwOjAwWjwvZWI6VGltZXN0YW1wPjxlYjpNZXNzYWdlSWQ+OWYxYzVhMmUtMDAwMS00YjdlLTlkMTEtYWFhYWFhYWFhYWFhQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48ZWI6UmVmVG9NZXNzYWdlSWQ+NGQyZTdiMTAtMDAwMi00YzVhLThlMjItYmJiYmJiYmJiYmJiQGV1LWVlLmV4YW1wbGU8L2ViOlJlZlRvTWVzc2FnZUlkPjwvZWI6TWVzc2FnZUluZm8+PGViOlBhcnR5SW5mbz48ZWI6RnJvbT48ZWI6UGFydHlJZCB0eXBlPSJ1cm46b2FzaXM6bmFtZXM6dGM6ZWJjb3JlOnBhcnR5aWQtdHlwZTp1bnJlZ2lzdGVyZWQiPkVVLURFPC9lYjpQYXJ0eUlkPjxlYjpSb2xlPmh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9lYm1zL3YzLjAvbnMvY29yZS8yMDA3MDQvaW5pdGlhdG9yPC9lYjpSb2xlPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQgdHlwZT0idXJuOm9hc2lzOm5hbWVzOnRjOmViY29yZTpwYXJ0eWlkLXR5cGU6dW5yZWdpc3RlcmVkIj5FVS1FRTwvZWI6UGFydHlJZD48ZWI6Um9sZT5odHRwOi8vZG9jcy5vYXNpcy1vcGVuLm9yZy9lYnhtbC1tc2cvZWJtcy92My4wL25zL2NvcmUvMjAwNzA0L3Jlc3BvbmRlcjwvZWI6Um9sZT48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LTdlM2EtZGF0YXNldC0wMDQyPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PGViOk1lc3NhZ2luZyB3c3U6SWQ9Ik1TRy0yIj48ZWI6VXNlck1lc3NhZ2UvPjwvZWI6TWVzc2FnaW5nPjwvZW52OkhlYWRlcj48ZW52OkJvZHkgd3N1OklkPSJCT0RZLUlEIi8+PC9lbnY6RW52ZWxvcGU+", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -537,7 +537,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "44444444-4444-4444-8444-444444444444" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signature_digests"] }
     expect:
       status: 200
@@ -568,7 +568,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: [] }
     expect:
       status: 400
@@ -578,7 +578,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer", "nope"] }
     expect:
       status: 422
@@ -589,7 +589,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer"], trust_store_version: "sha256:other" }
     expect:
       status: 503
@@ -600,7 +600,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:message", bytes_b64: "QUJD" }], required_signed_xpaths: ["//eb:Messaging", "//env:Body"], required_signed_cid_refs: ["cid:message"], return_fields: ["signer"], trace_id: "XYZ" }
     expect:
       status: 400
@@ -610,7 +610,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-xml-parse-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-xml-parse-fail" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -621,7 +621,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-xml-attack-detected" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-xml-attack-detected" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -632,7 +632,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-sig-missing" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-sig-missing" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -643,7 +643,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-sig-crypto-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-sig-crypto-fail" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -654,7 +654,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-sig-algo-unsupported" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-sig-algo-unsupported" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -665,7 +665,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-signer-untrusted" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-signer-untrusted" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -676,7 +676,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-signer-identity-mismatch" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-signer-identity-mismatch" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -687,7 +687,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-unknown-return-field" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-unknown-return-field" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -698,7 +698,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-algo-unsupported" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-algo-unsupported" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -709,7 +709,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-trust-store-unavailable" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-trust-store-unavailable" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 503
@@ -720,7 +720,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-turvis-internal" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-turvis-internal" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 500
@@ -731,7 +731,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-xml-parse-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-xml-parse-fail" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 422
@@ -742,7 +742,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-sig-build-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-sig-build-fail" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 422
@@ -753,7 +753,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-key-handle-unknown" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-key-handle-unknown" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 422
@@ -764,7 +764,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-algo-unsupported" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-algo-unsupported" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 422
@@ -775,7 +775,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-unknown-return-field" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-unknown-return-field" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 422
@@ -786,7 +786,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-trust-store-unavailable" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-trust-store-unavailable" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 503
@@ -797,7 +797,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-turvis-internal" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-turvis-internal" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 500
@@ -808,7 +808,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-receiver-unknown" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-receiver-unknown" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 422
@@ -819,7 +819,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-receiver-cert-expired" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-receiver-cert-expired" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 422
@@ -830,7 +830,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-receiver-cert-untrusted" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-receiver-cert-untrusted" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 422
@@ -841,7 +841,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-payload-too-large" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-payload-too-large" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 413
@@ -852,7 +852,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-algo-unsupported" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-algo-unsupported" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 422
@@ -863,7 +863,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-unknown-return-field" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-unknown-return-field" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 422
@@ -874,7 +874,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-trust-store-unavailable" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-trust-store-unavailable" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 503
@@ -885,7 +885,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-turvis-internal" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-turvis-internal" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 500
@@ -896,7 +896,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-wrapped-key-malformed" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-wrapped-key-malformed" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -907,7 +907,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-key-unavailable" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-key-unavailable" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 503
@@ -918,7 +918,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-ski-mismatch" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-ski-mismatch" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -929,7 +929,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-aes-unwrap-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-aes-unwrap-fail" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -940,7 +940,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-payload-decrypt-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-payload-decrypt-fail" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -951,7 +951,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-algo-unsupported" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-algo-unsupported" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -962,7 +962,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-unknown-return-field" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-unknown-return-field" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -973,7 +973,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-trust-store-unavailable" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-trust-store-unavailable" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 503
@@ -984,7 +984,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-turvis-internal" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-turvis-internal" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 500
@@ -995,7 +995,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "message", bytes_b64: "QUJD" }], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1005,7 +1005,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:a1", bytes_b64: "QQ==" }, { cid: "cid:a2", bytes_b64: "QQ==" }, { cid: "cid:a3", bytes_b64: "QQ==" }, { cid: "cid:a4", bytes_b64: "QQ==" }, { cid: "cid:a5", bytes_b64: "QQ==" }, { cid: "cid:a6", bytes_b64: "QQ==" }, { cid: "cid:a7", bytes_b64: "QQ==" }, { cid: "cid:a8", bytes_b64: "QQ==" }, { cid: "cid:a9", bytes_b64: "QQ==" }, { cid: "cid:a10", bytes_b64: "QQ==" }, { cid: "cid:a11", bytes_b64: "QQ==" }], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1015,7 +1015,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:a1", bytes_b64: "QQ==" }, { cid: "cid:a2", bytes_b64: "QQ==" }, { cid: "cid:a3", bytes_b64: "QQ==" }, { cid: "cid:a4", bytes_b64: "QQ==" }, { cid: "cid:a5", bytes_b64: "QQ==" }, { cid: "cid:a6", bytes_b64: "QQ==" }, { cid: "cid:a7", bytes_b64: "QQ==" }, { cid: "cid:a8", bytes_b64: "QQ==" }, { cid: "cid:a9", bytes_b64: "QQ==" }, { cid: "cid:a10", bytes_b64: "QQ==" }], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 200
@@ -1042,7 +1042,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-sig-policy-fail" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-sig-policy-fail" }
       body: { soap_xml_b64: "PHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 422
@@ -1053,7 +1053,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-key-unavailable" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-key-unavailable" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 503
@@ -1064,7 +1064,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-verdict: "reject-key-handle-unknown" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-verdict: "reject-key-handle-unknown" }
       body: { soap_xml_b64: "PHg+", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 422
@@ -1075,7 +1075,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "55555555-5555-4555-8555-555555555555" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "55555555-5555-4555-8555-555555555555" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nCiAgICBlbnY6bXVzdFVuZGVyc3RhbmQ9InRydWUiCiAgICB3c3U6SWQ9Ik1TRy1JRCI+PGViOlVzZXJNZXNzYWdlPjxlYjpNZXNzYWdlSW5mbz48ZWI6TWVzc2FnZUlkPm5ld2xpbmUtdGVzdC0wMDAxQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48L2ViOk1lc3NhZ2VJbmZvPjxlYjpQYXJ0eUluZm8+PGViOkZyb20+PGViOlBhcnR5SWQ+RVUtREU8L2ViOlBhcnR5SWQ+PC9lYjpGcm9tPjxlYjpUbz48ZWI6UGFydHlJZD5FVS1FRTwvZWI6UGFydHlJZD48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LW5ld2xpbmUtMDAwMTwvZWI6Q29udmVyc2F0aW9uSWQ+PC9lYjpDb2xsYWJvcmF0aW9uSW5mbz48L2ViOlVzZXJNZXNzYWdlPjwvZWI6TWVzc2FnaW5nPjxkczpTaWduYXR1cmUgeG1sbnM6ZHM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvMDkveG1sZHNpZyMiPjxkczpTaWduZWRJbmZvPjxkczpSZWZlcmVuY2UKICAgIFVSST0iI01TRy1JRCI+PGRzOlRyYW5zZm9ybXM+PGRzOlRyYW5zZm9ybQogICAgQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzEwL3htbC1leGMtYzE0biMiLz48L2RzOlRyYW5zZm9ybXM+PGRzOkRpZ2VzdE1ldGhvZAogICAgQWxnb3JpdGhtPSJodHRwOi8vd3d3LnczLm9yZy8yMDAxLzA0L3htbGVuYyNzaGEyNTYiLz48ZHM6RGlnZXN0VmFsdWU+WkdsblpYTjBMVzF6Wnc9PTwvZHM6RGlnZXN0VmFsdWU+PC9kczpSZWZlcmVuY2U+PC9kczpTaWduZWRJbmZvPjxkczpTaWduYXR1cmVWYWx1ZT5BQUFBPC9kczpTaWduYXR1cmVWYWx1ZT48L2RzOlNpZ25hdHVyZT48L2VudjpIZWFkZXI+PGVudjpCb2R5Lz48L2VudjpFbnZlbG9wZT4=", attachments: [], required_signed_xpaths: ["//eb:Messaging"], required_signed_cid_refs: [], return_fields: ["signature_digests", "ebms_routing"] }
     expect:
       status: 200
@@ -1103,7 +1103,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token", x-mock-audit-ref: "55555555-5555-4555-8555-555555555555" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars", x-mock-audit-ref: "55555555-5555-4555-8555-555555555555" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIGVudjptdXN0VW5kZXJzdGFuZD0ndHJ1ZScgd3N1OklkPSdNU0ctSUQnPjxlYjpVc2VyTWVzc2FnZT48ZWI6TWVzc2FnZUluZm8+PGViOk1lc3NhZ2VJZD5uZXdsaW5lLXRlc3QtMDAwMUBldS1kZS5leGFtcGxlPC9lYjpNZXNzYWdlSWQ+PC9lYjpNZXNzYWdlSW5mbz48ZWI6UGFydHlJbmZvPjxlYjpGcm9tPjxlYjpQYXJ0eUlkPkVVLURFPC9lYjpQYXJ0eUlkPjwvZWI6RnJvbT48ZWI6VG8+PGViOlBhcnR5SWQ+RVUtRUU8L2ViOlBhcnR5SWQ+PC9lYjpUbz48L2ViOlBhcnR5SW5mbz48ZWI6Q29sbGFib3JhdGlvbkluZm8+PGViOlNlcnZpY2U+RlRJMDEwPC9lYjpTZXJ2aWNlPjxlYjpBY3Rpb24+RlRJMDEwUmVzcG9uc2U8L2ViOkFjdGlvbj48ZWI6Q29udmVyc2F0aW9uSWQ+Y29udi1uZXdsaW5lLTAwMDE8L2ViOkNvbnZlcnNhdGlvbklkPjwvZWI6Q29sbGFib3JhdGlvbkluZm8+PC9lYjpVc2VyTWVzc2FnZT48L2ViOk1lc3NhZ2luZz48ZHM6U2lnbmF0dXJlIHhtbG5zOmRzPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwLzA5L3htbGRzaWcjIj48ZHM6U2lnbmVkSW5mbz48ZHM6UmVmZXJlbmNlIFVSST0nI01TRy1JRCc+PGRzOlRyYW5zZm9ybXM+PGRzOlRyYW5zZm9ybSBBbGdvcml0aG09J2h0dHA6Ly93d3cudzMub3JnLzIwMDEvMTAveG1sLWV4Yy1jMTRuIycvPjwvZHM6VHJhbnNmb3Jtcz48ZHM6RGlnZXN0TWV0aG9kIEFsZ29yaXRobT0naHR0cDovL3d3dy53My5vcmcvMjAwMS8wNC94bWxlbmMjc2hhMjU2Jy8+PGRzOkRpZ2VzdFZhbHVlPlpHbG5aWE4wTFcxelp3PT08L2RzOkRpZ2VzdFZhbHVlPjwvZHM6UmVmZXJlbmNlPjwvZHM6U2lnbmVkSW5mbz48ZHM6U2lnbmF0dXJlVmFsdWU+QUFBQTwvZHM6U2lnbmF0dXJlVmFsdWU+PC9kczpTaWduYXR1cmU+PC9lbnY6SGVhZGVyPjxlbnY6Qm9keS8+PC9lbnY6RW52ZWxvcGU+", attachments: [], required_signed_xpaths: ["//eb:Messaging"], required_signed_cid_refs: [], return_fields: ["signature_digests", "ebms_routing"] }
     expect:
       status: 200
@@ -1131,7 +1131,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "!!notb64", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1141,7 +1141,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", attachments: [{ cid: "cid:message", bytes_b64: "!!notb64" }], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1151,7 +1151,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "!!!", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 400
@@ -1161,7 +1161,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", encrypted_attachment_b64: "@@", key_handle: "EU-EE", return_fields: ["ebms_routing"] }
     expect:
       status: 400
@@ -1171,7 +1171,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "%%%", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 400
@@ -1181,7 +1181,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QUJD", receiver_party_id: "EU-FR</ds:KeyName><x/>&", profile: "wss-encrypted", return_fields: ["wrapped_key_xml"] }
     expect:
       status: 200
@@ -1192,7 +1192,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+\nPHg+", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 200
@@ -1202,7 +1202,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PGVudjpFbnZlbG9wZSB4bWxuczplbnY9Imh0dHA6Ly93d3cudzMub3JnLzIwMDMvMDUvc29hcC1lbnZlbG9wZSIgeG1sbnM6ZWI9Imh0dHA6Ly9kb2NzLm9hc2lzLW9wZW4ub3JnL2VieG1sLW1zZy9ucy92My4wL2VibXMvY29yZS8yMDA3MDQvIj48ZW52OkhlYWRlcj48ZWI6TWVzc2FnaW5nIHdzdTpJZCA9ICJNU0ctMSI+PGViOlVzZXJNZXNzYWdlPjxlYjpNZXNzYWdlSW5mbz48ZWI6TWVzc2FnZUlkPnNwYWNlZC1pZC0wMDAxQGV1LWRlLmV4YW1wbGU8L2ViOk1lc3NhZ2VJZD48L2ViOk1lc3NhZ2VJbmZvPjxlYjpQYXJ0eUluZm8+PGViOkZyb20+PGViOlBhcnR5SWQ+RVUtREU8L2ViOlBhcnR5SWQ+PC9lYjpGcm9tPjxlYjpUbz48ZWI6UGFydHlJZD5FVS1FRTwvZWI6UGFydHlJZD48L2ViOlRvPjwvZWI6UGFydHlJbmZvPjxlYjpDb2xsYWJvcmF0aW9uSW5mbz48ZWI6U2VydmljZT5GVEkwMTA8L2ViOlNlcnZpY2U+PGViOkFjdGlvbj5GVEkwMTBSZXNwb25zZTwvZWI6QWN0aW9uPjxlYjpDb252ZXJzYXRpb25JZD5jb252LXNwYWNlZC0wMDAxPC9lYjpDb252ZXJzYXRpb25JZD48L2ViOkNvbGxhYm9yYXRpb25JbmZvPjwvZWI6VXNlck1lc3NhZ2U+PC9lYjpNZXNzYWdpbmc+PGRzOlNpZ25hdHVyZSB4bWxuczpkcz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC8wOS94bWxkc2lnIyI+PGRzOlNpZ25lZEluZm8+PGRzOlJlZmVyZW5jZSBVUkk9IiNNU0ctMSI+PGRzOlRyYW5zZm9ybXM+PGRzOlRyYW5zZm9ybSBBbGdvcml0aG09Imh0dHA6Ly93d3cudzMub3JnLzIwMDEvMTAveG1sLWV4Yy1jMTRuIyIvPjwvZHM6VHJhbnNmb3Jtcz48ZHM6RGlnZXN0TWV0aG9kIEFsZ29yaXRobT0iaHR0cDovL3d3dy53My5vcmcvMjAwMS8wNC94bWxlbmMjc2hhMjU2Ii8+PGRzOkRpZ2VzdFZhbHVlPlpHbG5aWE4wTFcxelp3PT08L2RzOkRpZ2VzdFZhbHVlPjwvZHM6UmVmZXJlbmNlPjwvZHM6U2lnbmVkSW5mbz48ZHM6U2lnbmF0dXJlVmFsdWU+QUFBQTwvZHM6U2lnbmF0dXJlVmFsdWU+PC9kczpTaWduYXR1cmU+PC9lbnY6SGVhZGVyPjxlbnY6Qm9keS8+PC9lbnY6RW52ZWxvcGU+", attachments: [], required_signed_xpaths: ["//eb:Messaging"], required_signed_cid_refs: [], return_fields: ["signature_digests"] }
     expect:
       status: 200
@@ -1218,7 +1218,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "QQ==\n", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 200
@@ -1228,7 +1228,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 200
@@ -1237,7 +1237,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 200
@@ -1246,7 +1246,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "A", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1256,7 +1256,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "QQ=", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1266,7 +1266,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "QQ===", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1276,7 +1276,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/verifications/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PH-_", attachments: [], required_signed_xpaths: [], required_signed_cid_refs: [], return_fields: ["signer"] }
     expect:
       status: 400
@@ -1286,7 +1286,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", encrypted_attachment_b64: "QUJD\n", key_handle: "EU-EE", return_fields: ["decrypted_attachment_b64"] }
     expect:
       status: 200
@@ -1295,7 +1295,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/decryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { soap_xml_b64: "PHg+", encrypted_attachment_b64: "A", key_handle: "EU-EE", return_fields: ["decrypted_attachment_b64"] }
     expect:
       status: 400
@@ -1305,7 +1305,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QUJD\n", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 200
@@ -1314,7 +1314,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/encryptions/xmlenc
-      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-mock-token" }
+      headers: { content-type: "application/json", x-internal-service-token: "dev-turvis-internal-token-change-me-32chars" }
       body: { plaintext_bytes_b64: "QQ=", receiver_party_id: "EU-FR", profile: "plaintext", return_fields: [] }
     expect:
       status: 400

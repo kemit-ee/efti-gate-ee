@@ -648,6 +648,15 @@ class TurvisClientTest {
     assertIs<TurvisResult.Accept<*>>(verifyCall(TurvisVerifyField.entries.toSet()))
   }
 
+  @Test fun `a signal routing (a receipt, ref-to set) may have empty party and collaboration info, but never an empty message id`() {
+    val signal = fullVerify.replace("\"ref_to_message_id\":\"\"", "\"ref_to_message_id\":\"req-1@EU-EE\"")
+      .replace(Regex("\"(from_party_id|to_party_id|service|action)\":\"[^\"]*\""), "\"$1\":\"\"")
+    script += answer(body = signal)
+    val accept = verifyCall(TurvisVerifyField.entries.toSet()) as TurvisResult.Accept<TurvisVerifyResponse>
+    assertEquals(TurvisEbmsRouting("m-1", "c-1", "req-1@EU-EE", "", "", "", ""), accept.value.ebmsRouting)
+    refusesAs("field 'message_id' is empty", signal.replace(Regex("\"message_id\":\"[^\"]*\""), "\"message_id\":\"\""))
+  }
+
   @Test fun `a verify signature digest must have URI, digest, transforms and the SHA-256 algorithm`() {
     refusesAs("lacks the field 'algorithm'", fullVerify.replace(referencesJson, """[{}]"""))
     refusesAs("lacks the field 'reference_uri'", fullVerify.replace(referencesJson, """[{"algorithm":"SHA-256","digest_b64":"ZA==","transforms":[]}]"""))

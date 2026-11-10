@@ -31,6 +31,14 @@ Turvis itself doesn't exist yet. Until it does, this gate runs with `turvis-mock
 - **External AS4 traffic to real EU-member peers is deferred to Phase 2** — `turvis-mock`'s pass-through output will not survive peer signature verification against Domibus / Holodeck / phax4as4. Peer-interop readiness blocks on the real Turvis being deployed.
 - Pre-A3 interim auth (SPEC §11.2) with `AUTH_MODE=shared-token` and the Turvis-dedicated `TURVIS_INTERNAL_TOKEN` (not the fleet's `INTERNAL_SERVICE_TOKEN`) covers the window; mTLS mesh identity is pinned post-A3.
 
+**Real Turvis (opt-in, 2026-11-09).** The real Turvis image is the compose service `turvis` behind profile `turvis`. `docker/turvis/Dockerfile` adds the config and the trust view generated from `registry/gates`. edelivery uses it when `TURVIS_INTEGRATION_MODE=turvis`. The default is still `legacy`. It runs in prod mode without mTLS under Turvis ADR-0007 (SPEC §11.2 interim exception).
+
+Interop was tested on the local gate network against Domibus 5.2.1, the eFTI reference AS4 implementation:
+
+- **Inbound to the Turvis-mode gate.** Accepted with both `IssuerSerial` and `DirectReference` key references. `DirectReference` is the EFTI4EU reference gate setting. Domibus acknowledged the receipt Turvis signed.
+- **Outbound from the Turvis-mode gate.** Domibus decrypted the payload, verified the signature and returned a receipt.
+- **Legacy path.** It answers a `DirectReference` message with `EBMS:0004`, the error a peer gate reported.
+
 Operational consequence: **#306 (turvis-mock deployment) is a hard dependency for #305 (edelivery integration) and #308 (cutover)**, not a parallel ticket. Without `turvis-mock` running, edelivery has no counterparty for its HTTP calls after the private-key deletions in SPEC §13.6.
 
 ## Scope boundary
