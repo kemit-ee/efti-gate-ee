@@ -1257,6 +1257,146 @@
               ]
             }
           ]
+        },
+        {
+          "name": "Follow-up retry with same X-Road-Id (use case: authority follow-up)",
+          "description": "A follow-up is accepted once; the same X-Road-Id replayed reaches the dedup check and is refused with 409 DUPLICATE_REQUEST_ID. The message is not sent twice. Per use case `authority-follow-up.md` step 6.",
+          "item": [
+            {
+              "name": "follow-up - local (first time)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{uc2_rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/follow-up",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"datasetId\": \"{{own_tst001_ds}}\",\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"{{platform_id}}\"\n  },\n  \"referenceIds\": [\n    \"rid-uc2-first\"\n  ],\n  \"message\": \"Please confirm the seal numbers (use-case retry test).\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// A fresh X-Road-Id captured as collection var so the next request can replay it.",
+                      "pm.collectionVariables.set('uc2_rid', pm.variables.replaceIn('{{$guid}}'));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "same X-Road-Id replayed -> 409 DUPLICATE_REQUEST_ID",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{uc2_rid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/follow-up",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"datasetId\": \"{{own_tst001_ds}}\",\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"{{platform_id}}\"\n  },\n  \"referenceIds\": [\n    \"rid-uc2-replay\"\n  ],\n  \"message\": \"The same request-id replayed.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 409', () => pm.response.to.have.status(409));",
+                      "pm.test('reason_code DUPLICATE_REQUEST_ID', () => pm.expect(pm.response.json().code).to.eql('DUPLICATE_REQUEST_ID'));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "a fresh X-Road-Id is accepted again",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_tm}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/follow-up",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"uil\": {\n    \"datasetId\": \"{{own_tst001_ds}}\",\n    \"gateId\": \"{{own_gate}}\",\n    \"platformId\": \"{{platform_id}}\"\n  },\n  \"referenceIds\": [\n    \"rid-uc2-third\"\n  ],\n  \"message\": \"A new request-id is a new request.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 201', () => pm.response.to.have.status(201));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "description": "A competent authority calls the gate through its X-Road provider API (`/xroad/provide/**` on ruuter-xroad). Remote requests travel to the peer gate over AS4. Locally there is no Security Server: the request sets `X-Road-Client` and `X-Road-Id` itself."
@@ -2225,6 +2365,285 @@
                   "pm.test('body contains ' + \"SpecifiedSupplyChainConsignment\", () => pm.expect(pm.response.text()).to.include(\"SpecifiedSupplyChainConsignment\"));"
                 ]
               }
+            }
+          ]
+        },
+        {
+          "name": "Update to the latest version (use case: platform registers)",
+          "description": "A platform updates a dataset by sending the same dataset id with a new ParameterIDSetCriteria. The gate appends a row (both rows stay in history); a search sees only the latest row by `created_at DESC`. Per use case `platform-registers-consignment.md` steps 4 and 5.",
+          "item": [
+            {
+              "name": "v1 - upload MOCK-UC1 initial",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/xml"
+                  },
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{platform_key}}"
+                  }
+                ],
+                "url": "{{ruuter}}/platforms/v1/consignments/{{uc1_ds}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><CarrierAcceptanceDateParameterScope><SpecifiedDateTime><udt:DateTimeString format=\"102\">20260801</udt:DateTimeString></SpecifiedDateTime></CarrierAcceptanceDateParameterScope><CarrierAcceptanceCountryParameterScope><CountryID>EE</CountryID></CarrierAcceptanceCountryParameterScope><MainCarriageTransportMeansIDParameterScope><ID>{{uc1_tid_old}}</ID></MainCarriageTransportMeansIDParameterScope><MainCarriageModeCodeParameterScope><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope></ParameterIDSetCriteria>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// fresh dataset id AND fresh transport-id markers per run so the",
+                      "// suite is idempotent against leftover rows from an earlier run.",
+                      "pm.collectionVariables.set('uc1_ds', pm.variables.replaceIn('{{$guid}}'));",
+                      "const stamp = String(Date.now()).slice(-6);",
+                      "pm.collectionVariables.set('uc1_tid_old', 'UC1-OLD-' + stamp);",
+                      "pm.collectionVariables.set('uc1_tid_new', 'UC1-NEW-' + stamp);"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 201', () => pm.response.to.have.status(201));",
+                      "pm.test('datasetId echoed', () => pm.expect(pm.response.json().datasetId).to.eql(pm.collectionVariables.get('uc1_ds')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "search sees OLD value",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mainTransportId\": {\n    \"operator\": \"EQ\",\n    \"id\": \"{{uc1_tid_old}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "const rows = pm.response.json();",
+                      "pm.test('exactly one row for the OLD value', () => pm.expect(rows.length).to.eql(1));",
+                      "pm.test('datasetId matches the just-uploaded one', () => pm.expect(rows[0].uil.datasetId).to.eql(pm.collectionVariables.get('uc1_ds')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "v2 - upload same dataset id with NEW value",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "text/xml"
+                  },
+                  {
+                    "key": "X-Api-Key",
+                    "value": "{{platform_key}}"
+                  }
+                ],
+                "url": "{{ruuter}}/platforms/v1/consignments/{{uc1_ds}}",
+                "body": {
+                  "mode": "raw",
+                  "raw": "<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><CarrierAcceptanceDateParameterScope><SpecifiedDateTime><udt:DateTimeString format=\"102\">20260815</udt:DateTimeString></SpecifiedDateTime></CarrierAcceptanceDateParameterScope><CarrierAcceptanceCountryParameterScope><CountryID>DE</CountryID></CarrierAcceptanceCountryParameterScope><MainCarriageTransportMeansIDParameterScope><ID>{{uc1_tid_new}}</ID></MainCarriageTransportMeansIDParameterScope><MainCarriageModeCodeParameterScope><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope></ParameterIDSetCriteria>",
+                  "options": {
+                    "raw": {
+                      "language": "xml"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 201', () => pm.response.to.have.status(201));",
+                      "pm.test('same datasetId (append, not replace)', () => pm.expect(pm.response.json().datasetId).to.eql(pm.collectionVariables.get('uc1_ds')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "search sees NEW value",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mainTransportId\": {\n    \"operator\": \"EQ\",\n    \"id\": \"{{uc1_tid_new}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "const rows = pm.response.json();",
+                      "pm.test('exactly one row', () => pm.expect(rows.length).to.eql(1));",
+                      "pm.test('x-poll-more false (local hit, no fan-out)', () => pm.expect(pm.response.headers.get('x-poll-more')).to.eql('false'));",
+                      "pm.test('same datasetId as v1 upload', () => pm.expect(rows[0].uil.datasetId).to.eql(pm.collectionVariables.get('uc1_ds')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "search for the OLD value - not in latest row",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "X-Road-Client",
+                    "value": "{{client_eu01}}"
+                  },
+                  {
+                    "key": "X-Road-Id",
+                    "value": "{{$guid}}"
+                  }
+                ],
+                "url": "{{xroad}}/provide/v1/search",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"mainTransportId\": {\n    \"operator\": \"EQ\",\n    \"id\": \"{{uc1_tid_old}}\"\n  }\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "const rows = pm.response.json();",
+                      "pm.test('no local match (latest-row read)', () => pm.expect(rows.filter(r => r.uil.gateId === pm.variables.get('own_gate'))).to.have.lengthOf(0));",
+                      "// G1 is seeded at one gate only; a fan-out to the peer may or may not return 0.",
+                      "// What we're proving is 'the old value no longer surfaces at the owning gate'."
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "consignment-history shows both rows",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{admin_token}}"
+                  }
+                ],
+                "url": "{{ruuter}}/admin/v1/consignment-history?datasetId={{uc1_ds}}"
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const tok = pm.collectionVariables.get('admin_token');",
+                      "const at = Number(pm.collectionVariables.get('admin_token_at') || 0);",
+                      "if (!tok || Date.now() - at > 50 * 60 * 1000) {",
+                      "  pm.sendRequest({",
+                      "    url: pm.variables.replaceIn('{{ruuter}}/auth/dev-login'), method: 'POST',",
+                      "    header: {'Content-Type': 'application/json'},",
+                      "    body: {mode: 'raw', raw: JSON.stringify({personalCode: pm.variables.get('admin_personal_code'), firstName: 'Super', lastName: 'Admin'})}",
+                      "  }, (err, res) => {",
+                      "    if (!err && res) { pm.collectionVariables.set('admin_token', res.json().token); pm.collectionVariables.set('admin_token_at', Date.now()); }",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "const body = pm.response.json();",
+                      "pm.test('history shape {datasetId, live, archived}', () => {",
+                      "  pm.expect(body).to.have.property('live').that.is.an('array');",
+                      "  pm.expect(body).to.have.property('archived').that.is.an('array');",
+                      "});",
+                      "pm.test('two rows total (append-only)', () => pm.expect(body.live.length + body.archived.length).to.be.at.least(2));"
+                    ]
+                  }
+                }
+              ]
             }
           ]
         }
@@ -3468,6 +3887,197 @@
             }
           ],
           "description": "Deleting a consignment answers the broken 204 (see Known issues); not included."
+        },
+        {
+          "name": "Colleague lifecycle (use case: administrator steps 5-8)",
+          "description": "Admin creates a colleague user, the colleague logs in and uses their token, the admin revokes the colleague's tokens, and the colleague's token no longer works. Per use case `administrator.md` steps 5-8.",
+          "item": [
+            {
+              "name": "admin creates the colleague",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{admin_token}}"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{ruuter}}/admin/v1/users",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"taraSub\": \"{{uc3_colleague_sub}}\",\n  \"name\": \"Mari Maasikas\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Fresh unique personalCode per run so the suite is idempotent.",
+                      "// 11-digit Estonian code: TIM validates the check digit (not just",
+                      "// shape), so we compute it. Base = 4850505 (female 1985-05-05) +",
+                      "// 3-digit sequence from the clock; 11th digit is the check digit",
+                      "// per the Estonian personal-code algorithm.",
+                      "const base = '4850505' + String(Date.now()).slice(-3);",
+                      "const d = base.split('').map(Number);",
+                      "const w1 = [1,2,3,4,5,6,7,8,9,1];",
+                      "const w2 = [3,4,5,6,7,8,9,1,2,3];",
+                      "let sum = 0; for (let i = 0; i < 10; i++) sum += d[i] * w1[i];",
+                      "let check = sum % 11;",
+                      "if (check === 10) {",
+                      "  sum = 0; for (let i = 0; i < 10; i++) sum += d[i] * w2[i];",
+                      "  check = sum % 11;",
+                      "  if (check === 10) check = 0;",
+                      "}",
+                      "pm.collectionVariables.set('uc3_colleague_sub', base + String(check));",
+                      "// Admin token refresh.",
+                      "const tok = pm.collectionVariables.get('admin_token');",
+                      "const at = Number(pm.collectionVariables.get('admin_token_at') || 0);",
+                      "if (!tok || Date.now() - at > 50 * 60 * 1000) {",
+                      "  pm.sendRequest({",
+                      "    url: pm.variables.replaceIn('{{ruuter}}/auth/dev-login'), method: 'POST',",
+                      "    header: {'Content-Type': 'application/json'},",
+                      "    body: {mode: 'raw', raw: JSON.stringify({personalCode: pm.variables.get('admin_personal_code'), firstName: 'Super', lastName: 'Admin'})}",
+                      "  }, (err, res) => {",
+                      "    if (!err && res) { pm.collectionVariables.set('admin_token', res.json().token); pm.collectionVariables.set('admin_token_at', Date.now()); }",
+                      "  });",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 201', () => pm.response.to.have.status(201));",
+                      "const u = pm.response.json();",
+                      "pm.test('id set', () => pm.expect(u.id).to.be.a('string'));",
+                      "pm.test('isUserActive true', () => pm.expect(u.isUserActive).to.be.true);",
+                      "pm.test('tokenRevokedAt null', () => pm.expect(u.tokenRevokedAt).to.be.null);",
+                      "pm.collectionVariables.set('uc3_colleague_id', u.id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "colleague logs in",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": "{{ruuter}}/auth/dev-login",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"personalCode\": \"{{uc3_colleague_sub}}\",\n  \"firstName\": \"Mari\",\n  \"lastName\": \"Maasikas\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('token returned', () => pm.expect(pm.response.json().token).to.be.a('string'));",
+                      "pm.collectionVariables.set('uc3_colleague_token', pm.response.json().token);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "colleague uses their token - 200",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{uc3_colleague_token}}"
+                  }
+                ],
+                "url": "{{ruuter}}/admin/v1/gates/own"
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('status 200', () => pm.response.to.have.status(200));",
+                      "pm.test('own gate id matches {{own_gate}}', () => pm.expect(pm.response.json().id).to.eql(pm.variables.get('own_gate')));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "admin revokes, colleague's token is now dead -> 401",
+              "request": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Authorization",
+                    "value": "Bearer {{uc3_colleague_token}}"
+                  }
+                ],
+                "url": "{{ruuter}}/admin/v1/gates/own"
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "// Known issue H1: 204 responses carry `content-length: 2`, which",
+                      "// stalls Newman's socket read (~2 min) and would taint exit code.",
+                      "// Fire revoke-token via pm.sendRequest and DON'T await the callback:",
+                      "// the server applies the revoke in ~40 ms, the socket stall happens",
+                      "// asynchronously and is not accounted into Newman's request count.",
+                      "// A short settling spin guarantees the revoke lands before the main",
+                      "// request fires. See docs/book/src/reference/known-issues.md H1.",
+                      "pm.sendRequest({",
+                      "  url: pm.variables.replaceIn('{{ruuter}}/admin/v1/users/revoke-token/' + pm.collectionVariables.get('uc3_colleague_id')),",
+                      "  method: 'POST',",
+                      "  header: {'Authorization': 'Bearer ' + pm.collectionVariables.get('admin_token')}",
+                      "}, () => { /* H1: callback fires ~2 min later on timeout; revoke itself is applied in ~40ms */ });",
+                      "const until = Date.now() + 500;",
+                      "while (Date.now() < until) { /* busy-wait, sandbox has no setTimeout */ }"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test('revoke applied: colleague token now 401', () => pm.response.to.have.status(401));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
         }
       ],
       "description": "The admin API with a dev-login JWT. The pre-request scripts log in automatically when no token is cached. Every gate has its own TIM and users."

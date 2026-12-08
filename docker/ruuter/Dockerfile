@@ -1,4 +1,5 @@
-FROM turnerrainer/ruuter:0.12.1-rc
+ARG RUUTER_IMAGE=turnerrainer/ruuter:0.13.0-rc-h1fix
+FROM ${RUUTER_IMAGE}
 
 COPY ruuter.yaml /app/ruuter.yaml
 COPY DSL/Ruuter /app/DSL

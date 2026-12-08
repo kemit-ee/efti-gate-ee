@@ -206,7 +206,7 @@ services:
   # per gate, so the container writes its constants.ini from the repository's file at start.
   ruuter:
     container_name: ${COMPOSE_PROJECT_NAME}-ruuter
-    image: turnerrainer/ruuter:0.12.1-rc
+    image: turnerrainer/ruuter:0.13.0-rc-h1fix
     entrypoint:
       - /usr/bin/tini
       - --
@@ -236,7 +236,7 @@ services:
 
   ruuter-xroad:
     container_name: ${COMPOSE_PROJECT_NAME}-ruuter-xroad
-    image: turnerrainer/ruuter:0.12.1-rc
+    image: turnerrainer/ruuter:0.13.0-rc-h1fix
     environment:
       RUST_BACKTRACE: "1"
     volumes:
@@ -261,7 +261,7 @@ services:
   # The public X-Road developer mock: canned answers, no database, no core.
   ruuter-xroad-mock:
     container_name: ${COMPOSE_PROJECT_NAME}-ruuter-xroad-mock
-    image: turnerrainer/ruuter:0.12.1-rc
+    image: turnerrainer/ruuter:0.13.0-rc-h1fix
     environment:
       RUST_BACKTRACE: "1"
     volumes:
