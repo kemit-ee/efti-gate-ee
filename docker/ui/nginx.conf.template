@@ -96,10 +96,26 @@ server {
         return 200 '{"taraRedirectUri":"${TARA_REDIRECT_URI}"}';
     }
 
-    # TARA sends the browser back here. It is an SPA route, so it must win over /auth/ (Ruuter).
+    # TARA sends the browser back here with GET: an SPA route, so it must win over /auth/ (Ruuter).
+    # The SPA then POSTs the code to the same path, which is Ruuter's.
     location ~ ^/auth/callback/?$ {
+        error_page 418 = @auth_callback_api;
+        if ($request_method = POST) {
+            return 418;
+        }
         root /usr/share/nginx/html;
         try_files /index.html =404;
+    }
+
+    location @auth_callback_api {
+        proxy_pass http://ruuter:8086;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie "";
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/security-headers.conf;
     }
 
     location / {
