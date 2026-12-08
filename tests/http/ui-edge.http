@@ -83,3 +83,21 @@ GET {{UI_URL}}/tim/auth/login/tara?redirect_uri=http%3A%2F%2Flocalhost%3A8000%2F
 GET {{UI_URL}}/developer/health/ready
 
 > {% client.test("200", () => client.assert(response.status === 200, response.status)) %}
+
+### TARA's redirect to the callback is served by the SPA
+GET {{UI_URL}}/auth/callback?code=x&state=y
+
+> {% client.test("index.html", () => client.assert(response.status === 200 && response.contentType.mimeType === "text/html", response.status)) %}
+
+### The SPA's code exchange on the same path reaches Ruuter, not the static files
+POST {{UI_URL}}/auth/callback
+Content-Type: application/json
+
+{"code": "ui-edge-bad-code", "state": "ui-edge-bad-state"}
+
+> {%
+  client.test("answered by Ruuter", () => {
+    client.assert(response.status !== 405 && response.contentType.mimeType === "application/json", response.status)
+    client.assert(response.headers.valueOf("Cache-Control") === "no-store")
+  })
+%}

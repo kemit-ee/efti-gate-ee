@@ -200,7 +200,7 @@ The UI container (`docker/ui/nginx.conf.template`) is the public edge and proxie
 | Location | Backend | Purpose |
 |----------|---------|---------|
 | `/admin/` | `http://ruuter:8086` | Admin API — read-only registries (gates, platforms, authorities) + users/consignments |
-| `/auth/` | `http://ruuter:8086` | Authentication (user, callback, logout); `/auth/dev-login` is **404** here (local dev/CI call Ruuter directly) |
+| `/auth/` | `http://ruuter:8086` | Authentication (user, callback, logout); `/auth/dev-login` is **404** here (local dev/CI call Ruuter directly). `/auth/callback`: GET is the SPA page, POST goes to Ruuter |
 | `/platforms/v1/` | `http://ruuter:8086` | Platform API (`X-Api-Key`) |
 | `/developer/` | `http://ruuter-xroad-mock:8088` | Public X-Road developer mock |
 | `= /tim/auth/login/tara` | `http://tim:8085` | Login start. Everything else under `/tim/` is **404** |
