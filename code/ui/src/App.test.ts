@@ -1,12 +1,12 @@
 import {render, waitFor} from '@testing-library/svelte'
 import App from './App.svelte'
-import api, {getToken} from 'src/api/api'
+import api, {clearToken, getToken} from 'src/api/api'
 import {currentUser} from 'src/stores/session'
 import {get} from 'svelte/store'
 import {activePath} from 'src/router'
 import {t} from 'i18n'
 
-vi.mock('src/api/api', () => ({default: {get: vi.fn()}, getToken: vi.fn()}))
+vi.mock('src/api/api', () => ({default: {get: vi.fn()}, getToken: vi.fn(), clearToken: vi.fn()}))
 
 function mockLocation() {
   const original = window.location
@@ -65,6 +65,7 @@ describe('App', () => {
 
     await waitFor(() => expect(window.fetch).toHaveBeenCalled())
     await waitFor(() => expect(window.location.href).to.equal('/tara/oidc/authorize?x=1'))
+    expect(clearToken).toHaveBeenCalled()
   })
 
   it('does not redirect while on the /auth/callback route', () => {

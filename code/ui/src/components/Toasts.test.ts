@@ -38,10 +38,11 @@ describe('Toasts', () => {
     expect(toast.querySelector('p.font-semibold')).to.equal(null)
   })
 
-  it('renders html messages unescaped', async () => {
+  it('renders markup in a message as text', async () => {
     const {container} = render(Toasts)
-    await act(() => showToast('<b>bold</b>', {html: true}))
-    expect(container.querySelector('.toast b')).to.exist
+    await act(() => showToast('<b>bold</b>'))
+    expect(container.querySelector('.toast b')).to.equal(null)
+    expect(container.textContent).to.contain('<b>bold</b>')
   })
 
   it('can be dismissed by clicking its close button', async () => {

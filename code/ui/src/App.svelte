@@ -9,7 +9,9 @@
   import AuthoritiesPage from 'src/pages/admin/authorities/AuthoritiesPage.svelte'
   import UsersPage from 'src/pages/admin/users/UsersPage.svelte'
   import ConsignmentPage from "src/pages/admin/consignments/ConsignmentPage.svelte"
-  import api, {getToken} from "src/api/api"
+  import api, {clearToken, getToken} from "src/api/api"
+  import {startIdleLogout} from "src/api/idleLogout"
+  import {onMount} from "svelte"
   import type {TaraLoginResponse, User} from "src/api/ruuterTypes"
   import {currentUser} from "src/stores/session"
   import {getTaraRedirectUri, isCallbackPath} from "src/api/runtimeConfig"
@@ -24,6 +26,7 @@
 
   let user: User | undefined
   let authError: string | null = null
+  onMount(startIdleLogout)
   $: if (!user && !authError && !isCallbackPath($activePath)) getUser()
 
   async function getUser() {
@@ -36,6 +39,7 @@
       user = await api.get<User>('/auth/user')
       currentUser.set(user)
     } catch {
+      clearToken()
       await redirectToTara()
     }
   }

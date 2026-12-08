@@ -1,0 +1,55 @@
+# Free-text user fields are length-limited before anything is written.
+mode: mock-http
+constants:
+  RUUTER_URL: "{MOCK}"
+  RESQL_URL: "{MOCK}"
+
+tests:
+  - name: an over-long name is refused on create
+    setup:
+      mocks:
+        - url_matches: /efti/internal/check-admin-authority
+          method: POST
+          body: { id: "EE60001019906" }
+    request:
+      method: POST
+      path: /admin/v1/users
+      headers: { authorization: "Bearer test", content-type: "application/json" }
+      body: { taraSub: "EE60001019906", name: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    expect:
+      status: 400
+  - name: an over-long taraSub is refused on update
+    setup:
+      mocks:
+        - url_matches: /efti/internal/check-admin-authority
+          method: POST
+          body: { id: "EE60001019906" }
+    request:
+      method: PUT
+      path: /admin/v1/users/00000000-0000-0000-0000-000000000001
+      headers: { authorization: "Bearer test", content-type: "application/json" }
+      body: { taraSub: "11111111111111111111111111111111111111111111111111111111111111111", name: "x" }
+    expect:
+      status: 400
+  - name: values at the limit are accepted
+    setup:
+      mocks:
+        - url_matches: /efti/internal/check-admin-authority
+          method: POST
+          body: { id: "EE60001019906" }
+        - url_matches: /efti/check_tara_sub_exists
+          method: POST
+          body: []
+        - url_matches: /efti/insert_user
+          method: POST
+          body: [{ id: "u1" }]
+        - url_matches: /efti/insert_audit_log
+          method: POST
+          body: []
+    request:
+      method: POST
+      path: /admin/v1/users
+      headers: { authorization: "Bearer test", content-type: "application/json" }
+      body: { taraSub: "1111111111111111111111111111111111111111111111111111111111111111", name: "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx" }
+    expect:
+      status: 201

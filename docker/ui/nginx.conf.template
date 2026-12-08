@@ -5,27 +5,23 @@ server {
     root /usr/share/nginx/html;
     index index.html;
 
+    server_tokens off;
+    include /etc/nginx/security-headers.conf;
+
     location /admin/ {
         proxy_pass http://ruuter:8086;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie "";
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/security-headers.conf;
     }
 
-    # /efti/internal/* (check-user-authority, check-admin-authority) are Ruuter-loopback
-    # only — the .guard files call them over 127.0.0.1. They must never be reachable from
-    # outside; 404 them here so the /efti/ passthrough below cannot expose them.
-    location ^~ /efti/internal/ {
+    # /efti/** is gate-internal (ADR-006): other gate components call Ruuter directly.
+    location ^~ /efti/ {
         return 404;
-    }
-
-    location /efti/api/v1/authority/ {
-        proxy_pass http://ruuter:8086;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
     }
 
     # Public developer mock of the X-Road authority surface. Isolated container with no DB /
@@ -37,6 +33,12 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie "";
+    }
+
+    # Password-less login for local development and CI, which call Ruuter directly.
+    location ~ ^/auth/dev-login {
+        return 404;
     }
 
     location /auth/ {
@@ -45,6 +47,9 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie "";
+        add_header Cache-Control "no-store" always;
+        include /etc/nginx/security-headers.conf;
     }
 
     location /platforms/v1/ {
@@ -53,14 +58,22 @@ server {
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie "";
     }
 
-    location /tim/ {
-        proxy_pass http://tim:8085/;
+    # Only the login start is public. The rest of TIM (token minting, blacklist, introspection)
+    # is for Ruuter over the internal network.
+    location = /tim/auth/login/tara {
+        proxy_pass http://tim:8085/auth/login/tara;
         proxy_set_header Host $host;
         proxy_set_header X-Real-IP $remote_addr;
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_set_header Cookie "";
+    }
+
+    location /tim/ {
+        return 404;
     }
 
     location /tara/ {
@@ -70,6 +83,8 @@ server {
         proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_ssl_verify off;
+        # Dev mock pages do not fit the CSP; an own add_header drops the server-level set.
+        add_header X-Frame-Options "DENY" always;
     }
 
     # Browser-facing runtime settings, rendered at container start from the environment
@@ -77,6 +92,7 @@ server {
     location = /runtime-config.json {
         default_type application/json;
         add_header Cache-Control "no-store";
+        include /etc/nginx/security-headers.conf;
         return 200 '{"taraRedirectUri":"${TARA_REDIRECT_URI}"}';
     }
 

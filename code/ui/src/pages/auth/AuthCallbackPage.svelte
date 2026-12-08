@@ -2,6 +2,7 @@
   import {onMount} from 'svelte'
   import {navigate} from 'src/router'
   import api, {setToken} from 'src/api/api'
+  import {markActivity} from 'src/api/idleLogout'
   import {t} from "i18n";
 
   let error: string | null = null
@@ -21,6 +22,7 @@
     try {
       const data = await api.post<{token: string}>('/auth/callback', {code, state})
       setToken(data.token)
+      markActivity()
       navigate('/gates', {replace: true})
     } catch (e: any) {
       error = e?.message ?? t.auth.unsuccessful

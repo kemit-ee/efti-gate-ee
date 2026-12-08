@@ -20,7 +20,7 @@ ARG SOURCE_REVISION=unknown
 RUN python3 /registry-to-json.py --source /registry --out /srv/registry --source-revision "$SOURCE_REVISION"
 
 
-FROM nginx:stable-alpine
+FROM nginxinc/nginx-unprivileged:stable-alpine
 
 COPY docker/registry/nginx.conf /etc/nginx/conf.d/default.conf
 COPY --from=registry-build /srv/registry /usr/share/nginx/html

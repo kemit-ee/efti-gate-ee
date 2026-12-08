@@ -20,5 +20,5 @@ describe('main', () => {
     expect(window.onerror).to.be.a('function')
 
     document.body.removeChild(app)
-  })
+  }, 30_000) // transforms the whole app on first import
 })

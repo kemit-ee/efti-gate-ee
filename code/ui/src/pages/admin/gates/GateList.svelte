@@ -12,7 +12,7 @@
   <tr class="{g.status === Status.DISABLED ? 'bg-neutral-300' : 'bg-none'}">
     <td>{g.id}</td>
     <td>{g.countryCode}</td>
-    <td><a href={g.eDeliveryUrl} target="_blank">{g.eDeliveryUrl}</a></td>
+    <td><a href={g.eDeliveryUrl} target="_blank" rel="noopener noreferrer">{g.eDeliveryUrl}</a></td>
     <td>
       <div class="flex items-center gap-2">
         <div class="h-4 w-4 rounded-full {g.status === Status.ONLINE ? 'bg-success-500' : g.status === Status.DISABLED ? 'bg-warning-500' :  'bg-danger-500'}" ></div>

@@ -22,11 +22,13 @@ ARG SOURCE_REVISION=unknown
 RUN python3 /registry-to-json.py --source /registry --trust-out /srv/trust --source-revision "$SOURCE_REVISION"
 
 
-FROM nginx:stable-alpine
+FROM nginxinc/nginx-unprivileged:stable-alpine
 
 COPY docker/turvis-trust/nginx.conf /etc/nginx/conf.d/default.conf
 # Drop nginx's default pages so the image serves exactly turvis-trust.json and health.json.
+USER root
 RUN rm -f /usr/share/nginx/html/*
+USER 101
 COPY --from=trust-build /srv/trust /usr/share/nginx/html
 
 # Internal only; a deployment that delivers the artifact by volume needs no network path at all.

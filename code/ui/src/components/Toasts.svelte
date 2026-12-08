@@ -20,11 +20,7 @@
             <p class="mb-1 text-base font-semibold text-neutral-850">{toast.title}</p>
           {/if}
           <p class="text-sm text-neutral-850">
-            {#if toast.html}
-              {@html toast.message}
-            {:else}
-              {toast.message}
-            {/if}
+            {toast.message}
           </p>
         </div>
         <button onclick={() => hideToast(toast)} class="text-neutral-700 hover:text-neutral-900 focus:outline-none p-0.5 rounded shrink-0">

@@ -253,7 +253,7 @@ mistõttu peab marsruut olema kättesaadav ainult Turvaserveri aadressilt (allik
 `/xroad/health/**` ei marsruudita. Ingress/reverse-proxy **EI TOHI** `/efti/api/v1/authority/**`-i avalikult eksponeerida. Vt ADR-006.
 
 `DSL/Ruuter/ops/**` (saadetiste arhiveerimine, §3.2 `ARCHIVE_OPS_TOKEN`) jagab samuti Ruuteri porti
-8086, aga pole `docker/ui/nginx.conf` kaudu proksitud (vt "Nginx proxy" `AGENTS.md`-is) — see pole
+8086, aga pole `docker/ui/nginx.conf.template` kaudu proksitud (vt "Nginx proxy" `AGENTS.md`-is) — see pole
 ise kaitse, ingress/reverse-proxy peab `/ops/**` eraldi blokeerima, ligipääs ainult
 CronManager'ilt konteinerivõrgu siseselt. Vt `docs/architecture/infrastructure/append_only_archival.md`
 ja `DSL/CronManager/efti-ops.yaml`.

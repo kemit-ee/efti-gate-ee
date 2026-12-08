@@ -127,6 +127,7 @@ services:
       - ruuter-xroad-mock
       - xml-mapper
       - edelivery
+      - ui
     volumes:
       - ./:/workdir
     entrypoint: [ "/bin/sh", "-c" ]

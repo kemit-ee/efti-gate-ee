@@ -9,7 +9,8 @@ export function jsErrorHandler(message: Event|string, source?: string, line?: nu
 
 export function reportError(body: object, error?: Error) {
   api.post('js-error', {...body,
-    href: location.href,
+    // without the query: the login callback URL carries the TARA code and state
+    href: location.origin + location.pathname,
     userAgent: navigator.userAgent,
     stack: error?.stack
   }).catch(e => console.error(e))
