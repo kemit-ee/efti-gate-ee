@@ -28,7 +28,7 @@ Each Turvis operation is nested under `/<operation>/<mechanism>` so sibling mech
 ```
 DSL/Ruuter-turvis-mock/
 └── turvis/
-    ├── .guard.yml                                   # X-Internal-Service-Token (TURVIS_INTERNAL_TOKEN) / Phase 2 mTLS switch
+    ├── .guard.yml                                   # Authorization: Bearer (TURVIS_INTERNAL_TOKEN) / Phase 2 mTLS switch
     ├── GET/health/{.guard.yml,ready.yml}            # public readiness probe (override_ancestors), used by the compose healthcheck
     └── POST/v1/
         ├── verifications/xmldsig.yml                # POST /turvis/v1/verifications/xmldsig  (W3C XML Signature)
@@ -46,7 +46,7 @@ A **separate compose service** (`turvis-mock`, container `efti_turvis_mock`), mi
 ```sh
 docker compose up --build -d turvis-mock          # health: curl http://127.0.0.1:8091/turvis/health/ready
 curl -X POST http://127.0.0.1:8091/turvis/v1/signatures/xmldsig \
-  -H 'content-type: application/json' -H 'x-internal-service-token: dev-turvis-mock-token' \
+  -H 'content-type: application/json' -H 'authorization: Bearer dev-turvis-mock-token-change-me-0000' \
   -d '{"soap_xml_b64":"PHg+","sign_xpaths":["//eb:Messaging"],"sign_cid_refs":[],"key_handle":"EU-EE","return_fields":["signatures"]}'
 ```
 
@@ -146,6 +146,6 @@ A breaking change (removed field, type change, status-code mapping change): foll
 
 - SPEC.md § 4: full JSON Schemas (companion documentation for details DSL can't express)
 - SPEC.md § 5: reason-code enum
-- SPEC.md § 11.2: interim auth (X-Internal-Service-Token) + Phase 2 mesh identity
+- SPEC.md § 11.2: interim auth (Authorization: Bearer) + Phase 2 mesh identity
 - `kemit-ee/efti-gate-ee#306`: A9-SUB-2 (this mock)
 - `kemit-ee/efti-gate-ee#305`: A9-SUB-1 (edelivery integration against these DSLs)

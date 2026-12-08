@@ -1,8 +1,8 @@
 # Turvis guard: internal-only, called by edelivery.
 #
-# Phase 1 (now): Turvis-dedicated X-Internal-Service-Token (TURVIS_INTERNAL_TOKEN
+# Phase 1 (now): Turvis-dedicated Bearer token (TURVIS_INTERNAL_TOKEN
 # constant, NOT the fleet-shared INTERNAL_SERVICE_TOKEN — see SPEC §11.2).
-# Fleet-consistent header pattern; dedicated secret so a compromise of any other
+# Same header form as ReSql; dedicated secret so a compromise of any other
 # internal service does not give that service a sign/decrypt oracle via Turvis.
 #
 # Phase 2 (after A3 lands): strict mTLS mesh identity. The guard switches to a
@@ -20,7 +20,7 @@
 
 declaration:
   description: |
-    turvis/* guard. Credential: Turvis-dedicated X-Internal-Service-Token
+    turvis/* guard. Credential: Turvis-dedicated Authorization: Bearer token
     (Phase 1) OR mesh client cert from edelivery's ServiceAccount SAN (Phase 2).
     Rejects with 401 problem+json otherwise.
   internal: false
@@ -29,7 +29,7 @@ check_auth:
   switch:
     - condition: "${'[#AUTH_MODE]' == 'mtls' && incoming.mtls?.verified == true && (incoming.mtls?.client_san_uris || []).indexOf('spiffe://cluster.local/ns/efti-gate/sa/edelivery') > -1}"
       next: accept
-    - condition: "${('[#AUTH_MODE]' == 'shared-token' || '[#AUTH_MODE]' == 'mtls-or-token') && '[#TURVIS_INTERNAL_TOKEN]' != '' && incoming.headers['x-internal-service-token'] != null && incoming.headers['x-internal-service-token'] != '' && incoming.headers['x-internal-service-token'] == '[#TURVIS_INTERNAL_TOKEN]'}"
+    - condition: "${('[#AUTH_MODE]' == 'shared-token' || '[#AUTH_MODE]' == 'mtls-or-token') && '[#TURVIS_INTERNAL_TOKEN]' != '' && incoming.headers['authorization'] == 'Bearer [#TURVIS_INTERNAL_TOKEN]'}"
       next: accept
     - condition: "${'[#AUTH_MODE]' == 'mtls-or-token' && incoming.mtls?.verified == true && (incoming.mtls?.client_san_uris || []).indexOf('spiffe://cluster.local/ns/efti-gate/sa/edelivery') > -1}"
       next: accept

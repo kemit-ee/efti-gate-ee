@@ -68,7 +68,7 @@ SPEC §11 and `DSL/Ruuter-turvis-mock/turvis/.guard.yml`. `AUTH_MODE`:
 | `AUTH_MODE` | Accepts |
 |---|---|
 | `mtls` (target) | a verified client certificate whose SAN URI is `spiffe://cluster.local/ns/efti-gate/sa/edelivery` |
-| `shared-token` (interim; the mock's default) | `X-Internal-Service-Token: <TURVIS_INTERNAL_TOKEN>` |
+| `shared-token` (interim; the mock's default) | `Authorization: Bearer <TURVIS_INTERNAL_TOKEN>` |
 | `mtls-or-token` | either; the token path expires at `AUTH_MODE_TOKEN_EXPIRY` (real Turvis) |
 
 A failure answers:

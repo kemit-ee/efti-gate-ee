@@ -11,7 +11,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "" }
+      headers: { content-type: "application/json", authorization: "Bearer " }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 401
@@ -30,7 +30,7 @@ tests:
     request:
       method: POST
       path: /turvis/v1/signatures/xmldsig
-      headers: { content-type: "application/json", x-internal-service-token: "anything" }
+      headers: { content-type: "application/json", authorization: "Bearer anything" }
       body: { soap_xml_b64: "PHg+", sign_xpaths: ["//eb:Messaging"], sign_cid_refs: [], key_handle: "EU-EE", return_fields: [] }
     expect:
       status: 401
