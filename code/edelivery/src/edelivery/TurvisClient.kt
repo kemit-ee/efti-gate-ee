@@ -108,7 +108,7 @@ fun <T> TurvisResult<T>.orThrow(): T = when (this) {
  * returns only what was asked for.
  *
  * Contract points enforced here:
- * - the dedicated credential (`TURVIS_INTERNAL_TOKEN`) in `X-Internal-Service-Token`, `key_handle` = own gate id;
+ * - the dedicated credential (`TURVIS_INTERNAL_TOKEN`) in `Authorization: Bearer`, `key_handle` = own gate id;
  * - 10 s per call; at most 2 retries (100 ms, then 300 ms) and only where SPEC 13.3 allows it: a 503 reject
  *   carrying KEY_UNAVAILABLE or TRUST_STORE_UNAVAILABLE, and, for the idempotent endpoints (verify, decrypt,
  *   sign, encrypt in the plaintext profile), a network error or timeout. Encrypt in `wss-encrypted` is never
@@ -295,7 +295,7 @@ class TurvisClient(
     val req = HttpRequest.newBuilder(config.baseUrl.resolveTurvis(endpoint.path))
       .timeout(timeout)
       .header("Content-Type", "application/json")
-      .header("X-Internal-Service-Token", config.internalToken)
+      .header("Authorization", "Bearer ${config.internalToken}")
       .POST(BodyPublishers.ofString(body))
       .build()
     val future = http.sendAsync(req, boundedString(config.maxResponseBytes))

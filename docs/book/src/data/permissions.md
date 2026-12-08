@@ -91,7 +91,7 @@ No registry lookup; see [Developer mock](../api/authorities/developer-mock.md).
 | ReSql `POST /efti/<query>`, `/archive/<query>` | Ruuter, edelivery | `Authorization: Bearer <RESQL_TOKEN>` (else 401) |
 | registry `/gates.json`, `/platforms.json`, `/authorities.json`, `/<type>/<id>.json` | any container on the network | none – network isolation only. Serves platform `apiKey`s in plain text. |
 | Turvis `/turvis/health/ready` | anyone | none |
-| Turvis `/turvis/v1/**` | edelivery | `TURVIS_INTERNAL_TOKEN` in `X-Internal-Service-Token` or mTLS SAN, per `AUTH_MODE` (else 401). Not part of the local two-gate stack. |
+| Turvis `/turvis/v1/**` | edelivery | `TURVIS_INTERNAL_TOKEN` in `Authorization: Bearer` or mTLS SAN, per `AUTH_MODE` (else 401). Not part of the local two-gate stack. |
 
 ### Footnotes
 

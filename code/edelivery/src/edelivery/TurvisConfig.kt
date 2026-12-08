@@ -33,7 +33,7 @@ enum class TurvisIntegrationMode {
  *
  * - `TURVIS_INTEGRATION_MODE` = legacy | shadow | turvis (default legacy).
  * - `TURVIS_URL` = base URL of Turvis, e.g. `http://turvis:8080`; required unless the mode is legacy.
- * - `TURVIS_INTERNAL_TOKEN` = the credential edelivery presents in `X-Internal-Service-Token`; required unless
+ * - `TURVIS_INTERNAL_TOKEN` = the credential edelivery presents in `Authorization: Bearer`; required unless
  *   the mode is legacy. It is **dedicated** to Turvis (SPEC section 11.2): it must not equal the fleet-wide
  *   `INTERNAL_SERVICE_TOKEN`.
  * - `TURVIS_SHADOW_MAX_INFLIGHT` = concurrent shadow comparisons, 1 to 64 (default 8); only used in shadow mode.

@@ -32,7 +32,7 @@ import kotlin.test.assertTrue
  */
 class TurvisLargePayloadMockTest {
   private val mockUrl = System.getenv("TURVIS_MOCK_URL")
-  private val token = System.getenv("TURVIS_MOCK_TOKEN") ?: "dev-turvis-mock-token"
+  private val token = System.getenv("TURVIS_MOCK_TOKEN") ?: "dev-turvis-mock-token-change-me-0000"
   private val mib = System.getenv("TURVIS_LARGE_PAYLOAD_MIB")?.toInt() ?: 2
 
   private fun config() = TurvisConfig(TurvisIntegrationMode.TURVIS, URI(mockUrl), token, "EU-EE", maxPayloadMib = mib)

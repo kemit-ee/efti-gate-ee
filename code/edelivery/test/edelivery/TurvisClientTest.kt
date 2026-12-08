@@ -108,7 +108,7 @@ class TurvisClientTest {
     assertEquals("POST", request.method())
     assertEquals(URI("http://turvis:8080/turvis/v1/decryptions/xmlenc"), request.uri())
     assertEquals("application/json", request.headers().firstValue("Content-Type").get())
-    assertEquals("dev-turvis-token", request.headers().firstValue("X-Internal-Service-Token").get())
+    assertEquals("Bearer dev-turvis-token", request.headers().firstValue("Authorization").get())
     assertEquals(Duration.ofSeconds(10), request.timeout().get())
     assertEquals(
       mapOf("soap_xml_b64" to "U09BUA==", "encrypted_attachment_b64" to "QUJD", "key_handle" to "EU-EE", "return_fields" to listOf("ebms_routing"), "trace_id" to "0123456789abcdef0123456789abcdef"),

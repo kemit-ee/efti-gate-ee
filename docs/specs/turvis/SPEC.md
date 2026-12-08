@@ -1051,11 +1051,11 @@ Turvis runs under its own ServiceAccount; the exact name is pinned by the A3 dep
 
 A3 (strict mTLS mesh + NetworkPolicy) is a hard dependency on this build's final deployment, but ship-timeline-wise it may not be ready at first Turvis deploy. During the interim window Turvis MUST support a Turvis-dedicated token as a fallback authn mechanism.
 
-- **Mechanism**: `X-Internal-Service-Token` request header. Shared-secret, compared constant-time via `MessageDigest.isEqual()` (JVM) or `subtle::ConstantTimeEq` (Rust).
+- **Mechanism**: `Authorization: Bearer <token>` request header. Shared-secret, compared constant-time via `MessageDigest.isEqual()` (JVM) or `subtle::ConstantTimeEq` (Rust).
 - **Secret source**: environment variable **`TURVIS_INTERNAL_TOKEN`** (secret-ref). **Dedicated to Turvis — NOT the fleet's shared `INTERNAL_SERVICE_TOKEN`.** Turvis guards the private key; any internal service that knows the token has a sign/decrypt oracle. Separate secret = tight blast radius.
 - **Enforcement toggle**: environment variable `AUTH_MODE` with values:
   - `mtls` (default, production target) — requires strict mTLS; rejects any request without valid client cert from the configured ServiceAccount.
-  - `shared-token` (interim) — accepts requests that present a valid `X-Internal-Service-Token` header.
+  - `shared-token` (interim) — accepts requests that present a valid `Authorization: Bearer` token.
   - `mtls-or-token` (migration overlap) — accepts either. **Expires at `AUTH_MODE_TOKEN_EXPIRY` (RFC 3339 timestamp env var)**; after this timestamp, token-bearer requests reject with 401 regardless of `AUTH_MODE`. Required to prevent "temporary" overlap becoming permanent.
 - **mTLS identity check**: ServiceAccount identity is in the client cert's **SAN (SubjectAlternativeName)** URI entries, typically formatted as `spiffe://cluster.local/ns/<namespace>/sa/<name>`. The guard matches against SAN entries, NOT the Subject DN (`client_subject_dn.indexOf(...)` would never match). See `.guard.yml` for the exact predicate.
 - **Fail-closed**:

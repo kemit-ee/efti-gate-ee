@@ -76,7 +76,7 @@ Other internal credentials:
 |---|---|---|
 | `RESQL_TOKEN` (`RESQL_INTERNAL_TOKEN` in ReSql) | `Authorization: Bearer …` | ruuter, ruuter-xroad, edelivery → resql. Local: `dev-resql-internal-token-change-me` |
 | `TIM_ADMIN_TOKEN` | `X-TIM-Admin-Token` | ruuter → TIM (`/jwt/custom/generate`) |
-| `TURVIS_INTERNAL_TOKEN` | `X-Internal-Service-Token` | edelivery → Turvis. Must differ from `INTERNAL_SERVICE_TOKEN` |
+| `TURVIS_INTERNAL_TOKEN` | `Authorization: Bearer` | edelivery → Turvis. Must differ from `INTERNAL_SERVICE_TOKEN` |
 | none | — | ruuter → registry, ruuter → `/efti/internal/*` (network isolation only) |
 
 ## Correlation headers
