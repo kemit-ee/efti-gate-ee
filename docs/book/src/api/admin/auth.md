@@ -46,7 +46,8 @@ gate then asks TIM to mint the gate JWT and returns it.
 How the UI gets there (`code/ui/src/App.svelte`, `AuthCallbackPage.svelte`):
 
 1. No token in `sessionStorage`, or `GET /auth/user` fails → the UI calls
-   `GET /tim/auth/login/tara?redirect_uri=<origin>/callback` (nginx proxies `/tim/` to TIM).
+   `GET /tim/auth/login/tara?redirect_uri=<origin>/callback` (nginx proxies only this one
+   TIM path; the rest of `/tim/` is 404).
 2. TIM answers with an `authorization_url`. The browser goes to TARA (locally TARA-Mock behind the
    nginx path `/tara/`).
 3. TARA redirects to `<origin>/callback?code=…&state=…`.

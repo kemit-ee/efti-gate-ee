@@ -8,7 +8,6 @@ interface ToastOptions {
   title?: string
   type: ToastType
   timeoutSec: number
-  html?: boolean
 }
 
 interface Toast extends ToastOptions {

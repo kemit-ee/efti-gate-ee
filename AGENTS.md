@@ -195,15 +195,27 @@ database representation — `gates`, `platforms`, `authorities`, their read mode
 
 ## Nginx proxy (UI)
 
-The UI container (`docker/ui/nginx.conf`) proxies browser requests to backend services:
+The UI container (`docker/ui/nginx.conf.template`) is the public edge and proxies browser requests:
 
 | Location | Backend | Purpose |
 |----------|---------|---------|
 | `/admin/` | `http://ruuter:8086` | Admin API — read-only registries (gates, platforms, authorities) + users/consignments |
-| `/auth/` | `http://ruuter:8086` | Authentication (user, callback, logout, dev-login) |
-| `/tim/` | `http://tim:8085/` | Token & Identity Manager |
-| `/tara/` | `https://tara-mock:8080/` | TARA OIDC mock |
+| `/auth/` | `http://ruuter:8086` | Authentication (user, callback, logout); `/auth/dev-login` is **404** here (local dev/CI call Ruuter directly) |
+| `/platforms/v1/` | `http://ruuter:8086` | Platform API (`X-Api-Key`) |
+| `/developer/` | `http://ruuter-xroad-mock:8088` | Public X-Road developer mock |
+| `= /tim/auth/login/tara` | `http://tim:8085` | Login start. Everything else under `/tim/` is **404** |
+| `/efti/` | — | **404**: gate-internal (ADR-006) |
+| `/tara/` | `https://tara-mock:8080/` | TARA OIDC mock (removed from the image when `VITE_USE_PROD_TARA_URL=true`) |
 | `/` | static files | SPA fallback to `index.html` |
+
+Security headers (CSP, HSTS, ...) are in `docker/ui/security-headers.conf`, included at server level; a
+location with its own `add_header` must `include` it again. The CSP allows only same-origin resources and no
+inline styles/scripts, so the UI loads nothing from third parties (Roboto comes from `@fontsource/roboto`,
+`assetsInlineLimit: 0`). Proxied API locations drop the `Cookie` header (the app uses no cookies). The UI logs
+out after 30 minutes of inactivity per tab (`code/ui/src/api/idleLogout.ts`; client-side only, the server
+does not track inactivity; duplicated tabs share one token). `tests/http/ui-edge.http` checks
+headers and the closed paths. There is **no rate limiting** here (the client IP behind the ingress is not
+configured). `registry` and `turvis-trust` run as non-root (`nginx-unprivileged`); `ui` still starts as root.
 
 TARA redirect URI: the UI sends TIM the value of the `TARA_REDIRECT_URI` env var of the `ui` container (nginx renders it into `/runtime-config.json` from `docker/ui/nginx.conf.template` at start; read by `code/ui/src/api/runtimeConfig.ts`), so the exact URL registered at RIA comes from the deployment (chart), not the image. Unset → `<origin>/auth/callback/` (trailing slash, as RIA registers it). The SPA route is `/auth/callback` (with or without a trailing slash; nginx serves `index.html` for it ahead of the `/auth/` Ruuter proxy), and the same URL must be in TIM's `allowed_redirect_uris` (`docker/tim/tim.yaml`).
 

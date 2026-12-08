@@ -90,9 +90,9 @@ Other internal credentials:
 ## What is internal-only in a deployment
 
 `compose.yml` publishes no port at all. The public entry is the `ui` nginx
-(`docker/ui/nginx.conf`), which proxies only `/admin/`, `/auth/`, `/platforms/v1/`,
-`/efti/api/v1/authority/`, `/developer/`, `/tim/` and `/tara/`, and answers `404` for
-`/efti/internal/`.
+(`docker/ui/nginx.conf.template`), which proxies only `/admin/`, `/auth/` (not `dev-login`),
+`/platforms/v1/`, `/developer/`, `/tim/auth/login/tara` and (dev builds only) `/tara/`, and answers
+`404` for `/efti/` and the rest of `/tim/`.
 
 | Port | Must stay internal because |
 |---|---|

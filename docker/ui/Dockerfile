@@ -12,9 +12,11 @@ FROM nginx:stable-alpine
 
 ARG VITE_USE_PROD_TARA_URL=true
 COPY --from=build /app/build /usr/share/nginx/html
+COPY docker/ui/security-headers.conf /etc/nginx/security-headers.conf
 COPY docker/ui/nginx.conf.template /etc/nginx/templates/default.conf.template
 RUN if [ "$VITE_USE_PROD_TARA_URL" = "true" ]; then \
       sed -i '/location \/tara\//,/^[[:space:]]*}/d' /etc/nginx/templates/default.conf.template; \
+      ! grep -q tara-mock /etc/nginx/templates/default.conf.template; \
     fi
 
 # Exact redirect URI registered for this environment at TARA (RIA); must also be in TIM's

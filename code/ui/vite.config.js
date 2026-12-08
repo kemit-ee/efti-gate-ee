@@ -24,6 +24,8 @@ export default defineConfig({
   build: {
     outDir: 'build',
     target: 'es2023',
+    // no data: URIs for fonts, the CSP allows font-src 'self' only
+    assetsInlineLimit: 0,
   },
   test: {
     globals: true,

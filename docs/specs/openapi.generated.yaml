@@ -719,8 +719,8 @@ paths:
       - admin
   /admin/v1/js-error:
     post:
-      description: 'Accept frontend JS error reports for logging (admin, TARA JWT). Body: a free-form JSON object - logged
-        verbatim, no field contract.'
+      description: 'Accept frontend JS error reports for logging (admin, TARA JWT). Body: a free-form JSON object - logged,
+        cut to 4000 characters; no field contract.'
       operationId: post_admin_v1_js_error
       responses:
         '204':

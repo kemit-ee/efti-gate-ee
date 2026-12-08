@@ -5,7 +5,7 @@
   import type {NavRoute} from 'src/shared/Mode'
   import Icon from "src/icons/Icon.svelte";
   import {onMount} from 'svelte';
-  import api, {clearToken} from 'src/api/api';
+  import {logout} from 'src/api/idleLogout'
   import type {User} from "src/api/ruuterTypes";
   import Dropdown from "src/components/Dropdown.svelte";
 
@@ -43,11 +43,6 @@
     if (isMobile) menuOpen = false
   }
 
-  async function logout() {
-    await api.post('/auth/logout').catch(() => {})
-    clearToken()
-    window.location.href = '/'
-  }
 </script>
 
 {#snippet menu()}

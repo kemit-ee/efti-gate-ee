@@ -1,0 +1,85 @@
+### The public UI edge (docker/ui/nginx.conf.template): security headers and what must not be reachable
+GET {{UI_URL}}/gates
+
+> {%
+  client.test("security headers", () => {
+    const csp = response.headers.valueOf("Content-Security-Policy")
+    client.assert(csp.includes("frame-ancestors 'none'") && !csp.includes("unsafe-"), csp)
+    client.assert(response.headers.valueOf("X-Content-Type-Options") === "nosniff")
+    client.assert(response.headers.valueOf("Strict-Transport-Security") !== null)
+    client.assert(response.headers.valueOf("Server") === "nginx", "no version")
+  })
+%}
+
+### A location with its own add_header keeps the security headers
+GET {{UI_URL}}/runtime-config.json
+
+> {% client.test("csp", () => client.assert(response.headers.valueOf("Content-Security-Policy") !== null)) %}
+
+### robots.txt
+GET {{UI_URL}}/robots.txt
+
+> {% client.test("disallow all", () => client.assert(response.body.includes("Disallow: /"))) %}
+
+### TIM admin API is not public
+POST {{UI_URL}}/tim/jwt/custom/generate
+
+> {% client.test("404", () => client.assert(response.status === 404, response.status)) %}
+
+### TIM userinfo is not public
+GET {{UI_URL}}/tim/jwt/userinfo
+
+> {% client.test("404", () => client.assert(response.status === 404, response.status)) %}
+
+### Gate-internal authority API is not public
+POST {{UI_URL}}/efti/api/v1/authority/search
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+Content-Type: application/json
+
+{}
+
+> {% client.test("404", () => client.assert(response.status === 404, response.status)) %}
+
+### Internal helper is not public
+POST {{UI_URL}}/efti/internal/check-admin-authority
+
+> {% client.test("404", () => client.assert(response.status === 404, response.status)) %}
+
+### dev-login is not public
+POST {{UI_URL}}/auth/dev-login
+Content-Type: application/json
+
+{"personalCode": "60001019906"}
+
+> {% client.test("404", () => client.assert(response.status === 404, response.status)) %}
+
+### Proxied API answers keep the security headers and are not cached
+GET {{UI_URL}}/admin/v1/gates
+
+> {%
+  client.test("headers on /admin/", () => {
+    client.assert(response.status === 401, response.status)
+    client.assert(response.headers.valueOf("Content-Security-Policy") !== null)
+    client.assert(response.headers.valueOf("Cache-Control") === "no-store")
+  })
+%}
+
+### Proxied auth answers keep the security headers
+GET {{UI_URL}}/auth/user
+
+> {%
+  client.test("headers on /auth/", () => {
+    client.assert(response.headers.valueOf("Content-Security-Policy") !== null)
+    client.assert(response.headers.valueOf("Cache-Control") === "no-store")
+  })
+%}
+
+### Login start still reaches TIM
+GET {{UI_URL}}/tim/auth/login/tara?redirect_uri=http%3A%2F%2Flocalhost%3A8000%2Fauth%2Fcallback
+
+> {% client.test("authorization_url", () => client.assert(response.status === 200 && response.body.authorization_url, response.status)) %}
+
+### Developer mock is still proxied
+GET {{UI_URL}}/developer/health/ready
+
+> {% client.test("200", () => client.assert(response.status === 200, response.status)) %}

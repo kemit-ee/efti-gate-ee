@@ -220,10 +220,8 @@ Each guard writes an audit row when it refuses: `admin.auth_denied`, `auth.auth_
 
 ## Notes
 
-- The UI nginx (`docker/ui/nginx.conf`) also proxies `/efti/api/v1/authority/` to ruuter. That
-  surface is meant to be gate-internal (`permissions-matrix.md` §3.2: "never directly by a human
-  browser session"). It is still protected by the internal token, but the nginx makes it reachable
-  from wherever the UI is reachable.
+- The UI nginx (`docker/ui/nginx.conf.template`) answers `404` for all of `/efti/`, so the
+  gate-internal surface is not reachable through the UI.
 - Health and diagnostic routes are public by design (Kubernetes probes, the X-Road Security
   Server's own checks).
 - An admin JWT is the same token for every admin; there is no read-only admin.

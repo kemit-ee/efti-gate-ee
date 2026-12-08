@@ -11,7 +11,7 @@
 <SortableTable items={platforms} labels={t.platforms} columns={['id', 'baseUrl', ['eDelivery', p => !!p.baseUrl], 'headers', ['apiKey', p => p.hasApiKey ?? false], 'status', '']} let:item={p}>
   <tr class="{p.status === Status.DISABLED ? 'bg-neutral-300' : 'bg-none'}">
     <td>{p.id}</td>
-    <td><a href={p.baseUrl} target="_blank">{p.baseUrl}</a></td>
+    <td><a href={p.baseUrl} target="_blank" rel="noopener noreferrer">{p.baseUrl}</a></td>
     <td class="text-center">{p.eDeliveryCert ? '✅' : ''}</td>
     <td>{Object.keys(p.headers ?? {}).length}</td>
     <td>

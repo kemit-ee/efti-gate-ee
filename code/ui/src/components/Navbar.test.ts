@@ -5,7 +5,7 @@ import type {User} from 'src/api/ruuterTypes'
 import {activePath} from 'src/router'
 import {lang} from 'i18n'
 
-vi.mock('src/api/api', () => ({default: {post: vi.fn().mockResolvedValue(undefined)}, clearToken: vi.fn()}))
+vi.mock('src/api/api', () => ({default: {post: vi.fn().mockResolvedValue(undefined)}, clearToken: vi.fn(), getToken: vi.fn()}))
 
 const routes = [{name: 'Gates', path: '/gates'}, {name: 'Platforms', path: '/platforms'}] as any
 
@@ -57,9 +57,9 @@ describe('Navbar', () => {
     await fireEvent.click(getByText('Super Admin'))
     await fireEvent.click(getByText('Log out'))
 
-    expect(api.post).toHaveBeenCalledWith('/auth/logout')
+    expect(api.post).toHaveBeenCalledWith('/auth/logout', undefined, undefined)
     expect(clearToken).toHaveBeenCalled()
-    expect(window.location.href).to.equal('/')
+    await waitFor(() => expect(window.location.href).to.equal('/'))
 
     window.location = originalLocation
   })
