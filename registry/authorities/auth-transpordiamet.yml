@@ -1,0 +1,11 @@
+id: auth-transpordiamet
+name: Transpordiamet
+registryCode: '70001490'
+subsets:
+- EU01
+- EU02
+- EU03
+- EU04
+- EU05
+- EU06
+- EU07
