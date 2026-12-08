@@ -347,6 +347,8 @@ services:
         condition: service_completed_successfully
     environment:
       TURVIS_INTERNAL_TOKEN: *turvis-token
+      TURVIS_ADMIN_TOKEN: ${TURVIS_ADMIN_TOKEN:?set TURVIS_ADMIN_TOKEN (>=32 chars, distinct from other tokens) when turvis profile is active}
+      TURVIS_ALLOW_INTERIM_WITHOUT_MTLS: ${TURVIS_ALLOW_INTERIM_WITHOUT_MTLS:-true}
       TURVIS_KEY_HANDLE: ${GATE_ID}
       TURVIS_KEY_PASSWORD: ${KEYSTORE_PASSWORD:-changeit}
     volumes:

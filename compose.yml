@@ -252,8 +252,10 @@ services:
         condition: service_completed_successfully
     environment:
       - TURVIS_INTERNAL_TOKEN
+      - TURVIS_ADMIN_TOKEN
       - TURVIS_KEY_HANDLE=${OWN_GATE_ID:?set OWN_GATE_ID}
       - TURVIS_KEY_PASSWORD=${KEYSTORE_PASSWORD:-changeit}
+      - TURVIS_ALLOW_INTERIM_WITHOUT_MTLS=${TURVIS_ALLOW_INTERIM_WITHOUT_MTLS:-true}
     volumes:
       - ./docker/turvis/turvis.yaml:/etc/turvis/turvis.yaml:ro
       - turvis-trust-data:/etc/turvis/trust:ro
