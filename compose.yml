@@ -130,11 +130,12 @@ services:
       retries: 20
       start_period: 5s
 
+  # ADR-014: the gate's Ruuter instances run the published engine image unchanged;
+  # ruuter.yaml, the DSL tree and constants are bind-mounted at runtime so DSL
+  # changes do not rebuild or republish the gate image.
   ruuter:
     container_name: efti_ruuter
-    build:
-      context: .
-      dockerfile: docker/ruuter/Dockerfile
+    image: ${RUUTER_IMAGE:-turnerrainer/ruuter:0.12.1-rc}
     platform: linux/amd64
     cpus: '2.0'
     depends_on:
@@ -144,6 +145,8 @@ services:
         condition: service_healthy
     mem_limit: 512M
     volumes:
+      - ./ruuter.yaml:/app/ruuter.yaml:ro
+      - ./DSL/Ruuter:/app/DSL:ro
       - ./constants.ini:/app/constants.ini:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8086/efti/health/ready || exit 1"]
@@ -159,9 +162,7 @@ services:
   # routes call the main `ruuter` for efti/api/v1/authority/*.
   ruuter-xroad:
     container_name: efti_ruuter_xroad
-    build:
-      context: .
-      dockerfile: docker/ruuter-xroad/Dockerfile
+    image: ${RUUTER_IMAGE:-turnerrainer/ruuter:0.12.1-rc}
     platform: linux/amd64
     cpus: '1.0'
     depends_on:
@@ -175,6 +176,8 @@ services:
         condition: service_started
     mem_limit: 256M
     volumes:
+      - ./ruuter-xroad.yaml:/app/ruuter.yaml:ro
+      - ./DSL/Ruuter-xroad:/app/DSL:ro
       - ./constants-xroad.ini:/app/constants.ini:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8087/xroad/health/ready || exit 1"]
@@ -188,12 +191,14 @@ services:
   # leak real data or reach a privileged route. See docs/developer/x_road_developer_mock.md.
   ruuter-xroad-mock:
     container_name: efti_ruuter_xroad_mock
-    build:
-      context: .
-      dockerfile: docker/ruuter-xroad-mock/Dockerfile
+    image: ${RUUTER_IMAGE:-turnerrainer/ruuter:0.12.1-rc}
     platform: linux/amd64
     cpus: '0.25'
     mem_limit: 128M
+    volumes:
+      - ./ruuter-xroad-mock.yaml:/app/ruuter.yaml:ro
+      - ./DSL/Ruuter-xroad-mock:/app/DSL:ro
+      - ./constants-xroad-mock.ini:/app/constants.ini:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8088/developer/health/ready || exit 1"]
       interval: 5s

@@ -48,18 +48,11 @@ include:
       sonar_extra_args: >-
         -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/draft/**,**/test/**
       builds:
-        - name: ruuter
-          image_repository: ruuter/images
-          dockerfile: docker/ruuter/Dockerfile
-        # Built and scanned, not yet deployed: the `ruuter-xroad` component needs its wrapper chart in
-        # services/efti/devops first (constants-xroad.ini mounted from a Secret, no ingress: only the
-        # Security Server may reach /xroad/**).
-        - name: ruuter-xroad
-          image_repository: ruuter-xroad/images
-          dockerfile: docker/ruuter-xroad/Dockerfile
-        - name: ruuter-xroad-mock
-          image_repository: ruuter-xroad-mock/images
-          dockerfile: docker/ruuter-xroad-mock/Dockerfile
+        # ADR-014 (2026-12-09): the three Ruuter services (ruuter, ruuter-xroad,
+        # ruuter-xroad-mock) run the published `turnerrainer/ruuter:<pin>` image
+        # unchanged. ruuter.yaml, the DSL tree and constants are mounted at runtime.
+        # The gate publishes no derivative Ruuter images; the deployment chart pins
+        # the upstream tag directly.
         - name: resql
           image_repository: resql/images
           dockerfile: docker/resql/Dockerfile
