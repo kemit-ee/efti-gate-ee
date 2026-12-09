@@ -1,5 +1,8 @@
 declaration:
-  description: "Follow-up message through eDelivery"
+  description: "Follow-up message through eDelivery. S12 validates the peer's FTI025
+    against this gate's registry before dispatch: uil.gateId must equal OWN_GATE_ID
+    (we only forward to platforms we host), and uil.datasetId must resolve to a
+    known consignment."
   internal: false
   returns: []
   additive: true
@@ -25,6 +28,82 @@ parse_xml:
     body:
       text: "${incoming.body.xml}"
   result: followup_json
+
+# S12 — validate the peer's inbound follow-up against this gate's registry before
+# forwarding to the platform.
+validate_inbound:
+  switch:
+    - condition: ${followup_json.response.body == null || followup_json.response.body.uil == null}
+      next: reject_malformed
+    - condition: ${followup_json.response.body.uil.gateId !== '[#OWN_GATE_ID]'}
+      next: reject_wrong_gate
+  next: verify_dataset_exists
+
+verify_dataset_exists:
+  call: http.post
+  args:
+    url: "[#RESQL_URL]/efti/get_consignment_by_id"
+    headers:
+      Authorization: "Bearer [#RESQL_TOKEN]"
+      Content-Type: "application/json"
+    body:
+      datasetId: ${followup_json.response.body.uil.datasetId}
+      platformId: ${followup_json.response.body.uil.platformId}
+      gateId: "[#OWN_GATE_ID]"
+  result: consignment_lookup
+  next: check_dataset_known
+
+check_dataset_known:
+  switch:
+    - condition: ${consignment_lookup.response.status == 0 || consignment_lookup.response.status >= 500}
+      next: reject_lookup_unavailable
+    - condition: ${!Array.isArray(consignment_lookup.response.body) || consignment_lookup.response.body.length === 0}
+      next: reject_unknown_dataset
+  next: call_follow_up
+
+reject_malformed:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "FTI025 does not parse to a {uil, ...} follow-up."
+  status: 400
+  wrapper: false
+  next: end
+
+reject_wrong_gate:
+  return:
+    type: "https://api.efti.ee/errors/forbidden"
+    code: "FORBIDDEN"
+    title: "Forbidden"
+    status: 403
+    detail: "This gate does not host the follow-up target (uil.gateId does not equal own gate id)."
+  status: 403
+  wrapper: false
+  next: end
+
+reject_unknown_dataset:
+  return:
+    type: "https://api.efti.ee/errors/not-found"
+    code: "NOT_FOUND"
+    title: "Not Found"
+    status: 404
+    detail: "No consignment with this datasetId is registered at this gate."
+  status: 404
+  wrapper: false
+  next: end
+
+reject_lookup_unavailable:
+  return:
+    type: "https://api.efti.ee/errors/bad-gateway"
+    code: "GATEWAY_UNAVAILABLE"
+    title: "Bad Gateway"
+    status: 502
+    detail: "The gate could not verify the follow-up target in its data layer."
+  status: 502
+  wrapper: false
+  next: end
 
 call_follow_up:
   template: api/v1/follow-up-local
