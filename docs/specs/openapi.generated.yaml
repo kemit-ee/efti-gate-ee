@@ -791,8 +791,6 @@ paths:
                     type: string
                   hasApiKey:
                     type: boolean
-                  headers:
-                    type: object
                   id:
                     type: string
                   status:
