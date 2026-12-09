@@ -105,3 +105,62 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
     client.assert(response.status !== 200)
   })
 %}
+
+### S12 — dataset-xml rejects a request whose uil.gateId is not this gate
+# A peer should never land on us if the UIL names another gate; edelivery dispatch
+# would silently proxy to the local platform otherwise.
+POST {{RUUTER_URL}}/efti/api/v1/dataset-xml
+Content-Type: text/xml
+X-Request-Id: s12-wrong-gate-{{$uuid}}
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+<FTI009GetCmdsRequest xmlns="urn:eu:move:eFTI:data:standard:consignment:3">
+  <ID><IdentifierID>550e8400-e29b-41d4-a716-446655440000</IdentifierID></ID>
+  <PlatformID>mock</PlatformID>
+  <GateID>EU-XX</GateID>
+  <RequestedSubsetCodeList><SubsetCode>EU01</SubsetCode></RequestedSubsetCodeList>
+</FTI009GetCmdsRequest>
+
+> {%
+  client.test("wrong gate id -> 403 (S12)", () => {
+    client.assert(response.status === 403 || response.status === 400)
+  })
+%}
+
+### S12 — dataset-xml rejects an unknown datasetId
+POST {{RUUTER_URL}}/efti/api/v1/dataset-xml
+Content-Type: text/xml
+X-Request-Id: s12-unknown-dataset-{{$uuid}}
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+<FTI009GetCmdsRequest xmlns="urn:eu:move:eFTI:data:standard:consignment:3">
+  <ID><IdentifierID>00000000-0000-4000-8000-ffffffffffff</IdentifierID></ID>
+  <PlatformID>mock</PlatformID>
+  <GateID>G1</GateID>
+  <RequestedSubsetCodeList><SubsetCode>EU01</SubsetCode></RequestedSubsetCodeList>
+</FTI009GetCmdsRequest>
+
+> {%
+  client.test("unknown datasetId -> 404 (S12)", () => {
+    client.assert(response.status === 404 || response.status === 400)
+  })
+%}
+
+### S12 — dataset-xml rejects a national subset code (e.g. EE05b)
+POST {{RUUTER_URL}}/efti/api/v1/dataset-xml
+Content-Type: text/xml
+X-Request-Id: s12-bad-subset-{{$uuid}}
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+<FTI009GetCmdsRequest xmlns="urn:eu:move:eFTI:data:standard:consignment:3">
+  <ID><IdentifierID>11111111-0000-4000-8000-000000000001</IdentifierID></ID>
+  <PlatformID>mock</PlatformID>
+  <GateID>G1</GateID>
+  <RequestedSubsetCodeList><SubsetCode>EE05b</SubsetCode></RequestedSubsetCodeList>
+</FTI009GetCmdsRequest>
+
+> {%
+  client.test("national subset -> 400 (S12)", () => {
+    client.assert(response.status === 400 || response.status === 403)
+  })
+%}
