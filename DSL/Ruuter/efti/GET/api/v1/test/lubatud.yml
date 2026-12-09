@@ -32,7 +32,28 @@ get_jwt_info:
 
 check_response:
   switch:
-    - condition: ${200 <= tim_result.response.status && tim_result.response.status < 300}
+    - condition: ${200 <= tim_result.response.status && tim_result.response.status < 300 && typeof tim_result.response.body?.userinfo?.claims?.personalCode === 'string' && tim_result.response.body.userinfo.claims.personalCode != '' && typeof tim_result.response.body.userinfo.issued_at === 'string' && tim_result.response.body.userinfo.issued_at != ''}
+      next: check_local_user
+  next: return_anonymous
+
+# S11 fix: TIM is not the only authority — a user row may be is_active=false or have
+# token_revoked_at set after the token was issued. `check_user_auth` returns 0 rows when
+# either is true for this tara_sub+issued_at pair; treat that as "no session".
+check_local_user:
+  call: http.post
+  args:
+    url: "[#RESQL_URL]/efti/check_user_auth"
+    headers:
+      Authorization: "Bearer [#RESQL_TOKEN]"
+      Content-Type: application/json
+    body:
+      tara_sub: ${tim_result.response.body.userinfo.claims.personalCode}
+      token_issued_at: ${tim_result.response.body.userinfo.issued_at}
+  result: user_res
+
+check_user_found:
+  switch:
+    - condition: ${Array.isArray(user_res.response.body) && user_res.response.body.length === 1}
       next: return_token_info
   next: return_anonymous
 
