@@ -176,9 +176,12 @@ X-Request-Id: 00000000-0000-4000-8000-000000000001
 %}
 
 ### S5 — empty body on core authority/search must be 400, not 20 unfiltered rows
+# X-Request-Id is required (E11) so the S5 empty-criteria check fires instead of E11's
+# BAD_REQUEST_MISSING_REQUEST_ID.
 POST {{RUUTER_URL}}/efti/api/v1/authority/search
 Content-Type: application/json
 X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Request-Id: 33333333-3333-4333-8333-333333333333
 
 {}
 
