@@ -208,7 +208,7 @@ Authorization: Bearer dev-archive-ops-token-change-me
 ### S9 — purge-archive rejects keepDays <= 0
 POST {{RUUTER_URL}}/ops/v1/purge-archive
 Content-Type: application/json
-Authorization: {{OPS_AUTHORIZATION}}
+Authorization: Bearer dev-archive-ops-token-change-me
 
 {"keepDays": 0}
 
@@ -222,7 +222,7 @@ Authorization: {{OPS_AUTHORIZATION}}
 ### S9 — purge-archive rejects negative keepDays
 POST {{RUUTER_URL}}/ops/v1/purge-archive
 Content-Type: application/json
-Authorization: {{OPS_AUTHORIZATION}}
+Authorization: Bearer dev-archive-ops-token-change-me
 
 {"keepDays": -1}
 
@@ -233,7 +233,7 @@ Authorization: {{OPS_AUTHORIZATION}}
 ### S9 — purge-async-responses rejects keepMinutes=0
 POST {{RUUTER_URL}}/ops/v1/purge-async-responses
 Content-Type: application/json
-Authorization: {{OPS_AUTHORIZATION}}
+Authorization: Bearer dev-archive-ops-token-change-me
 
 {"keepMinutes": 0}
 
@@ -244,7 +244,7 @@ Authorization: {{OPS_AUTHORIZATION}}
 ### S9 — purge-inbound-messages rejects keepHours=0
 POST {{RUUTER_URL}}/ops/v1/purge-inbound-messages
 Content-Type: application/json
-Authorization: {{OPS_AUTHORIZATION}}
+Authorization: Bearer dev-archive-ops-token-change-me
 
 {"keepHours": 0}
 
@@ -255,7 +255,7 @@ Authorization: {{OPS_AUTHORIZATION}}
 ### S9 — purge-search-results rejects keepMinutes=0
 POST {{RUUTER_URL}}/ops/v1/purge-search-results
 Content-Type: application/json
-Authorization: {{OPS_AUTHORIZATION}}
+Authorization: Bearer dev-archive-ops-token-change-me
 
 {"keepMinutes": 0}
 
@@ -266,7 +266,7 @@ Authorization: {{OPS_AUTHORIZATION}}
 ### S9 positive — the default (no body) still runs
 POST {{RUUTER_URL}}/ops/v1/purge-archive
 Content-Type: application/json
-Authorization: {{OPS_AUTHORIZATION}}
+Authorization: Bearer dev-archive-ops-token-change-me
 
 {}
 
