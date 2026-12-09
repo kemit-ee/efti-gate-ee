@@ -1,9 +1,11 @@
 # eFTI Gate (EE) source pipeline — standard-service-delivery@8.0.1.
-# Eleven images (liquibase, turvis-trust and, until its devops chart exists, cronmanager are build-only;
-# resql bakes the same RELEASE_VERSION into databaseMigration; registry is the ADR-011 registry
-# file server, turvis-trust the generated Turvis trust view built from the same revision). Wrapper charts live in services/efti/devops. The edelivery image carries no AS4 keystore: its chart
-# must mount the per-environment Secret at /app/certs/own.p12 (KEYSTORE_PASSWORD alongside);
-# see docs/specs/deploy/resource-and-secrets-requirements.md §3.5.
+# ADR-014 (2026-12-09): the gate no longer publishes derivative Ruuter/Resql/CronManager/turvis-mock
+# images. Those services run the upstream `turnerrainer/*` tags unchanged with their DSL/SQL/config
+# trees mounted at runtime. Published images here are application-code only:
+# liquibase, tim, ui, edelivery, xml-mapper, registry (ADR-011 config bundle), turvis-trust
+# (ADR-011 amendment). Wrapper charts live in services/efti/devops. The edelivery image carries
+# no AS4 keystore: its chart must mount the per-environment Secret at /app/certs/own.p12
+# (KEYSTORE_PASSWORD alongside); see docs/specs/deploy/resource-and-secrets-requirements.md §3.5.
 #
 # Required subgroup variables: SERVICECODE, GITOPS_TOKEN, DTRACK_API_KEY.
 # Inherited: HARBOR_*, SONAR_*, DTRACK_URL, ARGOCD_KUBERNETES_NONLIVE_*.
@@ -48,21 +50,12 @@ include:
       sonar_extra_args: >-
         -Dsonar.exclusions=**/node_modules/**,**/dist/**,**/draft/**,**/test/**
       builds:
-        - name: ruuter
-          image_repository: ruuter/images
-          dockerfile: docker/ruuter/Dockerfile
-        # Built and scanned, not yet deployed: the `ruuter-xroad` component needs its wrapper chart in
-        # services/efti/devops first (constants-xroad.ini mounted from a Secret, no ingress: only the
-        # Security Server may reach /xroad/**).
-        - name: ruuter-xroad
-          image_repository: ruuter-xroad/images
-          dockerfile: docker/ruuter-xroad/Dockerfile
-        - name: ruuter-xroad-mock
-          image_repository: ruuter-xroad-mock/images
-          dockerfile: docker/ruuter-xroad-mock/Dockerfile
-        - name: resql
-          image_repository: resql/images
-          dockerfile: docker/resql/Dockerfile
+        # ADR-014 (2026-12-09): the gate publishes NO derivative images for Ruuter, Resql,
+        # CronManager or the Turvis mock. All four run the published upstream image unchanged
+        # (`turnerrainer/{ruuter,resql,cronmanager}:<pin>`); their DSL / SQL / constants /
+        # ruuter.yaml / cronmanager.yaml / resql.yaml trees are mounted at runtime (ConfigMap
+        # in prod, bind mount in dev). The deployment chart pins the upstream tags directly.
+        # Images still built here package pure application code (Java/Kotlin/nginx):
         - name: liquibase
           image_repository: liquibase/images
           dockerfile: docker/liquibase/Dockerfile
@@ -87,15 +80,8 @@ include:
         - name: turvis-trust
           image_repository: turvis-trust/images
           dockerfile: docker/turvis-trust/Dockerfile
-        # Built and scanned, not yet deployed: the `cronmanager` component needs its wrapper chart
-        # in services/efti/devops first (env OPS_AUTHORIZATION + CRONMANAGER_ADMIN_TOKEN from a
-        # Secret, no exposed port). See docs/specs/deploy/README.md (CronManager).
-        - name: cronmanager
-          image_repository: cronmanager/images
-          dockerfile: docker/cronmanager/Dockerfile
       components:
         - name: efti-config
-        - name: resql
         - name: ruuter
         - name: ruuter-xroad-mock
         - name: tim
