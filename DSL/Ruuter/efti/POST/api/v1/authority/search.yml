@@ -14,6 +14,11 @@ validate_input:
   switch:
     - condition: ${incoming.body == null}
       next: bad_request
+    # X-Request-Id correlates the first call with later polls and is the search_results key (E11).
+    # A missing/blank header used to fan out, register a NULL searchId, and surface as a 502.
+    - condition: ${!incoming.headers['x-request-id'] || String(incoming.headers['x-request-id']).trim() == ''}
+      next: bad_request_missing_request_id
+    # A search criterion is required outside the poll path (checked again after setup resolves `poll`).
   next: setup
 
 bad_request:
@@ -23,6 +28,17 @@ bad_request:
     title: "Bad Request"
     status: 400
     detail: "A JSON request body is required (send {} to poll for the rest of a prior search)."
+  wrapper: false
+  status: 400
+  next: end
+
+bad_request_missing_request_id:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_MISSING_REQUEST_ID"
+    title: "Bad Request"
+    status: 400
+    detail: "X-Request-Id is required to correlate the search and its cross-gate poll."
   wrapper: false
   status: 400
   next: end

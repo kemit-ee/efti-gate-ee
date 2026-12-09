@@ -92,7 +92,7 @@ X-Request-Id: {{followUpBadQuery}}
 
 > {%
   client.test("The failure is reported, not swallowed", () => {
-    client.assert(response.status === 502)
+    client.assert(response.status === 404)
   })
 %}
 
@@ -106,7 +106,7 @@ X-Request-Id: {{followUpBadQuery}}
 
 > {%
   client.test("A failed follow-up can be retried with the same query id", () => {
-    client.assert(response.status === 502)
+    client.assert(response.status === 404)
   })
 %}
 
@@ -121,6 +121,44 @@ Content-Type: application/json
   client.test("Each attempt is PENDING then FAILED with a fixed reason", () => {
     const rows = response.body.filter(r => r.payload === client.global.get("followUpBadText")).reverse()
     client.assert(rows.map(r => r.status).join(",") === "PENDING,FAILED,PENDING,FAILED")
-    client.assert(rows.filter(r => r.status === "FAILED").every(r => r.failureReason === "platform_lookup_failed"))
+    client.assert(rows.filter(r => r.status === "FAILED").every(r => r.failureReason === "platform_not_found"))
+  })
+%}
+
+### E3: authority/follow-up on local failure (unknown platform) answers 404, not 201
+POST {{RUUTER_URL}}/efti/api/v1/authority/follow-up
+Content-Type: application/json
+X-Request-ID: 11111111-2222-3333-4444-555555555555
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "uil": {
+    "gateId": "EU-EE",
+    "platformId": "ghost-platform",
+    "datasetId": "550e8400-e29b-41d4-a716-446655440000"
+  },
+  "referenceIds": ["158a5343-9fb4-11f1-ba2a-3c9c0f2eb459"],
+  "message": "to a nonexistent platform"
+}
+
+> {%
+  client.test("Follow-up to unknown platform answers 404, not 201", () => {
+    client.assert(response.status === 404)
+  })
+%}
+
+### E2: follow-up-xml on local failure answers 502 problem+json, not 201
+POST {{RUUTER_URL}}/efti/api/v1/follow-up-xml
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "xml": "<not-a-valid-FTI025/>"
+}
+
+> {%
+  client.test("follow-up-xml local failure stays non-2xx", () => {
+    client.assert(response.status >= 400)
+    client.assert(response.status !== 201)
   })
 %}

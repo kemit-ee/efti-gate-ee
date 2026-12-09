@@ -153,3 +153,58 @@ Content-Type: application/json
     client.assert(response.status === 401 || response.status === 403)
   })
 %}
+
+### E8: GET /v1/users/{non-uuid} → 400, not 502
+GET {{RUUTER_URL}}/admin/v1/users/not-a-uuid
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("Non-UUID userId answers 400", () => {
+    client.assert(response.status === 400)
+  })
+%}
+
+### E8: GET /v1/users?limit=abc → 400, not 502
+GET {{RUUTER_URL}}/admin/v1/users?limit=abc
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("Non-numeric limit answers 400", () => {
+    client.assert(response.status === 400)
+  })
+%}
+
+### E8: GET /v1/users?offset=-5 → 400, not 502
+GET {{RUUTER_URL}}/admin/v1/users?offset=-5
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("Negative offset answers 400", () => {
+    client.assert(response.status === 400)
+  })
+%}
+
+### E9: DELETE /v1/users/{unknown-uuid} → 404, not 500
+DELETE {{RUUTER_URL}}/admin/v1/users/00000000-0000-0000-0000-000000000000
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("Unknown user DELETE answers 404", () => {
+    client.assert(response.status === 404)
+  })
+%}
+
+### E9: DELETE /v1/users/{non-uuid} → 400, not 500
+DELETE {{RUUTER_URL}}/admin/v1/users/not-a-uuid
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("Non-UUID DELETE answers 400", () => {
+    client.assert(response.status === 400)
+  })
+%}

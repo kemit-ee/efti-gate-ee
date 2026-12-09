@@ -57,3 +57,15 @@ Authorization: Bearer {{adminToken}}
     client.assert(response.body.live[0].xml === undefined)
   })
 %}
+
+### E10: an unknown datasetId answers 200 with empty arrays (ReSql returns [], not an error)
+GET {{RUUTER_URL}}/admin/v1/consignment-history?datasetId=00000000-0000-0000-0000-000000000000
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("Unknown dataset answers 200 with empty history", () => {
+    client.assert(response.status === 200)
+    client.assert(Array.isArray(response.body.live) && response.body.live.length === 0)
+    client.assert(Array.isArray(response.body.archived) && response.body.archived.length === 0)
+  })
+%}

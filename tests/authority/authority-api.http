@@ -199,3 +199,37 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
     client.assert(response.body.datasetId === "550e8400-e29b-41d4-a716-446655440000")
   })
 %}
+
+### E11: Search without X-Request-Id answers 400, not 502
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "mainTransportId": {"operator": "EQ", "id": "VESSEL-001"}
+}
+
+> {%
+  client.test("Missing X-Request-Id answers 400", () => {
+    client.assert(response.status === 400)
+    client.assert(response.body.code === "BAD_REQUEST_MISSING_REQUEST_ID")
+  })
+%}
+
+### E6: Authority dataset with malformed uil shape answers 400, not 502
+POST {{RUUTER_URL}}/efti/api/v1/authority/dataset
+Content-Type: application/json
+X-Request-ID: 11111111-1111-1111-1111-111111111111
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "uil": {"gateId": "EU-ZZ", "platformId": "mock", "datasetId": "not-a-uuid"},
+  "subsets": ["EU01"]
+}
+
+> {%
+  client.test("Malformed uil answers 400", () => {
+    client.assert(response.status === 400 || response.status === 404)
+    client.assert(response.status !== 502)
+  })
+%}

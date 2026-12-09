@@ -71,4 +71,50 @@ class UploadRoutesTest: BaseMocks() {
 
     expect(parsed.uil).toEqual(uil)
   }
+
+  // E4: an unparseable upload used to come out as a generic 500 and the DSL misreported it as
+  // "XML mapper unavailable" (502). IllegalArgumentException is klite's default BadRequest.
+  @Test fun malformedXmlThrowsBadRequest() {
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+      routes.requestToJson("<not-FTI-at-all/>", exchange)
+    }
+  }
+
+  @Test fun missingPlatformHeaderThrowsBadRequest() {
+    every { exchange.header("X-Platform-Id") } returns null
+    val xml = "<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"/>"
+    val e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+      routes.requestToJson(xml, exchange)
+    }
+    expect(e.message!!).toContain("X-Platform-Id")
+  }
+
+  @Test fun nonUuidDatasetIdThrowsBadRequest() {
+    every { exchange.header("X-Platform-Id") } returns "mock"
+    every { exchange.header("X-Dataset-Id") } returns "not-a-uuid"
+    every { exchange.header("X-Gate-Id") } returns "EU-EE"
+    val xml = "<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"/>"
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+      routes.requestToJson(xml, exchange)
+    }
+  }
+
+  // E7: a negative upload answer must still be a parseable FTI029 so the sender's edelivery
+  // can close the exchange - a bare HTTP error used to leave it waiting until timeout.
+  @Test fun errorResponseToXmlWithKnownUil() {
+    val xml = routes.errorResponseToXml(UploadRoutes.ErrorResponseBody(uil = uil, reason = "Invalid consignment XML"), exchange)
+    expect(xml).toContain("<TypeCode>029</TypeCode>")
+    expect(xml).toContain("<StatusCode>E</StatusCode>")
+    expect(xml).toContain("<GateID>EU-EE</GateID>")
+    expect(xml).toContain("<PlatformID>mock</PlatformID>")
+    expect(xml).toContain("Invalid consignment XML")
+  }
+
+  @Test fun errorResponseToXmlWithUnknownUilUsesPlaceholders() {
+    val xml = routes.errorResponseToXml(UploadRoutes.ErrorResponseBody(reason = "unparseable XML", gateId = "EU-EE"), exchange)
+    expect(xml).toContain("<StatusCode>E</StatusCode>")
+    expect(xml).toContain("<GateID>EU-EE</GateID>")
+    expect(xml).toContain("<PlatformID>unknown</PlatformID>")
+    expect(xml).toContain("00000000-0000-0000-0000-000000000000")
+  }
 }

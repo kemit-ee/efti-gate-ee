@@ -534,3 +534,18 @@ Content-Type: application/json
     client.assert(response.body.code === "FORBIDDEN")
   })
 %}
+
+### E12: an array identifier now answers 400, not 502
+POST {{XROAD_URL}}/xroad/provide/v1/transport-means
+X-Road-Client: EE/GOV/70000093/ants
+X-Road-Id: 0a11ce5e-0000-4d1d-8f1a-0ec0000e1200
+Content-Type: application/json
+
+{ "identifier": ["VESSEL-001"] }
+
+> {%
+  client.test("Array identifier answers 400", () => {
+    client.assert(response.status === 400)
+    client.assert(response.body.code === "BAD_REQUEST_GENERAL")
+  })
+%}

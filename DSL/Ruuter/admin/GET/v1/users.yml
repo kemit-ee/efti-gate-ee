@@ -27,8 +27,38 @@ declaration:
 route:
   switch:
     - condition: ${incoming.params.pathParams[0] != null}
-      next: fetch_single
+      next: validate_user_id
+  next: validate_query_params
+
+# A non-UUID path segment used to reach the DB and fail with a generic 502 (E8): the shape
+# of the id is a caller contract, not an outage. Reject it as 400 up front.
+validate_user_id:
+  switch:
+    - condition: ${!/^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$/.test(incoming.params.pathParams[0])}
+      next: bad_request_user_id
+  next: fetch_single
+
+bad_request_user_id:
+  return: {"error": "BadRequest", "detail": "userId must be a UUID"}
+  status: 400
+  wrapper: false
+  next: end
+
+# `limit`/`offset`, when provided, must be non-negative integers. Resql would otherwise
+# fail with an opaque 500 that the DSL currently re-maps to 502 (E8).
+validate_query_params:
+  switch:
+    - condition: ${incoming.params.limit != null && !/^\d+$/.test(incoming.params.limit)}
+      next: bad_request_query
+    - condition: ${incoming.params.offset != null && !/^\d+$/.test(incoming.params.offset)}
+      next: bad_request_query
   next: fetch_list
+
+bad_request_query:
+  return: {"error": "BadRequest", "detail": "limit and offset must be non-negative integers"}
+  status: 400
+  wrapper: false
+  next: end
 
 fetch_single:
   call: http.post

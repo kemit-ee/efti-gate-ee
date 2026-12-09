@@ -47,3 +47,61 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
     client.assert(response.body.xml.includes("GrossWeightMeasure"))
   })
 %}
+
+### E1: Dataset for an unknown platform answers 404, not 502
+POST {{RUUTER_URL}}/efti/api/v1/dataset-local
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "uil": {
+    "gateId": "EU-EE",
+    "platformId": "ghost-platform",
+    "datasetId": "550e8400-e29b-41d4-a716-446655440000"
+  },
+  "subsets": ["EU02"]
+}
+
+> {%
+  client.test("Unknown platform answers 404, not 502", () => {
+    client.assert(response.status === 404)
+    client.assert(response.body.error === "Platform Not Found")
+  })
+%}
+
+### E1: Follow-up to an unknown platform answers 404, not 502
+POST {{RUUTER_URL}}/efti/api/v1/follow-up-local
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "uil": {
+    "gateId": "EU-EE",
+    "platformId": "ghost-platform",
+    "datasetId": "550e8400-e29b-41d4-a716-446655440000"
+  },
+  "referenceIds": ["073b32bc-a081-11f1-8d67-3c9c0f2eb459"],
+  "message": "test"
+}
+
+> {%
+  client.test("Follow-up to unknown platform answers 404, not 502", () => {
+    client.assert(response.status === 404)
+  })
+%}
+
+### E2: dataset-xml on local failure answers 502 problem+json, not 200 with fake XML
+POST {{RUUTER_URL}}/efti/api/v1/dataset-xml
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "xml": "<not-a-valid-FTI009/>"
+}
+
+> {%
+  client.test("dataset-xml local failure stays non-2xx", () => {
+    client.assert(response.status >= 400)
+    client.assert(response.status !== 200)
+  })
+%}

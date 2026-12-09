@@ -97,9 +97,10 @@ get_platform:
 
 check_platform:
   switch:
-    # A registry transport failure is a gate-side outage, so the not-found test below would
-    # otherwise misreport it as "platform not found" (404). The registry answers 404 for an id it
-    # does not serve.
+    # Registry 404 is "no such platform", not an outage: it must answer 404, not 502 (E1).
+    - condition: ${platform_result.response.status == 404}
+      next: mark_not_found
+    # Transport failure, 5xx, or any other non-success is a gate-side outage.
     - condition: ${platform_result.response.status == 0 || platform_result.response.status >= 300}
       next: mark_lookup_failed
     # A DISABLED platform is treated as absent, so a caller cannot tell it apart from an unknown id.
