@@ -3537,6 +3537,18 @@ paths:
               type: object
         required: true
       responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                additionalProperties: true
+                type: object
+          description: OK
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
         '201':
           content:
             application/json:
