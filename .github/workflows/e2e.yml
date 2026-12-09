@@ -4,8 +4,76 @@ on:
   push:
   pull_request:
 
+# Path-filtered jobs (ADR-014 follow-up): a DSL-only PR no longer runs the Kotlin / UI unit
+# suites — the core images are not rebuilt (mount-not-bake) and their code hasn't changed,
+# so their tests can't regress. The e2e suite still runs on any DSL/SQL/registry change,
+# because that's what validates the DSL against a live stack. `dsl-validate` always runs:
+# it's a 2-minute job that covers every Ruuter / xml-surface / registry lint.
 jobs:
+  changes:
+    runs-on: ubuntu-latest
+    outputs:
+      kotlin: ${{ steps.filter.outputs.kotlin }}
+      ui: ${{ steps.filter.outputs.ui }}
+      dsl: ${{ steps.filter.outputs.dsl }}
+      sql: ${{ steps.filter.outputs.sql }}
+      registry: ${{ steps.filter.outputs.registry }}
+      ci: ${{ steps.filter.outputs.ci }}
+      compose: ${{ steps.filter.outputs.compose }}
+      docs_only: ${{ steps.filter.outputs.docs_only }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dorny/paths-filter@v3
+        id: filter
+        with:
+          # The 'docs_only' output is the inverse of every other bucket: true when nothing
+          # outside documentation/book/HTML has changed, used to short-circuit everything.
+          filters: |
+            kotlin:
+              - 'code/**'
+              - '!code/ui/**'
+            ui:
+              - 'code/ui/**'
+            dsl:
+              - 'DSL/**'
+              - 'DSL-tests/**'
+              - 'DSL-xroad-tests/**'
+              - 'DSL-mock-tests/**'
+              - 'DSL-turvis-mock-tests/**'
+              - 'ruuter*.yaml'
+              - 'constants*.ini'
+              - 'cronmanager*.yaml'
+              - 'resql.yaml'
+            sql:
+              - 'DSL/Resql/**'
+              - 'DSL/Liquibase/**'
+              - 'tests/sql/**'
+            registry:
+              - 'registry/**'
+              - 'docker/registry/**'
+              - 'docker/turvis-trust/**'
+              - 'scripts/registry-to-json.py'
+              - 'scripts/validate-turvis-contract.py'
+            ci:
+              - '.github/workflows/**'
+              - '.gitlab-ci.yml'
+              - 'scripts/**'
+              - 'tests/**'
+              - '!tests/sql/**'
+            compose:
+              - 'compose*.yml'
+              - 'docker/**'
+            docs_only:
+              - 'docs/**'
+              - '*.md'
+              - '**/*.md'
+
   dsl-validate:
+    needs: changes
+    # Always run — the job itself takes ~2 minutes and covers Ruuter DSLs, the registry, the
+    # XML surface tripwire, PII-log lint, Turvis contract drift and the SQL regression suite.
+    # Only skipped when the PR is documentation only.
+    if: needs.changes.outputs.docs_only != 'true' || github.event_name == 'push'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -15,7 +83,7 @@ jobs:
         # dsl-lint / dsl-test ship inside the runtime image since Ruuter 0.9.14-rc
         # (turnerrainer/Ruuter#83), built from exactly the engine version they lint
         # against — no separate tools image to build. Keep this tag in step with
-        # docker/ruuter/Dockerfile.
+        # the RUUTER_IMAGE default in compose.yml (ADR-014).
         run: |
           IMAGE=turnerrainer/ruuter:0.12.1-rc
           run() { docker run --rm -v "$PWD:/workdir" -w /workdir "$IMAGE" "$@"; }
@@ -79,6 +147,11 @@ jobs:
         run: python3 tests/sql/regression.py --init
 
   backend:
+    needs: changes
+    # Kotlin tests only re-run when Kotlin source / build config / CI changed. A DSL-only or
+    # UI-only PR doesn't rebuild these images (mount-not-bake, ADR-014) and the test binaries
+    # are byte-identical to the previous run.
+    if: needs.changes.outputs.kotlin == 'true' || needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -137,6 +210,9 @@ jobs:
             code/*/build/reports/jacoco/test/
 
   frontend:
+    needs: changes
+    # Same logic as backend: UI unit tests don't change when DSL/SQL/registry change.
+    if: needs.changes.outputs.ui == 'true' || needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 15
 
@@ -175,6 +251,18 @@ jobs:
           retention-days: 7
 
   e2e:
+    needs: changes
+    # The integration suite is what validates the DSL against the real stack. Runs on anything
+    # that can change behaviour at the wire: DSL / SQL / registry / Kotlin / compose / CI.
+    # Pure-docs PRs skip it (no runtime behaviour to validate).
+    if: |
+      needs.changes.outputs.dsl == 'true' ||
+      needs.changes.outputs.sql == 'true' ||
+      needs.changes.outputs.registry == 'true' ||
+      needs.changes.outputs.kotlin == 'true' ||
+      needs.changes.outputs.ui == 'true' ||
+      needs.changes.outputs.compose == 'true' ||
+      needs.changes.outputs.ci == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 20
 
