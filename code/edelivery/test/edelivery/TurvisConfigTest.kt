@@ -17,6 +17,16 @@ class TurvisConfigTest {
     assertTrue(e.message!!.contains("TURVIS_URL"))
   }
 
+  @Test fun `S13 - the Kotlin-level default stays LEGACY so historical direct construction in tests still compiles`() {
+    // The Kotlin default on the data class is LEGACY on purpose: edelivery unit tests build
+    // `TurvisConfig(keyHandle = ...)` directly and would otherwise all have to pass mode explicitly.
+    // Production goes through load() + parse(), which defaults to TURVIS when the env is unset.
+    @Suppress("DEPRECATION")
+    assertEquals(TurvisIntegrationMode.LEGACY, TurvisConfig(keyHandle = "EU-EE").mode)
+    assertEquals(TurvisIntegrationMode.TURVIS, TurvisIntegrationMode.parse(null))
+    assertEquals(TurvisIntegrationMode.TURVIS, TurvisIntegrationMode.parse(""))
+  }
+
   // S13: shadowMaxInflight is vestigial — no shadow path to limit. Kept in the struct for
   // binary compatibility. No boot-level bounds-check matters any more.
 

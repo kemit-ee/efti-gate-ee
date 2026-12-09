@@ -28,7 +28,6 @@ enum class TurvisIntegrationMode {
   val wire get() = name.lowercase()
 
   companion object {
-    @Suppress("DEPRECATION")
     fun parse(value: String?): TurvisIntegrationMode = when (val v = value?.trim()?.lowercase()) {
       null, "" -> TURVIS
       "turvis" -> TURVIS
@@ -64,9 +63,12 @@ enum class TurvisIntegrationMode {
  * `shadowMaxInflight` stays on the struct for binary compatibility with any downstream wiring that
  * reads it, but it is no longer honoured (there is no shadow path to limit).
  */
+// The Kotlin-level default stays LEGACY so direct `TurvisConfig(keyHandle=...)` construction in
+// tests keeps the same semantics it had before S13. Production goes through `load()` + `parse()`,
+// which refuses a `TURVIS_INTEGRATION_MODE=legacy|shadow` env and defaults an unset value to TURVIS.
 @Suppress("DEPRECATION") // LEGACY / SHADOW variants referenced only to satisfy historical call sites
 data class TurvisConfig(
-  val mode: TurvisIntegrationMode = TurvisIntegrationMode.TURVIS,
+  val mode: TurvisIntegrationMode = TurvisIntegrationMode.LEGACY,
   val url: URI? = null,
   val token: String? = null,
   val keyHandle: String,
