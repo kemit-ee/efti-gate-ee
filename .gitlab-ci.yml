@@ -165,6 +165,13 @@ secret_detection:
   interruptible: true
   # Temporary onboarding state: these checks report failures but do not gate release yet.
   allow_failure: true
+  # ADR-014 follow-up: skip when only non-UI things changed. Protected refs still run everything.
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH =~ /^release\//
+    - changes:
+        - code/ui/**/*
+        - .gitlab-ci.yml
   cache:
     key:
       files: [code/ui/package-lock.json]
@@ -200,6 +207,13 @@ secret_detection:
   tags: ["arm64"]
   interruptible: true
   allow_failure: true
+  # ADR-014 follow-up: skip when only non-UI things changed.
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH =~ /^release\//
+    - changes:
+        - code/ui/**/*
+        - .gitlab-ci.yml
   cache:
     key:
       files: [code/ui/package-lock.json]
@@ -231,6 +245,17 @@ secret_detection:
   image: harbor.kemitaws.ee/dockerhub/library/eclipse-temurin:25-jdk-alpine
   tags: ["arm64"]
   interruptible: true
+  # ADR-014 follow-up: Kotlin test binaries are unaffected by DSL/SQL/registry/UI edits
+  # (gate services run the upstream Ruuter/Resql images unchanged; see ADR-014). Only re-run
+  # when backend code or build config changed. Protected refs still run everything.
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_BRANCH =~ /^release\//
+    # Kotlin + UI live in the same tree; code/ui/** is also matched here. If it's UI-only,
+    # gradlew test is a ~30 s no-op (Gradle up-to-date checks skip every Kotlin module).
+    - changes:
+        - code/**/*
+        - .gitlab-ci.yml
   cache:
     key: gradle-$CI_COMMIT_REF_SLUG
     paths: [code/.gradle/, code/*/build/]
