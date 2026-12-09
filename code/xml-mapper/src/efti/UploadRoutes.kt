@@ -17,6 +17,7 @@ import klite.HttpExchange
 import klite.MimeTypes
 import klite.annotations.POST
 import klite.uuid
+import java.util.UUID
 
 @Tag(
   name = "Consignment upload",
@@ -51,4 +52,27 @@ class UploadRoutes(val requestIdHandler: RequestIdHandler) {
   @ApiResponse(responseCode = "200", description = "FTI029UploadIdentifierResponse XML document", content = [Content(mediaType = MimeTypes.xml, schema = Schema(type = "string"))])
   @POST("/response-to-xml") fun responseToXml(uil: UIL, e: HttpExchange): String =
     FTI029UploadIdentifierResponse(ExchangedDocument("029", e.requestId.uuid, responseCode = Completed), uil).render()
+
+  /**
+   * E7: a failed AS4 upload used to come back to the sending platform's edelivery as a non-XML HTTP
+   * error, which cannot be matched to the FTI029 exchange and the sender eventually timed out. This
+   * endpoint renders an FTI029 with `StatusCode=E` (and the failure reason as an IncludedNote) so a
+   * negative receipt can still be sent over AS4 with HTTP 200. Any missing UIL field is filled with
+   * the gate id and `unknown` placeholders because an unparseable upload may not carry a valid UIL.
+   */
+  @Operation(summary = "Create a negative upload response", description = "Renders an FTI029UploadIdentifierResponse with StatusCode=E so the sending platform receives a structured negative receipt instead of timing out.")
+  @ApiResponse(responseCode = "200", description = "FTI029UploadIdentifierResponse XML document carrying an Error status code", content = [Content(mediaType = MimeTypes.xml, schema = Schema(type = "string"))])
+  @POST("/error-response-to-xml") fun errorResponseToXml(body: ErrorResponseBody, e: HttpExchange): String {
+    val platformId = PlatformId(body.uil?.platformId?.toString() ?: "unknown")
+    val datasetId = body.uil?.datasetId ?: UUID(0L, 0L)
+    val gateId = GateId(body.uil?.gateId?.toString() ?: body.gateId ?: "unknown")
+    val uil = UIL(platformId, datasetId, gateId)
+    val reason = body.reason ?: "upload failed"
+    return FTI029UploadIdentifierResponse(
+      ExchangedDocument("029", e.requestId.uuid, responseCode = FTIResponseCode.Error, includedNote = IncludedNote(reason)),
+      uil,
+    ).render()
+  }
+
+  data class ErrorResponseBody(val uil: UIL? = null, val reason: String? = null, val gateId: String? = null)
 }

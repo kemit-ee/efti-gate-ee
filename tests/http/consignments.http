@@ -123,3 +123,21 @@ Authorization: Bearer {{adminToken}}
     client.assert(response.body.every(c => c.datasetId !== "b93232c0-f798-43b5-8e2f-6663dd4c32ca"))
   })
 %}
+
+### E7: AS4 upload failure answers HTTP 200 with FTI029 StatusCode=E (not a bare HTTP error)
+# A sender's edelivery can parse the FTI029, close the exchange, and surface the reason to the
+# platform; before the fix it timed out after a minute waiting for an XML body.
+POST {{RUUTER_URL}}/platforms/v1/consignments-xml
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: mock
+
+<not-a-valid-FTI004/>
+
+> {%
+  client.test("A failed AS4 upload gets a negative FTI029", () => {
+    client.assert(response.status === 200)
+    client.assert(xpath(response.body, '//TypeCode')[0].textContent === "029")
+    client.assert(xpath(response.body, '//StatusCode')[0].textContent === "E")
+  })
+%}
