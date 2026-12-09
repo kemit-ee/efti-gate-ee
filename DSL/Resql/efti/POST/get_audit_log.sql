@@ -15,7 +15,10 @@ SELECT
   action,
   resource,
   resource_id,
-  ip_address,
+  -- Cast `inet` to text so ReSQL's JSON serialisation emits the address
+  -- instead of null. Without the cast the `ip_address` column goes
+  -- through ReSQL's default `inet` handler and becomes null on the wire.
+  ip_address::text AS ip_address,
   details,
   recorded_at
 FROM audit_log
