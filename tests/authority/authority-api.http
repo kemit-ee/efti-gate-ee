@@ -201,10 +201,11 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
 %}
 
 ### S7 — authority/search writes an identifier.search audit row
-# The test uploads a probe consignment, searches for it, then reads back the audit log
-# and verifies the row carries action=identifier.search + scope + search_id. The audit
-# row is written in a detached step; a short settle is enough on the local stack.
-POST {{RUUTER_URL}}/platforms/v1/consignments
+# Upload a probe via the datasetId-path-param form (which supplies X-Dataset-Id to
+# xml-mapper), search for it, then read back the audit log and verify the row carries
+# action=identifier.search + scope + search_id. The audit row is written in a
+# detached step; a short settle is enough on the local stack.
+POST {{RUUTER_URL}}/platforms/v1/consignments/7e7e7e7e-0007-4007-8007-00000000a007
 Content-Type: text/xml
 X-Api-Key: mock-secret-key
 
