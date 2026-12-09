@@ -33,3 +33,40 @@ Authorization: Bearer {{adminToken}}
     client.assert(response.status === 200)
   })
 %}
+
+### S8 — the audit API returns the client IP as a text address, not null
+# Posting with X-Forwarded-For writes the address into `audit_log.ip_address`
+# (inet). The read-side casts to text so ReSQL serialises it instead of null.
+POST {{RUUTER_URL}}/auth/dev-login
+Content-Type: application/json
+X-Forwarded-For: 203.0.113.42
+
+{
+  "personalCode": "60001019906",
+  "firstName": "Super",
+  "lastName": "Admin"
+}
+
+> {%
+  client.test("dev-login accepted and wrote an audit row from 203.0.113.42", () => {
+    client.assert(response.status === 200)
+    client.global.set("auditProbeToken", response.body.token)
+  })
+%}
+
+### Read it back — ipAddress MUST be the address, not null (S8)
+GET {{RUUTER_URL}}/admin/v1/audit?limit=5
+Authorization: Bearer {{auditProbeToken}}
+
+> {%
+  client.test("most recent audit row carries ipAddress=203.0.113.42", () => {
+    client.assert(response.status === 200)
+    const rows = response.body;
+    client.assert(Array.isArray(rows) && rows.length > 0, "audit log empty");
+    const withAddr = rows.find(r => r.ipAddress === "203.0.113.42");
+    client.assert(
+      withAddr,
+      "no audit row carries the X-Forwarded-For we just sent (S8 regression)"
+    );
+  })
+%}

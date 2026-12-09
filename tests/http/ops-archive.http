@@ -204,3 +204,83 @@ Authorization: Bearer dev-archive-ops-token-change-me
     client.assert(typeof response.body.more === "boolean")
   })
 %}
+
+### S9 — purge-archive rejects keepDays <= 0
+POST {{RUUTER_URL}}/ops/v1/purge-archive
+Content-Type: application/json
+Authorization: {{OPS_AUTHORIZATION}}
+
+{"keepDays": 0}
+
+> {%
+  client.test("keepDays=0 -> 400 (S9)", () => {
+    client.assert(response.status === 400)
+    client.assert(response.body.code === "BAD_REQUEST_GENERAL")
+  })
+%}
+
+### S9 — purge-archive rejects negative keepDays
+POST {{RUUTER_URL}}/ops/v1/purge-archive
+Content-Type: application/json
+Authorization: {{OPS_AUTHORIZATION}}
+
+{"keepDays": -1}
+
+> {%
+  client.test("keepDays=-1 -> 400 (S9)", () => {
+    client.assert(response.status === 400)
+  })
+%}
+
+### S9 — purge-async-responses rejects keepMinutes=0
+POST {{RUUTER_URL}}/ops/v1/purge-async-responses
+Content-Type: application/json
+Authorization: {{OPS_AUTHORIZATION}}
+
+{"keepMinutes": 0}
+
+> {%
+  client.test("keepMinutes=0 -> 400 (S9)", () => {
+    client.assert(response.status === 400)
+  })
+%}
+
+### S9 — purge-inbound-messages rejects keepHours=0
+POST {{RUUTER_URL}}/ops/v1/purge-inbound-messages
+Content-Type: application/json
+Authorization: {{OPS_AUTHORIZATION}}
+
+{"keepHours": 0}
+
+> {%
+  client.test("keepHours=0 -> 400 (S9)", () => {
+    client.assert(response.status === 400)
+  })
+%}
+
+### S9 — purge-search-results rejects keepMinutes=0
+POST {{RUUTER_URL}}/ops/v1/purge-search-results
+Content-Type: application/json
+Authorization: {{OPS_AUTHORIZATION}}
+
+{"keepMinutes": 0}
+
+> {%
+  client.test("keepMinutes=0 -> 400 (S9)", () => {
+    client.assert(response.status === 400)
+  })
+%}
+
+### S9 positive — the default (no body) still runs
+POST {{RUUTER_URL}}/ops/v1/purge-archive
+Content-Type: application/json
+Authorization: {{OPS_AUTHORIZATION}}
+
+{}
+
+> {%
+  client.test("omitting keepDays still works (default 2555)", () => {
+    client.assert(response.status === 200)
+    client.assert(typeof response.body.purged === "number")
+  })
+%}

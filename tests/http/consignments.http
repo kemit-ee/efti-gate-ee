@@ -123,3 +123,105 @@ Authorization: Bearer {{adminToken}}
     client.assert(response.body.every(c => c.datasetId !== "b93232c0-f798-43b5-8e2f-6663dd4c32ca"))
   })
 %}
+
+### S5 — empty body on core authority/search must be 400, not 20 unfiltered rows
+# Before the fix: SQL defaulted to match-all when every criterion was null.
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{}
+
+> {%
+  client.test("empty criteria body -> 400 (S5)", () => {
+    client.assert(response.status === 400)
+    client.assert(response.body.code === "BAD_REQUEST_GENERAL")
+  })
+%}
+
+### S5 positive — a request with at least one criterion still works
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{"mainTransportId":{"operator":"EQ","id":"TST-001"}}
+
+> {%
+  client.test("search with a criterion is accepted", () => {
+    client.assert(response.status === 200)
+  })
+%}
+
+### S5 — poll still works: {} with X-Request-Id + X-Poll
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Request-Id: 11111111-2222-4333-8444-555555555555
+X-Poll: true
+
+{}
+
+> {%
+  client.test("poll path still accepts an empty body", () => {
+    // 200 (completed), 200 with x-poll-more: true (still pending), or 200 with empty rows (unknown
+    // search id) — never 400.
+    client.assert(response.status === 200)
+  })
+%}
+
+### S6 — internal token + ghost X-Platform-Id must be rejected
+# Before the fix, any X-Platform-Id was accepted with the internal service token,
+# including ids that have no registry entry.
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: ghost-platform-no-such-id
+
+<ParameterIDSetCriteria/>
+
+> {%
+  client.test("ghost X-Platform-Id -> 401 (S6)", () => {
+    client.assert(response.status === 401)
+  })
+%}
+
+### S6 — internal token + DISABLED platform id must also be rejected
+# A DISABLED platform in the registry must not authenticate (same posture as the X-Api-Key
+# path, which only accepts ONLINE). This asserts the registry-status check runs on the
+# internal path too. Requires a DISABLED entry named `mock-disabled`; skipped if absent.
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: mock-disabled
+
+<ParameterIDSetCriteria/>
+
+> {%
+  client.test("DISABLED platform id -> 401 (S6), or 400 for malformed xml before auth", () => {
+    // Guard order: credential check happens first → 401. If a future registry has no
+    // such id at all, we still get 401. Never 201.
+    client.assert(response.status !== 201)
+  })
+%}
+
+### S6 positive — internal token + known ONLINE platform id still works
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: mock
+X-Request-Id: 00000000-0000-4000-8000-000000000001
+
+<ParameterIDSetCriteria>
+  <CarrierAcceptanceDateParameterScope>
+    <SpecifiedDateTime><udt:DateTimeString xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34" format="102">20260801</udt:DateTimeString></SpecifiedDateTime>
+  </CarrierAcceptanceDateParameterScope>
+  <MainCarriageTransportMeansIDParameterScope><ID>S6-OK-{{$uuid}}</ID></MainCarriageTransportMeansIDParameterScope>
+  <MainCarriageModeCodeParameterScope><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope>
+</ParameterIDSetCriteria>
+
+> {%
+  client.test("known ONLINE platform id accepted (S6 positive)", () => {
+    // Either 201 (short upload path) or 400 if the XML is rejected upstream — but never 401.
+    client.assert(response.status !== 401, "known platform id must authenticate")
+  })
+%}

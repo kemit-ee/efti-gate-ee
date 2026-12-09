@@ -27,20 +27,40 @@ Authorization: Bearer {{adminToken}}
     client.assert(response.body.id === "mock")
     client.assert(response.body.baseUrl === "http://ruuter:8086/mock-platform")
     client.assert(response.body.status === "ONLINE")
-    client.assert(response.body.headers["X-Api-Key"] === "mock-secret-key")
   })
 %}
 
-### The platform credential never leaves the admin read surface (ADR-011)
+### S2 — the platform credential never leaves the admin read surface (ADR-011)
+# The registry carries two forms of credential on each platform: the `apiKey` scalar and
+# the `headers` block that embeds the key the gate sends to the platform
+# (e.g. `headers: {X-Api-Key: "mock-secret-key"}`). Both must be absent from the admin
+# read; only `hasApiKey` reports that a credential exists.
 GET {{RUUTER_URL}}/admin/v1/platforms/mock
 Content-Type: application/json
 Authorization: Bearer {{adminToken}}
 
 > {%
-  client.test("API key stripped, hasApiKey derived", () => {
+  client.test("API key stripped, hasApiKey derived, headers absent (S2)", () => {
     client.assert(response.status === 200)
     client.assert(response.body.hasApiKey === true)
     client.assert(response.body.apiKey === undefined)
+    client.assert(response.body.headers === undefined,
+      "headers must be absent — it embeds the apiKey the stripping hides")
+  })
+%}
+
+### S2 — same guarantee on the list endpoint
+GET {{RUUTER_URL}}/admin/v1/platforms
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("list rows have no apiKey and no headers (S2)", () => {
+    client.assert(response.status === 200)
+    for (const row of response.body) {
+      client.assert(row.apiKey === undefined, "row " + row.id + " leaks apiKey")
+      client.assert(row.headers === undefined, "row " + row.id + " leaks headers")
+    }
   })
 %}
 

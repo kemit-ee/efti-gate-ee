@@ -28,7 +28,28 @@ validate_jwt:
 
 check_response:
   switch:
-    - condition: ${200 <= tim_result.response.status && tim_result.response.status < 300}
+    - condition: ${200 <= tim_result.response.status && tim_result.response.status < 300 && typeof tim_result.response.body?.userinfo?.claims?.personalCode === 'string' && tim_result.response.body.userinfo.claims.personalCode != '' && typeof tim_result.response.body.userinfo.issued_at === 'string' && tim_result.response.body.userinfo.issued_at != ''}
+      next: check_local_user
+  next: unauthorized
+
+# S11 fix: TIM alone is not the authority — a revoked token still passes TIM but the local
+# user row must also be active and not revoked after the token was issued. `check_user_auth`
+# returns 0 rows when either check fails.
+check_local_user:
+  call: http.post
+  args:
+    url: "[#RESQL_URL]/efti/check_user_auth"
+    headers:
+      Authorization: "Bearer [#RESQL_TOKEN]"
+      Content-Type: application/json
+    body:
+      tara_sub: ${tim_result.response.body.userinfo.claims.personalCode}
+      token_issued_at: ${tim_result.response.body.userinfo.issued_at}
+  result: user_res
+
+check_user_found:
+  switch:
+    - condition: ${Array.isArray(user_res.response.body) && user_res.response.body.length === 1}
       next: return_token_info
   next: unauthorized
 
