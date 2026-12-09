@@ -92,7 +92,7 @@ X-Request-Id: {{followUpBadQuery}}
 
 > {%
   client.test("The failure is reported, not swallowed", () => {
-    client.assert(response.status === 502)
+    client.assert(response.status === 404)
   })
 %}
 
@@ -106,7 +106,7 @@ X-Request-Id: {{followUpBadQuery}}
 
 > {%
   client.test("A failed follow-up can be retried with the same query id", () => {
-    client.assert(response.status === 502)
+    client.assert(response.status === 404)
   })
 %}
 
@@ -121,7 +121,7 @@ Content-Type: application/json
   client.test("Each attempt is PENDING then FAILED with a fixed reason", () => {
     const rows = response.body.filter(r => r.payload === client.global.get("followUpBadText")).reverse()
     client.assert(rows.map(r => r.status).join(",") === "PENDING,FAILED,PENDING,FAILED")
-    client.assert(rows.filter(r => r.status === "FAILED").every(r => r.failureReason === "platform_lookup_failed"))
+    client.assert(rows.filter(r => r.status === "FAILED").every(r => r.failureReason === "platform_not_found"))
   })
 %}
 
