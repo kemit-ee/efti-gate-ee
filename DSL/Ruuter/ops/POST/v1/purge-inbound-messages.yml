@@ -13,6 +13,26 @@ declaration:
     - field: purged
       type: integer
 
+# S9 fix: a non-positive `keepHours` would delete every row (SQL compares
+# recorded_at < now() - interval). Reject keepHours <= 0 up front; the omit-the-field case
+# still gets the default downstream.
+validate_keep:
+  switch:
+    - condition: ${incoming.body != null && incoming.body.keepHours != null && (typeof incoming.body.keepHours !== 'number' || incoming.body.keepHours <= 0)}
+      next: bad_keep
+  next: purge
+
+bad_keep:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "keepHours must be a positive number of hours."
+  wrapper: false
+  status: 400
+  next: end
+
 purge:
   call: http.post
   args:
