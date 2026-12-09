@@ -60,6 +60,8 @@ call_local_platform:
 # shape ({error: ...} or a problem+json with `status`), must not come out as a 201 (E3).
 check_local_follow_up:
   switch:
+    - condition: ${followup_response.code == 'FOLLOW_UP_IN_PROGRESS'}
+      next: follow_up_in_progress
     - condition: ${followup_response.error == 'Platform Not Found'}
       next: respond_local_not_found
     - condition: ${followup_response.error != null}
