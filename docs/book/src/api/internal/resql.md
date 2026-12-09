@@ -8,7 +8,7 @@ is one endpoint.
 
 ## How it works
 
-- Image `turnerrainer/resql:0.5.1-alpha` (`docker/resql/Dockerfile`); the SQL is copied to `/app/sql`.
+- Image `turnerrainer/resql:0.6.0-alpha` (`docker/resql/Dockerfile`); the SQL is copied to `/app/sql`.
 - Two projects. `efti/*` runs on datasource `efti` (`database:5432/efti`, 75 connections);
   `archive/*` runs on datasource `archive` (`archive-database:5432/efti_archive`, 10 connections),
   mapped by `project_datasource_map`. A caller cannot pick the datasource
