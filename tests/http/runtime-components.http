@@ -40,3 +40,19 @@ Content-Type: application/json
     client.assert(response.status === 401);
   });
 %}
+
+### S10 — baasikontoroll is public but must not leak the PostgreSQL build
+GET {{RUUTER_URL}}/efti/api/v1/test/baasikontoroll
+
+> {%
+  client.test("baasikontoroll returns ok without the PG version (S10)", () => {
+    client.assert(response.status === 200)
+    client.assert(response.body.status === "ok")
+    for (const k of ["pg_version", "pgVersion", "version", "started_at", "startedAt", "uptime"]) {
+      client.assert(response.body[k] === undefined,
+        "baasikontoroll must not leak " + k)
+    }
+    const raw = JSON.stringify(response.body)
+    client.assert(!/PostgreSQL/i.test(raw), "body must not contain the PostgreSQL build string")
+  })
+%}
