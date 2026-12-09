@@ -28,7 +28,7 @@ call_consignment:
 check_consignment:
   switch:
     - condition: ${!consignment_response.datasetId}
-      next: upload_failed
+      next: build_error_fti029
 
 to_xml:
   call: http.post
@@ -54,10 +54,35 @@ respond:
   status: 201
   next: end
 
-upload_failed:
-  return: ${consignment_response}
-  status: ${consignment_response.status || 502}
+# E7: a failed AS4 upload used to come back as a non-XML HTTP error. The sender's edelivery could
+# not match it to the FTI029 exchange and timed out after a minute. Render an FTI029 with
+# StatusCode=E so the sender gets a structured negative receipt over AS4. The error path answers
+# HTTP 200 (AS4 layer accepts the receipt); the FTI document itself carries the failure.
+build_error_fti029:
+  call: http.post
+  args:
+    url: "[#XML_MAPPER_URL]/api/v1/upload/error-response-to-xml"
+    headers:
+      x-request-id: ${requestId}
+      Content-Type: "application/json"
+      x-internal-service-token: "[#INTERNAL_SERVICE_TOKEN]"
+    body:
+      reason: "${consignment_response.error ?? 'upload failed'}"
+      gateId: "[#OWN_GATE_ID]"
+  result: error_xml_response
+  next: check_error_xml
+
+check_error_xml:
+  switch:
+    - condition: ${error_xml_response.response.status == 0 || error_xml_response.response.status != 200}
+      next: response_failed
+
+respond_error:
+  return: ${error_xml_response.response.body}
+  headers:
+    Content-Type: "text/xml"
   wrapper: false
+  status: 200
   next: end
 
 response_failed:
