@@ -342,6 +342,17 @@ paths:
               $ref: '#/components/headers/X-Trace-Id'
             traceparent:
               $ref: '#/components/headers/traceparent'
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Bad Gateway
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
       summary: consignment-history
       tags:
       - admin
