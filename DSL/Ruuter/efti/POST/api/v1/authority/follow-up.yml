@@ -60,14 +60,33 @@ call_local_platform:
 # shape ({error: ...} or a problem+json with `status`), must not come out as a 201 (E3).
 check_local_follow_up:
   switch:
-    - condition: ${followup_response.code == 'FOLLOW_UP_IN_PROGRESS'}
-      next: follow_up_in_progress
     - condition: ${followup_response.error == 'Platform Not Found'}
       next: respond_local_not_found
     - condition: ${followup_response.error != null}
       next: respond_local_upstream
     - condition: ${followup_response.status != null && followup_response.status >= 400}
       next: respond_local_bad_request
+  next: audit_followup_local
+
+# S7 — write a GDPR Art. 30 audit row for follow-up delivery (success path only;
+# error branches above jump past this). Names the forwarded authority
+# (ruuter-xroad fills x-authority-registry-code) and the target UIL.
+audit_followup_local:
+  detach:
+    do:
+      - call: http.post
+        args:
+          url: "[#RESQL_URL]/efti/insert_audit_log"
+          headers:
+            Authorization: "Bearer [#RESQL_TOKEN]"
+            Content-Type: "application/json"
+          body:
+            action: "followup.send"
+            resource: "dataset"
+            resourceId: ${incoming.body?.uil?.datasetId ?? null}
+            ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
+            details: "${JSON.stringify({ request_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, uil: incoming.body?.uil ?? null, reference_ids: incoming.body?.referenceIds ?? null, scope: 'local' })}"
+  next: respond_local
 
 respond_local:
   return: ${followup_response}
@@ -152,6 +171,25 @@ check_remote_json:
   switch:
     - condition: ${remote_json.response.status == 0}
       next: mapper_unavailable
+  next: audit_followup_remote
+
+# S7 — same GDPR Art. 30 audit row for a follow-up that went over AS4 to a peer.
+audit_followup_remote:
+  detach:
+    do:
+      - call: http.post
+        args:
+          url: "[#RESQL_URL]/efti/insert_audit_log"
+          headers:
+            Authorization: "Bearer [#RESQL_TOKEN]"
+            Content-Type: "application/json"
+          body:
+            action: "followup.send"
+            resource: "dataset"
+            resourceId: ${incoming.body?.uil?.datasetId ?? null}
+            ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
+            details: ${JSON.stringify({ request_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, uil: incoming.body?.uil ?? null, reference_ids: incoming.body?.referenceIds ?? null, scope: 'remote' })}
+  next: respond_remote
 
 respond_remote:
   return: ${remote_json.response.body}

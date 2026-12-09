@@ -121,6 +121,10 @@ do_forward_to_core:
       Content-Type: application/json
       x-internal-service-token: "[#INTERNAL_SERVICE_TOKEN]"
       x-request-id: "${incoming.headers['x-road-id']}"
+      # S7 — forward the acting authority's registry code and client IP so core
+      # can write a GDPR Art. 30 audit row (dataset.deliver).
+      x-authority-registry-code: "${authority.registryCode}"
+      x-forwarded-for: "${incoming.headers['x-forwarded-for'] ?? ''}"
     body: ${incoming.body}
   result: core_res
 
