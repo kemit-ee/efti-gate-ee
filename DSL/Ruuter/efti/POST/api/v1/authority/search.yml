@@ -166,7 +166,7 @@ audit_local_hit:
             action: "identifier.search"
             resource: "consignment"
             ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
-            details: ${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'local', row_count: local_result.response.body.length, dataset_ids: local_result.response.body.map(r => r.dataset_id) })}
+            details: "${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'local', row_count: local_result.response.body.length, dataset_ids: local_result.response.body.map(r => r.dataset_id) })}"
   next: respond_local
 
 respond_local:
@@ -193,7 +193,7 @@ audit_broadcast_started:
             action: "identifier.search"
             resource: "consignment"
             ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
-            details: ${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'broadcast', row_count: 0 })}
+            details: "${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'broadcast', row_count: 0 })}"
   next: criteria_to_xml
 
 # No local match -> register the search, kick off the cross-gate broadcast in a detached task,
