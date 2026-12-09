@@ -24,12 +24,18 @@ declaration:
 
 # A missing/non-object body is the one thing this route rejects itself; everything else is core's
 # contract. First step so a garbage body never reaches the forward.
+#
+# S5 fix: a non-poll request without criteria would otherwise return the gate's 20 newest
+# consignments with all fields (SQL defaults match-all when every criterion is null). Require
+# at least one body property outside the poll path.
 validate_input:
   switch:
     - condition: ${incoming.body == null}
       next: bad_request
     - condition: ${incoming.body.poll === true}
       next: check_search_id
+    - condition: ${Object.keys(incoming.body).length === 0}
+      next: bad_request_empty_criteria
   next: forward_to_core
 
 bad_request:
@@ -39,6 +45,17 @@ bad_request:
     title: "Bad Request"
     status: 400
     detail: "A JSON request body is required."
+  wrapper: false
+  status: 400
+  next: end
+
+bad_request_empty_criteria:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "The request body must contain at least one search criterion (send {\"poll\": true, \"searchId\": ...} to poll)."
   wrapper: false
   status: 400
   next: end
@@ -122,6 +139,11 @@ forward_to_core:
       Content-Type: application/json
       x-internal-service-token: "[#INTERNAL_SERVICE_TOKEN]"
       x-request-id: "${incoming.headers['x-road-id']}"
+      # S7 forward the acting authority's registry code so core can write a
+      # GDPR Art. 30 audit row that names *who* searched (the registry code is
+      # the one stable identifier the X-Road client resolves to).
+      x-authority-registry-code: "${authority.registryCode}"
+      x-forwarded-for: "${incoming.headers['x-forwarded-for'] ?? ''}"
     body: ${incoming.body}
   result: core_res
   next: check_core_status
@@ -140,6 +162,8 @@ poll_core:
       x-internal-service-token: "[#INTERNAL_SERVICE_TOKEN]"
       x-request-id: "${incoming.body.searchId}"
       x-poll: "true"
+      x-authority-registry-code: "${authority.registryCode}"
+      x-forwarded-for: "${incoming.headers['x-forwarded-for'] ?? ''}"
     body: {}
   result: core_res
   next: check_core_status

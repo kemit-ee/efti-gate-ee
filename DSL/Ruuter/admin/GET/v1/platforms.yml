@@ -11,8 +11,6 @@ declaration:
       type: string
     - field: baseUrl
       type: string
-    - field: headers
-      type: object
     - field: eDeliveryCert
       type: string
     - field: tlsCert
@@ -51,11 +49,13 @@ check_single:
       next: upstream_unavailable
   next: strip_credentials_single
 
-# SECURITY: the registry serves the platform's live apiKey in plaintext (ADR-011); the admin
-# read surface must never carry it, only whether a credential exists.
+# SECURITY (S2): the registry serves the platform's live apiKey in plaintext (ADR-011) AND the
+# `headers` block the gate sends to the platform, which for `mock` is `X-Api-Key: mock-secret-key`
+# — the very credential the apiKey stripping hides. Drop both from the admin read surface; only
+# report that a credential exists. The gate still uses the full registry entry internally.
 strip_credentials_single:
   assign:
-    platform: "${Object.assign(Object.fromEntries(Object.entries(single_result.response.body).filter(([k]) => k !== 'apiKey')), {hasApiKey: single_result.response.body.apiKey != null})}"
+    platform: "${Object.assign(Object.fromEntries(Object.entries(single_result.response.body).filter(([k]) => k !== 'apiKey' && k !== 'headers')), {hasApiKey: single_result.response.body.apiKey != null})}"
   next: write_audit_log_single
 
 # Best-effort, post-commit (docs/specs/logging-spec.md §5.2): a failure here never blocks
@@ -109,7 +109,7 @@ slice_page:
 
 strip_credentials_list:
   assign:
-    platforms: "${page.map(p => Object.assign(Object.fromEntries(Object.entries(p).filter(([k]) => k !== 'apiKey')), {hasApiKey: p.apiKey != null}))}"
+    platforms: "${page.map(p => Object.assign(Object.fromEntries(Object.entries(p).filter(([k]) => k !== 'apiKey' && k !== 'headers')), {hasApiKey: p.apiKey != null}))}"
   next: write_audit_log_list
 
 # Best-effort, post-commit (docs/specs/logging-spec.md §5.2): a failure here never blocks

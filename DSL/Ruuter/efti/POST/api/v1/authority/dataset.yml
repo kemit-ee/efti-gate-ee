@@ -155,6 +155,27 @@ check_dataset_json:
   switch:
     - condition: ${dataset_json.response.status == 0}
       next: mapper_unavailable
+  next: audit_dataset_delivered
+
+# S7 — write a GDPR Art. 30 audit row for dataset delivery to the authority,
+# naming the forwarded authority (ruuter-xroad fills x-authority-registry-code)
+# and the dataset's UIL.
+audit_dataset_delivered:
+  detach:
+    do:
+      - call: http.post
+        args:
+          url: "[#RESQL_URL]/efti/insert_audit_log"
+          headers:
+            Authorization: "Bearer [#RESQL_TOKEN]"
+            Content-Type: "application/json"
+          body:
+            action: "dataset.deliver"
+            resource: "dataset"
+            resourceId: ${incoming.body?.uil?.datasetId ?? null}
+            ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
+            details: "${JSON.stringify({ request_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, uil: incoming.body?.uil ?? null, subsets: incoming.body?.subsets ?? null, source: incoming.body?.uil?.gateId === '[#OWN_GATE_ID]' ? 'local' : 'remote' })}"
+  next: respond
 
 respond:
   return: ${dataset_json.response.body}

@@ -141,3 +141,84 @@ X-Platform-Id: mock
     client.assert(xpath(response.body, '//StatusCode')[0].textContent === "E")
   })
 %}
+
+### S6 — internal token + ghost X-Platform-Id must be rejected
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: ghost-platform-no-such-id
+
+<ParameterIDSetCriteria/>
+
+> {%
+  client.test("ghost X-Platform-Id -> 401 (S6)", () => { client.assert(response.status === 401) })
+%}
+
+### S6 positive — internal token + known ONLINE platform id still works
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: mock
+X-Request-Id: 00000000-0000-4000-8000-000000000001
+
+<ParameterIDSetCriteria>
+  <CarrierAcceptanceDateParameterScope>
+    <SpecifiedDateTime><udt:DateTimeString xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34" format="102">20260801</udt:DateTimeString></SpecifiedDateTime>
+  </CarrierAcceptanceDateParameterScope>
+  <MainCarriageTransportMeansIDParameterScope><ID>S6-OK-{{$uuid}}</ID></MainCarriageTransportMeansIDParameterScope>
+  <MainCarriageModeCodeParameterScope><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope>
+</ParameterIDSetCriteria>
+
+> {%
+  client.test("known ONLINE platform id accepted (S6 positive)", () => {
+    client.assert(response.status !== 401, "known platform id must authenticate")
+  })
+%}
+
+### S5 — empty body on core authority/search must be 400, not 20 unfiltered rows
+# X-Request-Id is required (E11) so the S5 empty-criteria check fires instead of E11's
+# BAD_REQUEST_MISSING_REQUEST_ID.
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Request-Id: 33333333-3333-4333-8333-333333333333
+
+{}
+
+> {%
+  client.test("empty criteria body -> 400 (S5)", () => {
+    client.assert(response.status === 400)
+    client.assert(response.body.code === "BAD_REQUEST_GENERAL")
+  })
+%}
+
+### S5 positive — a request with at least one criterion still works
+# X-Request-Id is load-bearing: without it the no-local-match path tries to register a
+# pending search_results row with a NULL searchId and the gate answers 502.
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Request-Id: 22222222-3333-4333-8444-555555555555
+
+{"mainTransportId":{"operator":"EQ","id":"TST-001"}}
+
+> {%
+  client.test("search with a criterion is accepted", () => {
+    client.assert(response.status === 200)
+  })
+%}
+
+### S5 — poll still works: {} with X-Request-Id + X-Poll
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Request-Id: 11111111-2222-4333-8444-555555555555
+X-Poll: true
+
+{}
+
+> {%
+  client.test("poll path still accepts an empty body", () => {
+    client.assert(response.status === 200)
+  })
+%}

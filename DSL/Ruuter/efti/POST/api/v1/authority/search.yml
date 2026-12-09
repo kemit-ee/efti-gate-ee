@@ -27,7 +27,21 @@ bad_request:
     code: "BAD_REQUEST_GENERAL"
     title: "Bad Request"
     status: 400
-    detail: "A JSON request body is required (send {} to poll for the rest of a prior search)."
+    detail: "A JSON request body is required (send {} with X-Request-Id + X-Poll to poll for the rest of a prior search)."
+  wrapper: false
+  status: 400
+  next: end
+
+# S5 fix: a non-poll request without criteria would otherwise return the gate's 20 newest
+# consignments with all fields (SQL defaults match-all when every criterion is null). Require
+# at least one body property when the headers do not signal a poll.
+bad_request_empty_criteria:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "The request body must contain at least one search criterion (send X-Request-Id + X-Poll: true with {} to poll)."
   wrapper: false
   status: 400
   next: end
@@ -52,6 +66,8 @@ check_poll:
   switch:
     - condition: ${!!requestId && !!poll}
       next: init_poll
+    - condition: ${Object.keys(incoming.body).length === 0}
+      next: bad_request_empty_criteria
   next: local_search
 
 # --- poll path: collect the other gates' results for a prior search -----------------------------
@@ -150,8 +166,8 @@ check_local:
     - condition: ${local_result.response.status == 0 || local_result.response.status >= 300}
       next: local_unavailable
     - condition: ${local_result.response.body.length > 0}
-      next: respond_local
-  next: criteria_to_xml
+      next: audit_local_hit
+  next: audit_broadcast_started
 
 local_unavailable:
   return:
@@ -165,6 +181,26 @@ local_unavailable:
   next: end
 
 # Local hit: authoritative for this gate's own consignments, return it and stop.
+# S7 — write a GDPR Art. 30 audit row before responding: the identifier search
+# the authority ran, how many rows were served, and their datasetIds. The
+# ruuter-xroad adapter forwards the registry code so the row names the acting
+# authority; direct internal callers (e.g. operator smoke tests) leave it empty.
+audit_local_hit:
+  detach:
+    do:
+      - call: http.post
+        args:
+          url: "[#RESQL_URL]/efti/insert_audit_log"
+          headers:
+            Authorization: "Bearer [#RESQL_TOKEN]"
+            Content-Type: "application/json"
+          body:
+            action: "identifier.search"
+            resource: "consignment"
+            ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
+            details: "${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'local', row_count: local_result.response.body.length, dataset_ids: local_result.response.body.map(r => r.dataset_id) })}"
+  next: respond_local
+
 respond_local:
   return: ${local_result.response.body}
   headers:
@@ -172,6 +208,25 @@ respond_local:
     x-poll-more: false
   wrapper: false
   next: end
+
+# S7 — audit the fan-out branch: the authority search left this gate with no
+# local hit and triggered a cross-gate broadcast. Peer answers are audited
+# server-side at each peer when they return their own rows.
+audit_broadcast_started:
+  detach:
+    do:
+      - call: http.post
+        args:
+          url: "[#RESQL_URL]/efti/insert_audit_log"
+          headers:
+            Authorization: "Bearer [#RESQL_TOKEN]"
+            Content-Type: "application/json"
+          body:
+            action: "identifier.search"
+            resource: "consignment"
+            ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
+            details: "${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'broadcast', row_count: 0 })}"
+  next: criteria_to_xml
 
 # No local match -> register the search, kick off the cross-gate broadcast in a detached task,
 # and answer immediately. The detached task writes the aggregated result to the gate DB; the

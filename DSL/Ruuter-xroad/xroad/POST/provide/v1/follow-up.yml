@@ -96,6 +96,11 @@ do_forward_to_core:
       Content-Type: application/json
       x-internal-service-token: "[#INTERNAL_SERVICE_TOKEN]"
       x-request-id: "${incoming.headers['x-road-id']}"
+      # S7 — forward the acting authority's registry code and client IP so core
+      # can write a GDPR Art. 30 audit row (followup.send). The NOTE above
+      # ("X-Road caller is not attributed") is now obsolete — the header carries it.
+      x-authority-registry-code: "${authority.registryCode}"
+      x-forwarded-for: "${incoming.headers['x-forwarded-for'] ?? ''}"
     body: ${incoming.body}
   result: core_res
   next: check_core_status

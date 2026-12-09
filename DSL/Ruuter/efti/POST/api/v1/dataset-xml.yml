@@ -1,5 +1,9 @@
 declaration:
-  description: "Retrieve dataset from local platform via eDelivery"
+  description: "Retrieve dataset from local platform via eDelivery.
+    S12: validates the peer's FTI009 against this gate's registry before dispatch:
+    - uil.gateId must equal OWN_GATE_ID (we only answer for consignments we host)
+    - uil.datasetId must resolve to a known consignment in this gate's store
+    - subsets must be a subset of EU01..EU07 (no national codes, no free text)."
   internal: false
   returns: []
   additive: true
@@ -25,6 +29,100 @@ parse_request:
     body:
       text: ${incoming.body.xml}
   result: request_json
+
+# S12 — validate the peer's inbound request against this gate's registry before we
+# dispatch to a local platform. Pre-S12 behaviour: the DSL forwarded every uil.gateId
+# (including peer ids), every datasetId (even unknown ones) and every subset string
+# (including national codes like 'EE05b') straight through to dataset-local, which
+# then hit the platform under `?subsets=EE05b`.
+validate_inbound:
+  switch:
+    - condition: ${request_json.response.body == null || request_json.response.body.uil == null}
+      next: reject_malformed
+    - condition: ${request_json.response.body.uil.gateId !== '[#OWN_GATE_ID]'}
+      next: reject_wrong_gate
+    - condition: ${!Array.isArray(request_json.response.body.subsets) || request_json.response.body.subsets.length === 0 || !request_json.response.body.subsets.every(s => ['EU01','EU02','EU03','EU04','EU05','EU06','EU07'].includes(s))}
+      next: reject_bad_subset
+  next: verify_dataset_exists
+
+# Resolve datasetId against the local store. Unknown dataset = 404; a known DELETED
+# dataset returns 0 rows too (DISTINCT ON latest row, filtered on status).
+verify_dataset_exists:
+  call: http.post
+  args:
+    url: "[#RESQL_URL]/efti/get_consignment_by_id"
+    headers:
+      Authorization: "Bearer [#RESQL_TOKEN]"
+      Content-Type: "application/json"
+    body:
+      datasetId: ${request_json.response.body.uil.datasetId}
+      platformId: ${request_json.response.body.uil.platformId}
+      gateId: "[#OWN_GATE_ID]"
+  result: consignment_lookup
+  next: check_dataset_known
+
+check_dataset_known:
+  switch:
+    - condition: ${consignment_lookup.response.status == 0 || consignment_lookup.response.status >= 500}
+      next: reject_lookup_unavailable
+    - condition: ${!Array.isArray(consignment_lookup.response.body) || consignment_lookup.response.body.length === 0}
+      next: reject_unknown_dataset
+  next: call_dataset
+
+reject_malformed:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "FTI009 does not parse to a {uil, subsets} request."
+  status: 400
+  wrapper: false
+  next: end
+
+reject_wrong_gate:
+  return:
+    type: "https://api.efti.ee/errors/forbidden"
+    code: "FORBIDDEN"
+    title: "Forbidden"
+    status: 403
+    detail: "This gate does not host the requested consignment (uil.gateId does not equal own gate id)."
+  status: 403
+  wrapper: false
+  next: end
+
+reject_bad_subset:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "subsets must be a non-empty array of EU01..EU07 codes."
+  status: 400
+  wrapper: false
+  next: end
+
+reject_unknown_dataset:
+  return:
+    type: "https://api.efti.ee/errors/not-found"
+    code: "NOT_FOUND"
+    title: "Not Found"
+    status: 404
+    detail: "No consignment with this datasetId is registered at this gate."
+  status: 404
+  wrapper: false
+  next: end
+
+reject_lookup_unavailable:
+  return:
+    type: "https://api.efti.ee/errors/bad-gateway"
+    code: "GATEWAY_UNAVAILABLE"
+    title: "Bad Gateway"
+    status: 502
+    detail: "The gate could not verify the requested consignment in its data layer."
+  status: 502
+  wrapper: false
+  next: end
 
 call_dataset:
   template: api/v1/dataset-local

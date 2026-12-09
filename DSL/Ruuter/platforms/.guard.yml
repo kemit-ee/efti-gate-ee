@@ -67,10 +67,38 @@ check_internal_platform:
     - condition: ${incoming.headers['x-platform-id'] == null || incoming.headers['x-platform-id'] == ''}
       next: guard_fail
 
+# S6 fix: with the internal service token present, the old guard accepted any
+# `X-Platform-Id` the caller sent, including ids absent from the registry
+# (e.g. `ghost-platform` → 201). Resolve the id against the registry so only
+# platforms that the registry knows and marks ONLINE authenticate here.
+resolve_platforms_internal:
+  call: http.get
+  args:
+    url: "[#REGISTRY_URL]/platforms.json"
+    headers:
+      Content-Type: "application/json"
+  result: platforms_internal_res
+
+check_platforms_internal:
+  switch:
+    - condition: ${platforms_internal_res.response.status != 200 || !Array.isArray(platforms_internal_res.response.body)}
+      next: guard_fail
+  next: match_internal_platform
+
+match_internal_platform:
+  assign:
+    internal_matches: ${platforms_internal_res.response.body.filter(p => typeof p.id === 'string' && p.id === incoming.headers['x-platform-id'] && p.status === 'ONLINE')}
+
+check_internal_match:
+  switch:
+    - condition: ${internal_matches.length === 1}
+      next: bind_internal_platform
+  next: guard_fail
+
 bind_internal_platform:
   assign:
-    platform:
-      id: ${incoming.headers['x-platform-id']}
+    # Same posture as the X-Api-Key path: apiKey stripped, the handler sees the row minus apiKey.
+    platform: ${Object.fromEntries(Object.entries(internal_matches[0]).filter(([key]) => key !== 'apiKey'))}
   next: return
 
 return:
