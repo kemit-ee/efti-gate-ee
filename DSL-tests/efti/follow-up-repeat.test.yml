@@ -211,7 +211,9 @@ tests:
       - url_matches: /efti/insert_follow_up_log
         count: 2
 
-  - name: a registry error is a 502 with a FAILED row
+  - name: a registry outage (5xx) is a 502 with a FAILED row
+    # E1: a registry 404 means "no such platform" (handled as `platform_not_found`, 404 — see
+    # the test above). A 5xx or transport failure is a real outage and must still be 502.
     setup:
       mocks:
         - url_matches: /efti/insert_follow_up_log
@@ -219,8 +221,8 @@ tests:
           body: [{ contentHash: "abc123" }]
         - url_matches: /platforms/gone.json
           method: GET
-          status: 404
-          body: { error: "not found" }
+          status: 500
+          body: { error: "registry temporarily unavailable" }
     request:
       method: POST
       path: /efti/api/v1/follow-up-local

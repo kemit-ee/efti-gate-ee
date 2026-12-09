@@ -27,6 +27,10 @@ call_consignment:
 
 check_consignment:
   switch:
+    # Auth-level rejections (ownership 403, bad api key 401) happen before any upload
+    # semantic — they must pass through as-is, not be wrapped in an FTI029-Error.
+    - condition: ${consignment_response.status == 403 || consignment_response.status == 401}
+      next: respond_auth_rejected
     - condition: ${!consignment_response.datasetId}
       next: build_error_fti029
 
@@ -83,6 +87,12 @@ respond_error:
     Content-Type: "text/xml"
   wrapper: false
   status: 200
+  next: end
+
+respond_auth_rejected:
+  return: ${consignment_response}
+  status: ${consignment_response.status}
+  wrapper: false
   next: end
 
 response_failed:

@@ -16,6 +16,8 @@ tests:
       headers:
         content-type: application/json
         x-internal-service-token: dev-internal-service-token-change-me
+        # E11: authority/search now requires X-Request-Id up front.
+        x-request-id: 22222222-2222-4222-8222-222222222222
       body: { mainTransportId: { operator: EQ, id: TEST } }
     expect:
       status: 502
