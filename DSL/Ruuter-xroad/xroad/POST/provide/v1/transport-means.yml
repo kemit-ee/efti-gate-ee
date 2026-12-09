@@ -73,10 +73,9 @@ setup:
 # scope: "existance" is asking for a guarantee we would not be giving them, and on the existence
 # path that difference is a border decision.
 #
-# Known gap: a NON-EMPTY array identifier passes (['ABC'].length === 1) and yields 200 with
-# found: 0 / registered: false rather than 400, because distinguishing an array from a string needs
-# Array.isArray, unproven in this engine. Every other wrong type - null, empty string, number,
-# boolean, object, empty array - is rejected.
+# E12: an array identifier used to pass the .length check, reach ReSql as a JSON array, and fail
+# the TEXT parameter with a 502. `Array.isArray` IS proven in this engine (used in
+# authority/search.yml, follow-up-local.yml, consignment-history.yml) - reject it explicitly.
 check_input:
   switch:
     # scope and countryCode are validated for polls too - the poll bypass below only waives the
@@ -91,6 +90,8 @@ check_input:
     # (check_search_id) and be the authority that started it (check_owner).
     - condition: ${poll === true}
       next: check_subset_permission
+    - condition: ${Array.isArray(incoming.body?.identifier)}
+      next: bad_request_identifier
     - condition: ${identifier == null || identifier.length == null || identifier.length == 0}
       next: bad_request_identifier
   next: check_subset_permission

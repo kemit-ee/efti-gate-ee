@@ -71,4 +71,31 @@ class UploadRoutesTest: BaseMocks() {
 
     expect(parsed.uil).toEqual(uil)
   }
+
+  // E4: an unparseable upload used to come out as a generic 500 and the DSL misreported it as
+  // "XML mapper unavailable" (502). IllegalArgumentException is klite's default BadRequest.
+  @Test fun malformedXmlThrowsBadRequest() {
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+      routes.requestToJson("<not-FTI-at-all/>", exchange)
+    }
+  }
+
+  @Test fun missingPlatformHeaderThrowsBadRequest() {
+    every { exchange.header("X-Platform-Id") } returns null
+    val xml = "<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"/>"
+    val e = org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+      routes.requestToJson(xml, exchange)
+    }
+    expect(e.message!!).toContain("X-Platform-Id")
+  }
+
+  @Test fun nonUuidDatasetIdThrowsBadRequest() {
+    every { exchange.header("X-Platform-Id") } returns "mock"
+    every { exchange.header("X-Dataset-Id") } returns "not-a-uuid"
+    every { exchange.header("X-Gate-Id") } returns "EU-EE"
+    val xml = "<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"/>"
+    org.junit.jupiter.api.Assertions.assertThrows(IllegalArgumentException::class.java) {
+      routes.requestToJson(xml, exchange)
+    }
+  }
 }

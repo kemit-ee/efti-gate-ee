@@ -27,13 +27,21 @@ class UploadRoutes(val requestIdHandler: RequestIdHandler) {
   @RequestBody(description = "FTI004UploadIdentifierRequest or ParameterIDSetCriteria XML document", content = [Content(mediaType = MimeTypes.xml, schema = Schema(type = "string"))])
   @POST("/request-to-json") fun requestToJson(xml: String, e: HttpExchange): ConsignmentRow {
     val isFullRequest = xml.contains("FTI004UploadIdentifierRequest")
-    val (uil, criteria) = if (isFullRequest) {
-      val req = xmlParser.parse<FTI004UploadIdentifierRequest>(xml)
-      requestIdHandler.send(e, req.document.queryId)
-      req.content.uil to req.content.criteria!!
-    } else {
-      UIL(PlatformId(e.header("X-Platform-Id")!!), e.header("X-Dataset-Id")!!.uuid, GateId(e.header("X-Gate-Id")!!)) to
-      xmlParser.parse<ParameterIDSetCriteria>(xml)
+    val (uil, criteria) = try {
+      if (isFullRequest) {
+        val req = xmlParser.parse<FTI004UploadIdentifierRequest>(xml)
+        requestIdHandler.send(e, req.document.queryId)
+        req.content.uil to (req.content.criteria ?: throw IllegalArgumentException("ParameterIDSetCriteria is required inside FTI004UploadIdentifierRequest"))
+      } else {
+        val platformId = e.header("X-Platform-Id") ?: throw IllegalArgumentException("X-Platform-Id header is required for a ParameterIDSetCriteria upload")
+        val datasetId = e.header("X-Dataset-Id") ?: throw IllegalArgumentException("X-Dataset-Id header is required for a ParameterIDSetCriteria upload")
+        val gateId = e.header("X-Gate-Id") ?: throw IllegalArgumentException("X-Gate-Id header is required for a ParameterIDSetCriteria upload")
+        UIL(PlatformId(platformId), datasetId.uuid, GateId(gateId)) to xmlParser.parse<ParameterIDSetCriteria>(xml)
+      }
+    } catch (x: IllegalArgumentException) {
+      throw x
+    } catch (x: Exception) {
+      throw IllegalArgumentException("Could not parse upload XML: ${x.message ?: x.javaClass.simpleName}")
     }
     val criteriaXml = if (isFullRequest) xml.extractParameterIDSetCriteria() else xml
     return ConsignmentRow(uil, criteria, criteriaXml)
