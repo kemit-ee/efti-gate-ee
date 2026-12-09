@@ -86,10 +86,22 @@ concern, not a runtime one. Every image is now the pristine
 mounted them. The `MOCK_PLATFORM_API_KEY` env-based access control remains as
 defence-in-depth.
 
-### For CronManager and Resql
+### For CronManager, Resql, and the Turvis mock
 
-Unchanged. CronManager has its own image; Resql uses a published base image
-and already bind-mounts the project's `DSL/Resql` tree.
+Same treatment as the three Ruuter services:
+
+- `resql` uses `turnerrainer/resql:<pin>` unchanged. `resql.yaml` and `DSL/Resql`
+  are bind-mounted. `RESQL_IMAGE` env var lets ops bump the pin.
+- `cronmanager` uses `turnerrainer/cronmanager:<pin>` unchanged. The job set
+  (`DSL/CronManager`) and `cronmanager.yaml` are mounted. `CRONMANAGER_IMAGE`
+  env var for the pin.
+- `turvis-mock` uses `turnerrainer/ruuter:<pin>` (same base as the gate
+  Ruuter instances) with its own DSL / ruuter.yaml / constants mounted;
+  DEVELOPMENT AND TEST ONLY, unchanged otherwise.
+
+Dockerfiles removed: `docker/resql/Dockerfile`, `docker/cronmanager/Dockerfile`,
+`docker/turvis-mock/Dockerfile`. `.gitlab-ci.yml` drops the resql and
+cronmanager image builds; turvis-mock was never built there.
 
 ## Validation
 

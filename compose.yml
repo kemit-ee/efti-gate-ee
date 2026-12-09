@@ -63,11 +63,12 @@ services:
     # (DSL/Liquibase/ -> /liquibase/); override it for this bind-mounted layout.
     command: --defaultsFile=/liquibase/changelog/liquibase.properties --search-path=/liquibase/changelog update -DAUDIT_SALT=${AUDIT_SALT:-dev-local-audit-salt-change-me-32chars}
 
+  # ADR-014 (2026-12-09): ReSQL runs the published turnerrainer/resql image unchanged. The SQL
+  # tree and resql.yaml are bind-mounted at runtime so a one-line SQL change doesn't rebuild the
+  # gate's own image.
   resql:
     container_name: efti_resql
-    build:
-      context: .
-      dockerfile: docker/resql/Dockerfile
+    image: ${RESQL_IMAGE:-turnerrainer/resql:0.5.1-alpha}
     platform: linux/amd64
     environment:
       # Matches the `database` service's POSTGRES_PASSWORD above — resql.yaml
@@ -76,6 +77,9 @@ services:
       - RESQL_EFTI_PASSWORD=01234
       - RESQL_ARCHIVE_PASSWORD=01234
       - RESQL_INTERNAL_TOKEN
+    volumes:
+      - ./resql.yaml:/app/resql.yaml:ro
+      - ./DSL/Resql:/app/sql:ro
     # The distroless image provides its own probe; ReSQL listens on :8090.
     healthcheck:
       test: ["CMD", "/app/resql", "health", "--url", "http://127.0.0.1:8090/health"]
@@ -212,14 +216,18 @@ services:
   # built or deployed by .gitlab-ci.yml and has no devops chart. Nothing calls it yet (the edelivery
   # integration is #305), so no other service depends on it. The published port is loopback-only
   # (compose.override.yml).
+  # ADR-014 (2026-12-09): the Turvis mock runs the published turnerrainer/ruuter image unchanged
+  # with the mock DSL bind-mounted. DEVELOPMENT AND TEST ONLY — same posture as before.
   turvis-mock:
     container_name: efti_turvis_mock
-    build:
-      context: .
-      dockerfile: docker/turvis-mock/Dockerfile
+    image: ${RUUTER_IMAGE:-turnerrainer/ruuter:0.12.1-rc}
     platform: linux/amd64
     cpus: '0.25'
     mem_limit: 128M
+    volumes:
+      - ./ruuter-turvis-mock.yaml:/app/ruuter.yaml:ro
+      - ./constants-turvis-mock.ini:/app/constants.ini:ro
+      - ./DSL/Ruuter-turvis-mock:/app/DSL:ro
     healthcheck:
       test: ["CMD-SHELL", "curl -sf http://localhost:8091/turvis/health/ready || exit 1"]
       interval: 5s
@@ -232,15 +240,18 @@ services:
   # change needs `docker compose up --build cronmanager`. Internal only, like resql/registry: no
   # published port. OPS_AUTHORIZATION is the whole header value, `Bearer <ARCHIVE_OPS_TOKEN>`;
   # without it (or without CRONMANAGER_ADMIN_TOKEN) CronManager loads no job / does not start.
+  # ADR-014 (2026-12-09): CronManager runs the published turnerrainer/cronmanager image unchanged
+  # with the job set and cronmanager.yaml bind-mounted at runtime.
   cronmanager:
     container_name: efti_cronmanager
-    build:
-      context: .
-      dockerfile: docker/cronmanager/Dockerfile
+    image: ${CRONMANAGER_IMAGE:-turnerrainer/cronmanager:0.2.3-alpha}
     environment:
       - OPS_AUTHORIZATION
       - CRONMANAGER_ADMIN_TOKEN
       - RUST_LOG=info
+    volumes:
+      - ./docker/cronmanager/cronmanager.yaml:/app/cronmanager.yaml:ro
+      - ./DSL/CronManager:/app/DSL/efti:ro
     depends_on:
       ruuter:
         condition: service_healthy
