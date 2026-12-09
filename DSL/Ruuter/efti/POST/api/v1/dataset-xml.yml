@@ -39,6 +39,14 @@ call_dataset:
   body: ${request_json.response.body}
   result: dataset_response
 
+# A local failure must not come out as 200 with xml-mapper's error JSON as "the XML": the peer
+# edelivery then rejects it as EBMS:0002 (E2). Surface the failure as 502 problem+json so a
+# retry decision is made by HTTP, not by deserialising xml-looking JSON.
+check_local_result:
+  switch:
+    - condition: ${dataset_response == null || dataset_response.xml == null}
+      next: local_delivery_failed
+
 to_xml:
   call: http.post
   args:
@@ -55,3 +63,16 @@ respond:
   wrapper: false
   headers:
     Content-Type: "text/xml"
+  next: end
+
+local_delivery_failed:
+  return:
+    type: "https://api.efti.ee/errors/local-delivery-failed"
+    code: "LOCAL_DELIVERY_FAILED"
+    title: "Local Delivery Failed"
+    status: 502
+    detail: "The receiving gate could not fulfil the dataset request locally."
+    localError: ${dataset_response}
+  wrapper: false
+  status: 502
+  next: end

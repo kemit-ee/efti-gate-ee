@@ -39,12 +39,17 @@ call_follow_up:
   body: ${followup_json.response.body}
   result: followup_response
 
-# follow-up-local answers the same follow-up still in flight with this problem body; a template call
-# returns only the body, so it is checked here instead of being mapped to FTI030.
+# follow-up-local answers the same follow-up still in flight with this problem body; a template
+# call returns only the body, so it is checked here instead of being mapped to FTI030. A local
+# failure ({error: ...} or a problem+json body) used to come out as 201 with xml-mapper's error
+# JSON as "the XML" and the peer's edelivery rejected it as EBMS:0002 (E2). Surface it as 502
+# problem+json instead; FTI StatusCode=E mapping is out of scope.
 check_follow_up:
   switch:
     - condition: ${followup_response.code == 'FOLLOW_UP_IN_PROGRESS'}
       next: follow_up_in_progress
+    - condition: ${followup_response.error != null || (followup_response.status != null && followup_response.status >= 400)}
+      next: local_delivery_failed
 
 to_xml:
   call: http.post
@@ -63,6 +68,19 @@ respond:
     Content-Type: "text/xml"
   wrapper: false
   status: 201
+  next: end
+
+local_delivery_failed:
+  return:
+    type: "https://api.efti.ee/errors/local-delivery-failed"
+    code: "LOCAL_DELIVERY_FAILED"
+    title: "Local Delivery Failed"
+    status: 502
+    detail: "The receiving gate could not fulfil the follow-up locally."
+    localError: ${followup_response}
+  wrapper: false
+  status: 502
+  next: end
 
 follow_up_in_progress:
   return:
