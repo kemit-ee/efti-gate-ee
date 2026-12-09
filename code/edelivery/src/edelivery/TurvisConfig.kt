@@ -10,10 +10,9 @@ import java.net.URISyntaxException
  * As of 2026-12-09 (S13), the gate runs in **Turvis-authoritative mode only**.
  * `parse` rejects `legacy` and `shadow` at boot with a clear error; the enum
  * variants remain only so historical call sites (`mode == LEGACY` /
- * `mode == SHADOW`) compile and evaluate to `false`. The in-process code
- * behind those branches — `SignatureValidator`, legacy `Signature.sign()` in
- * `EDeliveryMessageGenerator`, `EDeliveryRoutes.msh` LEGACY branch,
- * `TurvisShadow` — is unreachable from here on. A follow-up PR deletes it.
+ * `mode == SHADOW`) compile and evaluate to `false`. The in-process crypto
+ * code behind those branches is unreachable from here on; a follow-up PR
+ * deletes it (see docs/architecture/security-and-compliance/perimeter-trust-model.md audit sheet).
  */
 enum class TurvisIntegrationMode {
   /** DEPRECATED (S13, 2026-12-09): no longer parseable. Boot rejects the config. */
