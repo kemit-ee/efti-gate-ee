@@ -1884,7 +1884,10 @@ paths:
       - efti
   /efti/api/v1/dataset-xml:
     post:
-      description: Retrieve dataset from local platform via eDelivery
+      description: 'Retrieve dataset from local platform via eDelivery. S12: validates the peer''s FTI009 against this gate''s
+        registry before dispatch: - uil.gateId must equal OWN_GATE_ID (we only answer for consignments we host) - uil.datasetId
+        must resolve to a known consignment in this gate''s store - subsets must be a subset of EU01..EU07 (no national codes,
+        no free text).'
       operationId: post_efti_api_v1_dataset_xml
       requestBody:
         content:
@@ -1921,12 +1924,45 @@ paths:
               $ref: '#/components/headers/X-Trace-Id'
             traceparent:
               $ref: '#/components/headers/traceparent'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not Found
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
         '500':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Internal Server Error
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Bad Gateway
           headers:
             X-Trace-Id:
               $ref: '#/components/headers/X-Trace-Id'
@@ -2101,7 +2137,9 @@ paths:
       - efti
   /efti/api/v1/follow-up-xml:
     post:
-      description: Follow-up message through eDelivery
+      description: 'Follow-up message through eDelivery. S12 validates the peer''s FTI025 against this gate''s registry before
+        dispatch: uil.gateId must equal OWN_GATE_ID (we only forward to platforms we host), and uil.datasetId must resolve
+        to a known consignment.'
       operationId: post_efti_api_v1_follow_up_xml
       requestBody:
         content:
@@ -2127,6 +2165,39 @@ paths:
               $ref: '#/components/headers/X-Trace-Id'
             traceparent:
               $ref: '#/components/headers/traceparent'
+        '400':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Bad Request
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
+        '403':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Forbidden
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
+        '404':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Not Found
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
         '409':
           content:
             application/json:
@@ -2144,6 +2215,17 @@ paths:
               schema:
                 $ref: '#/components/schemas/Error'
           description: Internal Server Error
+          headers:
+            X-Trace-Id:
+              $ref: '#/components/headers/X-Trace-Id'
+            traceparent:
+              $ref: '#/components/headers/traceparent'
+        '502':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+          description: Bad Gateway
           headers:
             X-Trace-Id:
               $ref: '#/components/headers/X-Trace-Id'
