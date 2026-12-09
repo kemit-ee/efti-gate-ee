@@ -199,3 +199,58 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
     client.assert(response.body.datasetId === "550e8400-e29b-41d4-a716-446655440000")
   })
 %}
+
+### S7 — authority/search writes an identifier.search audit row
+# The test uploads a probe consignment, searches for it, then reads back the audit log
+# and verifies the row carries action=identifier.search + scope + search_id. The audit
+# row is written in a detached step; a short settle is enough on the local stack.
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Api-Key: mock-secret-key
+
+<ParameterIDSetCriteria xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+  <CarrierAcceptanceDateParameterScope><SpecifiedDateTime><udt:DateTimeString format="102">20260101</udt:DateTimeString></SpecifiedDateTime></CarrierAcceptanceDateParameterScope>
+  <MainCarriageTransportMeansIDParameterScope><ID>S7-AUDIT-PROBE</ID></MainCarriageTransportMeansIDParameterScope>
+  <MainCarriageModeCodeParameterScope><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope>
+</ParameterIDSetCriteria>
+
+> {%
+  client.test("probe upload accepted", () => client.assert(response.status === 201))
+%}
+
+### authority searches for the probe — writes identifier.search audit (S7)
+POST {{RUUTER_URL}}/efti/api/v1/authority/search
+Content-Type: application/json
+X-Request-ID: 7e7e7e7e-0001-4000-8000-000000000001
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Authority-Registry-Code: 70000094
+
+{"mainTransportId":{"operator":"EQ","id":"S7-AUDIT-PROBE"}}
+
+> {%
+  client.test("local hit, 1 row", () => {
+    client.assert(response.status === 200)
+    client.assert(response.body.length >= 1)
+  })
+%}
+
+### Give the detached audit write a moment, then verify the audit row (S7)
+GET {{RUUTER_URL}}/admin/v1/audit?resource=consignment&limit=20
+Authorization: Bearer {{adminToken}}
+
+> {%
+  client.test("identifier.search audit row with the forwarded registry code", () => {
+    client.assert(response.status === 200)
+    const row = response.body.find(r =>
+      r.action === "identifier.search" &&
+      r.details && r.details.search_id === "7e7e7e7e-0001-4000-8000-000000000001"
+    )
+    client.assert(row, "no identifier.search row for the probe (S7 regression)")
+    client.assert(row.details.authority_registry_code === "70000094",
+      "audit row must carry the forwarded authority registry code")
+    client.assert(row.details.scope === "local",
+      "scope must be local (we had a local hit)")
+    client.assert(Array.isArray(row.details.dataset_ids) && row.details.dataset_ids.length >= 1,
+      "dataset_ids must list the matched consignment(s)")
+  })
+%}

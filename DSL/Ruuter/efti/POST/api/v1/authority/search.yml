@@ -134,8 +134,8 @@ check_local:
     - condition: ${local_result.response.status == 0 || local_result.response.status >= 300}
       next: local_unavailable
     - condition: ${local_result.response.body.length > 0}
-      next: respond_local
-  next: criteria_to_xml
+      next: audit_local_hit
+  next: audit_broadcast_started
 
 local_unavailable:
   return:
@@ -149,6 +149,26 @@ local_unavailable:
   next: end
 
 # Local hit: authoritative for this gate's own consignments, return it and stop.
+# S7 — write a GDPR Art. 30 audit row before responding: the identifier search
+# the authority ran, how many rows were served, and their datasetIds. The
+# ruuter-xroad adapter forwards the registry code so the row names the acting
+# authority; direct internal callers (e.g. operator smoke tests) leave it empty.
+audit_local_hit:
+  detach:
+    do:
+      - call: http.post
+        args:
+          url: "[#RESQL_URL]/efti/insert_audit_log"
+          headers:
+            Authorization: "Bearer [#RESQL_TOKEN]"
+            Content-Type: "application/json"
+          body:
+            action: "identifier.search"
+            resource: "consignment"
+            ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
+            details: ${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'local', row_count: local_result.response.body.length, dataset_ids: local_result.response.body.map(r => r.dataset_id) })}
+  next: respond_local
+
 respond_local:
   return: ${local_result.response.body}
   headers:
@@ -156,6 +176,25 @@ respond_local:
     x-poll-more: false
   wrapper: false
   next: end
+
+# S7 — audit the fan-out branch: the authority search left this gate with no
+# local hit and triggered a cross-gate broadcast. Peer answers are audited
+# server-side at each peer when they return their own rows.
+audit_broadcast_started:
+  detach:
+    do:
+      - call: http.post
+        args:
+          url: "[#RESQL_URL]/efti/insert_audit_log"
+          headers:
+            Authorization: "Bearer [#RESQL_TOKEN]"
+            Content-Type: "application/json"
+          body:
+            action: "identifier.search"
+            resource: "consignment"
+            ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
+            details: ${JSON.stringify({ search_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, criteria: incoming.body, scope: 'broadcast', row_count: 0 })}
+  next: criteria_to_xml
 
 # No local match -> register the search, kick off the cross-gate broadcast in a detached task,
 # and answer immediately. The detached task writes the aggregated result to the gate DB; the

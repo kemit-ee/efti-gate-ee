@@ -122,6 +122,11 @@ forward_to_core:
       Content-Type: application/json
       x-internal-service-token: "[#INTERNAL_SERVICE_TOKEN]"
       x-request-id: "${incoming.headers['x-road-id']}"
+      # S7 forward the acting authority's registry code so core can write a
+      # GDPR Art. 30 audit row that names *who* searched (the registry code is
+      # the one stable identifier the X-Road client resolves to).
+      x-authority-registry-code: "${authority.registryCode}"
+      x-forwarded-for: "${incoming.headers['x-forwarded-for'] ?? ''}"
     body: ${incoming.body}
   result: core_res
   next: check_core_status
@@ -140,6 +145,8 @@ poll_core:
       x-internal-service-token: "[#INTERNAL_SERVICE_TOKEN]"
       x-request-id: "${incoming.body.searchId}"
       x-poll: "true"
+      x-authority-registry-code: "${authority.registryCode}"
+      x-forwarded-for: "${incoming.headers['x-forwarded-for'] ?? ''}"
     body: {}
   result: core_res
   next: check_core_status
