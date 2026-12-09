@@ -85,6 +85,22 @@ check_request_xml:
   switch:
     - condition: ${request_xml.response.status == 0}
       next: mapper_unavailable
+    # xml-mapper validates the shape of {uil, subsets}; a 4xx is the caller's fault, not an outage (E6).
+    - condition: ${request_xml.response.status >= 400 && request_xml.response.status < 500}
+      next: bad_request_mapper
+    - condition: ${request_xml.response.status != 200}
+      next: mapper_unavailable
+
+bad_request_mapper:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_MAPPER"
+    title: "Bad Request"
+    status: 400
+    detail: "The request body was rejected by the XML mapper."
+  wrapper: false
+  status: 400
+  next: end
 
 send_via_edelivery:
   call: http.post
