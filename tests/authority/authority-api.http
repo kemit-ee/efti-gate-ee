@@ -123,9 +123,13 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
 %}
 
 ### Authority sends a follow-up message for a consignment
+# @timeout 30
+# Fresh X-Request-ID per follow-up test to avoid colliding with the queryId dedup
+# path (follow_up_log is keyed on queryId + destination; a reused id hits the
+# repeat/in-flight branch and can race the audit detach under load).
 POST {{RUUTER_URL}}/efti/api/v1/authority/follow-up
 Content-Type: application/json
-X-Request-ID: 327b4aea-a081-11f1-a87b-3c9c0f2eb459
+X-Request-ID: 4aa4aa44-a081-11f1-a87b-3c9c0f2eb001
 X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
 
 {
@@ -149,9 +153,10 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
 %}
 
 ### Authority sends a follow-up message for a consignment (local eDelivery platform)
+# @timeout 60
 POST {{RUUTER_URL}}/efti/api/v1/authority/follow-up
 Content-Type: application/json
-X-Request-ID: 327b4aea-a081-11f1-a87b-3c9c0f2eb459
+X-Request-ID: 4aa4aa44-a081-11f1-a87b-3c9c0f2eb002
 X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
 
 {
@@ -175,9 +180,10 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
 %}
 
 ### Authority sends a follow-up message for a consignment (remote platform)
+# @timeout 60
 POST {{RUUTER_URL}}/efti/api/v1/authority/follow-up
 Content-Type: application/json
-X-Request-ID: 327b4aea-a081-11f1-a87b-3c9c0f2eb459
+X-Request-ID: 4aa4aa44-a081-11f1-a87b-3c9c0f2eb003
 X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
 
 {
