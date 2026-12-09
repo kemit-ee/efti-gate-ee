@@ -109,15 +109,25 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
   })
 %}
 
-### Authority queries remote dataset through another gate — SKIPPED (see S12 gap)
-# The AS4 loopback uses a single Ruuter instance with OWN_GATE_ID=EU-EE to simulate
-# both ends. Since S12 added `uil.gateId == OWN_GATE_ID` enforcement on the
-# receiving side, the inbound (acting as EU-MOCK) correctly refuses the EU-MOCK
-# UIL as mis-routed. Happy-path cross-gate coverage requires a second
-# Ruuter+edelivery instance in compose running as EU-MOCK — not shipped yet.
-# Until then this request is skipped: edelivery retries the AS4 send internally
-# (~60 s per attempt) and blows the http-tests client read timeout.
-# Follow-up: add a second gate to compose.override.yml dev profile, re-enable.
+### Authority queries remote dataset through another gate
+# @timeout 60
+# S12 (receiving-gate validation): the AS4 loopback uses a single Ruuter instance
+# to simulate both sides, so the receiving side's `uil.gateId == OWN_GATE_ID`
+# check correctly refuses EU-MOCK as misrouted (OWN_GATE_ID is EU-EE on both ends).
+# This test exercises the full AS4 round-trip and asserts the S12-correct reply.
+# Happy-path cross-gate coverage requires a second Ruuter+edelivery instance in
+# the compose dev profile running as EU-MOCK — follow-up when that lands.
+GET {{RUUTER_URL}}/efti/api/v1/authority/dataset/EU-MOCK/mock/550e8400-e29b-41d4-a716-446655440000?subsets=EU02,EU01
+X-Request-ID: 327b4aea-a081-11f1-a87b-3c9c0f2eb459
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+> {%
+  client.test("Remote dataset: AS4 round-trip, S12 rejects the loopback with 403/502", () => {
+    client.assert([403, 502].includes(response.status),
+      "expected 403 or 502 (S12-correct for AS4 loopback), got " + response.status +
+      " (body: " + JSON.stringify(response.body) + ")")
+  })
+%}
 
 ### Authority sends a follow-up message for a consignment
 # @timeout 30
@@ -176,10 +186,32 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
   })
 %}
 
-### Authority sends a follow-up message for a consignment (remote platform) — SKIPPED
-# Same S12 gap as the "remote dataset" test above: the AS4 loopback can't satisfy the
-# receiving side's `uil.gateId == OWN_GATE_ID` check when both ends share one Ruuter
-# instance. Re-enable when a second gate is added to the compose dev profile.
+### Authority sends a follow-up message for a consignment (remote platform)
+# @timeout 60
+# Same S12 AS4-loopback semantics as the "remote dataset" test above.
+POST {{RUUTER_URL}}/efti/api/v1/authority/follow-up
+Content-Type: application/json
+X-Request-ID: 4aa4aa44-a081-11f1-a87b-3c9c0f2eb003
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+
+{
+  "uil": {
+    "gateId": "EU-MOCK",
+    "platformId": "mock",
+    "datasetId": "550e8400-e29b-41d4-a716-446655440000"
+  },
+  "referenceIds": ["073b32bc-a081-11f1-8d67-3c9c0f2eb459"],
+  "message": "Follow-up message for the consignment",
+  "files": [{"fileName": "document.pdf", "base64Content": "base64-encoded-content", "mimeType": "application/pdf"}]
+}
+
+> {%
+  client.test("Remote follow-up: AS4 round-trip, S12 rejects the loopback with 403/502", () => {
+    client.assert([403, 502].includes(response.status),
+      "expected 403 or 502 (S12-correct for AS4 loopback), got " + response.status +
+      " (body: " + JSON.stringify(response.body) + ")")
+  })
+%}
 
 ### E11: Search without X-Request-Id answers 400, not 502
 POST {{RUUTER_URL}}/efti/api/v1/authority/search
