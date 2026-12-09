@@ -89,6 +89,11 @@ tests:
   - name: eDelivery sender cannot submit another platform UIL
     setup:
       mocks:
+        # S6: the internal-token path now resolves X-Platform-Id against the registry before
+        # binding ${platform}, so the registry must answer here too.
+        - url_matches: /platforms.json
+          method: GET
+          body: [{ id: "mock", baseUrl: "http://mock", headers: {}, eDeliveryCert: null, tlsCert: null, status: "ONLINE", apiKey: "valid-key" }]
         - url_matches: /api/v1/upload/request-to-json
           method: POST
           body: { datasetId: "20000000-0000-0000-0000-000000000001", platformId: "foreign", gateId: "EU-EE" }
