@@ -14,6 +14,26 @@ declaration:
     - field: purged
       type: integer
 
+# S9 fix: a non-positive `keepMinutes` would delete every row (SQL compares
+# recorded_at < now() - interval). Reject keepMinutes <= 0 up front; the omit-the-field case
+# still gets the default downstream.
+validate_keep:
+  switch:
+    - condition: ${incoming.body != null && incoming.body.keepMinutes != null && (typeof incoming.body.keepMinutes !== 'number' || incoming.body.keepMinutes <= 0)}
+      next: bad_keep
+  next: purge
+
+bad_keep:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "keepMinutes must be a positive number of minutes."
+  wrapper: false
+  status: 400
+  next: end
+
 purge:
   call: http.post
   args:

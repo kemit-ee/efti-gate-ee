@@ -2262,15 +2262,18 @@ paths:
       - efti
   /efti/api/v1/test/baasikontoroll:
     get:
-      description: Public health diagnostic - returns the database status. No inputs (see the efti/GET/api/v1/test/.guard.yml
-        override that keeps this endpoint public).
+      description: Public health diagnostic - returns that the database is reachable. No inputs (see the efti/GET/api/v1/test/.guard.yml
+        override that keeps this endpoint public). MUST NOT leak the PostgreSQL build string or any other internal version
+        (S10).
       operationId: get_efti_api_v1_test_baasikontoroll
       responses:
         '200':
           content:
             application/json:
               schema:
-                additionalProperties: true
+                properties:
+                  status:
+                    type: string
                 type: object
           description: OK
           headers:

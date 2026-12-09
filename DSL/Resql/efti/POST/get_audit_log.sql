@@ -15,7 +15,11 @@ SELECT
   action,
   resource,
   resource_id,
-  ip_address,
+  -- host() emits just the address — ::text would add the CIDR suffix
+  -- ("203.0.113.42/32") and no caller expects that. Without the function call
+  -- the `ip_address` column goes through ReSQL's default `inet` handler and
+  -- becomes null on the wire.
+  host(ip_address) AS ip_address,
   details,
   recorded_at
 FROM audit_log
