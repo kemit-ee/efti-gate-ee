@@ -35,6 +35,38 @@ X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
   })
 %}
 
+### S12 pre-insert: the mock-edelivery loopback dataset must exist locally so the
+### receiving gate's inbound check (S12) does not 404 the request before it reaches
+### the mock platform response.
+POST {{RESQL_URL}}/efti/insert_consignment
+Authorization: Bearer {{RESQL_INTERNAL_TOKEN}}
+Content-Type: application/json
+
+{
+  "datasetId": "550e8400-e29b-41d4-a716-446655440001",
+  "gateId": "EU-EE",
+  "platformId": "mock-edelivery",
+  "status": "ACTIVE",
+  "mainTransportId": "MOCK-ED-1",
+  "transportMode": "3",
+  "acceptanceCountry": "EE",
+  "acceptanceDate": "2026-04-23T06:00:00Z",
+  "usedEquipmentIds": [],
+  "usedEquipmentCategories": [],
+  "usedEquipmentCountries": [],
+  "usedEquipmentSeq": [],
+  "carriedEquipmentIds": [],
+  "carriedEquipmentCategories": [],
+  "carriedEquipmentSeq": [],
+  "xml": "<ParameterIDSetCriteria xmlns:udt=\"urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34\"><MainCarriageTransportMeansIDParameterScope><ID>MOCK-ED-1</ID></MainCarriageTransportMeansIDParameterScope></ParameterIDSetCriteria>"
+}
+
+> {%
+  client.test("mock-edelivery loopback fixture ready", () => {
+    client.assert(response.status === 200)
+  })
+%}
+
 ### Dataset query from local authority to local platform over eDelivery
 # @timeout 75
 GET {{RUUTER_URL}}/efti/api/v1/authority/dataset/EU-EE/mock-edelivery/550e8400-e29b-41d4-a716-446655440001?subsets=EU01
