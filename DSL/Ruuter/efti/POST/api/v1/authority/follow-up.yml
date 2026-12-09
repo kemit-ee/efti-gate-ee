@@ -188,7 +188,7 @@ audit_followup_remote:
             resource: "dataset"
             resourceId: ${incoming.body?.uil?.datasetId ?? null}
             ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
-            details: ${JSON.stringify({ request_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, uil: incoming.body?.uil ?? null, reference_ids: incoming.body?.referenceIds ?? null, scope: 'remote' })}
+            details: "${JSON.stringify({ request_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, uil: incoming.body?.uil ?? null, reference_ids: incoming.body?.referenceIds ?? null, scope: 'remote' })}"
   next: respond_remote
 
 respond_remote:

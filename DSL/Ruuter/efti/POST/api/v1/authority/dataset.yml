@@ -174,7 +174,7 @@ audit_dataset_delivered:
             resource: "dataset"
             resourceId: ${incoming.body?.uil?.datasetId ?? null}
             ipAddress: "${incoming.headers['x-forwarded-for'] ?? null}"
-            details: ${JSON.stringify({ request_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, uil: incoming.body?.uil ?? null, subsets: incoming.body?.subsets ?? null, source: incoming.body?.uil?.gateId === '[#OWN_GATE_ID]' ? 'local' : 'remote' })}
+            details: "${JSON.stringify({ request_id: requestId, authority_registry_code: incoming.headers['x-authority-registry-code'] ?? null, uil: incoming.body?.uil ?? null, subsets: incoming.body?.subsets ?? null, source: incoming.body?.uil?.gateId === '[#OWN_GATE_ID]' ? 'local' : 'remote' })}"
   next: respond
 
 respond:
