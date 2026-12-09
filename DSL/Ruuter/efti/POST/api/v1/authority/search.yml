@@ -22,7 +22,21 @@ bad_request:
     code: "BAD_REQUEST_GENERAL"
     title: "Bad Request"
     status: 400
-    detail: "A JSON request body is required (send {} to poll for the rest of a prior search)."
+    detail: "A JSON request body is required (send {} with X-Request-Id + X-Poll to poll for the rest of a prior search)."
+  wrapper: false
+  status: 400
+  next: end
+
+# S5 fix: a non-poll request without criteria would otherwise return the gate's 20 newest
+# consignments with all fields (SQL defaults match-all when every criterion is null). Require
+# at least one body property when the headers do not signal a poll.
+bad_request_empty_criteria:
+  return:
+    type: "https://api.efti.ee/errors/bad-request"
+    code: "BAD_REQUEST_GENERAL"
+    title: "Bad Request"
+    status: 400
+    detail: "The request body must contain at least one search criterion (send X-Request-Id + X-Poll: true with {} to poll)."
   wrapper: false
   status: 400
   next: end
@@ -36,6 +50,8 @@ check_poll:
   switch:
     - condition: ${!!requestId && !!poll}
       next: init_poll
+    - condition: ${Object.keys(incoming.body).length === 0}
+      next: bad_request_empty_criteria
   next: local_search
 
 # --- poll path: collect the other gates' results for a prior search -----------------------------
