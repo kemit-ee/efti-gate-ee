@@ -141,3 +141,36 @@ X-Platform-Id: mock
     client.assert(xpath(response.body, '//StatusCode')[0].textContent === "E")
   })
 %}
+
+### S6 — internal token + ghost X-Platform-Id must be rejected
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: ghost-platform-no-such-id
+
+<ParameterIDSetCriteria/>
+
+> {%
+  client.test("ghost X-Platform-Id -> 401 (S6)", () => { client.assert(response.status === 401) })
+%}
+
+### S6 positive — internal token + known ONLINE platform id still works
+POST {{RUUTER_URL}}/platforms/v1/consignments
+Content-Type: text/xml
+X-Internal-Service-Token: {{INTERNAL_SERVICE_TOKEN}}
+X-Platform-Id: mock
+X-Request-Id: 00000000-0000-4000-8000-000000000001
+
+<ParameterIDSetCriteria>
+  <CarrierAcceptanceDateParameterScope>
+    <SpecifiedDateTime><udt:DateTimeString xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34" format="102">20260801</udt:DateTimeString></SpecifiedDateTime>
+  </CarrierAcceptanceDateParameterScope>
+  <MainCarriageTransportMeansIDParameterScope><ID>S6-OK-{{$uuid}}</ID></MainCarriageTransportMeansIDParameterScope>
+  <MainCarriageModeCodeParameterScope><TransportModeParameterCode>3</TransportModeParameterCode></MainCarriageModeCodeParameterScope>
+</ParameterIDSetCriteria>
+
+> {%
+  client.test("known ONLINE platform id accepted (S6 positive)", () => {
+    client.assert(response.status !== 401, "known platform id must authenticate")
+  })
+%}
