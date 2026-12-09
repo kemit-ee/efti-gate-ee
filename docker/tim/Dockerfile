@@ -1,4 +1,4 @@
-FROM turnerrainer/tim:0.4.1-alpha
+FROM turnerrainer/tim:0.5.0-alpha
 
 # Distroless base (gcr.io/distroless/cc-debian12:nonroot, UID 65532) since
 # 0.4.1-alpha: no shell, no apt, no tini. CA-trust setup and JWT key

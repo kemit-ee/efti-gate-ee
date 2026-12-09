@@ -47,7 +47,7 @@ content-length: 173
 
 ## Scheduled jobs (CronManager)
 
-CronManager (`turnerrainer/cronmanager:0.2.3-alpha`, `docker/cronmanager/Dockerfile`) calls the
+CronManager (`turnerrainer/cronmanager:0.3.0-alpha`, `docker/cronmanager/Dockerfile`) calls the
 `/ops/v1/*` routes on a timer. The job file is `DSL/CronManager/efti-ops.yaml`; the group name is
 `efti-ops`. Every job:
 

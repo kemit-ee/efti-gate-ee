@@ -1,4 +1,4 @@
-FROM turnerrainer/ruuter:0.12.1-rc
+FROM turnerrainer/ruuter:0.13.0-rc
 
 COPY ruuter-xroad.yaml /app/ruuter.yaml
 COPY DSL/Ruuter-xroad /app/DSL

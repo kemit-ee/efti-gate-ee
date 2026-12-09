@@ -22,11 +22,10 @@ admin:
   trust_network: false
 
 security:
-  # Every job targets Ruuter by its in-network name, which resolves to a private address; the
-  # default (true) refuses those at fire time. CronManager has no host allow-list, so this is the
-  # only switch. In APP_ENV=production|staging|test CronManager refuses to boot with this set to
-  # false — see docs/specs/deploy/README.md (CronManager) for the open upstream gap.
-  block_private_networks: false
+  # Every job targets Ruuter by its in-network name, which resolves to a private address. Only that
+  # exact host is excepted from the SSRF guard; link-local and metadata addresses stay refused.
+  block_private_networks: true
+  allowed_private_hosts: [ruuter]
   expose_jobs_publicly: false
   expose_running_publicly: false
 

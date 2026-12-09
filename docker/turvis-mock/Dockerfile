@@ -2,7 +2,7 @@
 # standalone Ruuter. DEVELOPMENT AND TEST ONLY: no real cryptography, a committed dev token, and no
 # place in a production Compose set or Helm release. It has no database and no dependency on the
 # gate; every route answers from the request or a canned literal.
-FROM turnerrainer/ruuter:0.12.1-rc
+FROM turnerrainer/ruuter:0.13.0-rc
 
 COPY ruuter-turvis-mock.yaml /app/ruuter.yaml
 COPY constants-turvis-mock.ini /app/constants.ini
