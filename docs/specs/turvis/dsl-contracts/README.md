@@ -87,7 +87,7 @@ The token (`TURVIS_INTERNAL_TOKEN`, dedicated, not the fleet's `INTERNAL_SERVICE
 - `dsl-lint --audit --dsl DSL/Ruuter-turvis-mock --constants constants-turvis-mock.ini` must report 0 errors and 0 warnings. There is no recorded exception: every declared input is read by its route (the mock-only unused inputs of the original #311 sources are now validated or consumed).
 - `dsl-test` runs the scenarios; from the repository root:
   ```sh
-  docker run --rm -v "$PWD:/workdir" -w /workdir turnerrainer/ruuter:0.13.0-rc \
+  docker run --rm -v "$PWD:/workdir" -w /workdir turnerrainer/ruuter:0.14.0-rc \
     dsl-test --dsl DSL/Ruuter-turvis-mock --tests DSL-turvis-mock-tests --constants constants-turvis-mock.ini
   ```
   The scenarios cover each route's happy path, projection by exact body (`X-Mock-Audit-Ref`), every agreed reason code, credential rejection, plaintext profile and byte passthrough, deterministic routing/correlation across decrypt and verify, and receipt metadata including `cid:message`. Load the directory that contains `turvis/` (`--dsl DSL/Ruuter-turvis-mock`): loading `turvis/` itself drops the `/turvis` prefix.
