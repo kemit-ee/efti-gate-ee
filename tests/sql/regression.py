@@ -163,6 +163,12 @@ class Queries(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, "permission denied"):
                 sql("SET ROLE app; " + statement)
 
+    def test_audit_log_stores_first_forwarded_address_and_tolerates_garbage(self):
+        for header, expected in (("213.184.40.37, 172.69.136.220, 10.29.67.234", "213.184.40.37"), ("2001:db8::1, 10.0.0.1", "2001:db8::1"),
+                                 ("10.0.0.5", "10.0.0.5"), ("not-an-ip", None), ("", None), (None, None)):
+            row = call("insert_audit_log", action="user.login", resource="user", ipAddress=header)[0]
+            self.assertEqual(expected, (row["ip_address"] or "").split("/")[0] or None, header)
+
     def test_history_is_paginated_and_omits_xml(self):
         for day in range(1, 6):
             self.consignment(stamp="2026-09-0" + str(day))
