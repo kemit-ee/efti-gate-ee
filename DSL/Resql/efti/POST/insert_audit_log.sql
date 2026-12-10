@@ -3,7 +3,7 @@ description: insert audit log entry (best-effort, post-commit - see docs/specs/l
 params:
   action: { type: string, required: true }
   details: { type: string }
-  ipAddress: { type: string }
+  ipAddress: { type: string }   # X-Forwarded-For may be a comma-separated proxy chain; the first (client) address is stored, an unparsable value becomes NULL
   resource: { type: string, required: true }
   resourceId: { type: string }
   userId: { type: string }
@@ -20,7 +20,11 @@ INSERT INTO audit_log (
   :action,
   :resource,
   :resourceId,
-  :ipAddress::inet,
+  CASE
+    WHEN trim(split_part(:ipAddress::text, ',', 1)) ~ '^([0-9]{1,3}\.){3}[0-9]{1,3}$'
+      OR trim(split_part(:ipAddress::text, ',', 1)) ~ '^[0-9a-fA-F:]*:[0-9a-fA-F:.]*$'
+    THEN trim(split_part(:ipAddress::text, ',', 1))::inet
+  END,
   :details::jsonb
 )
 RETURNING
