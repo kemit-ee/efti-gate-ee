@@ -169,6 +169,17 @@ class Queries(unittest.TestCase):
             row = call("insert_audit_log", action="user.login", resource="user", ipAddress=header)[0]
             self.assertEqual(expected, (row["ip_address"] or "").split("/")[0] or None, header)
 
+    def test_reset_migration_leaves_exactly_one_active_row_for_the_personal_code(self):
+        sql("INSERT INTO users (id,tara_sub,name) VALUES ('a7c1f0d2-3b64-4e1a-9d58-6f2e8b4c1a90','60001019906','First');"
+            "INSERT INTO users (id,tara_sub,name) VALUES ('30000000-0000-0000-0000-000000000003','60001019906','Duplicate');"
+            "INSERT INTO users (id,tara_sub,name) VALUES ('40000000-0000-0000-0000-000000000004','other','Unrelated');")
+        self.assertEqual(2, len(call("check_user_auth", tara_sub="60001019906", token_issued_at="2026-12-10")))
+        migration = (ROOT / "DSL/Liquibase/changelog/20261210-reset-user-60001019906.sql").read_text()
+        sql("\n".join(line for line in migration.splitlines() if not line.startswith("--")))
+        rows = call("check_user_auth", tara_sub="60001019906", token_issued_at="2026-12-10")
+        self.assertEqual(["Efti-test Administraator"], [row["name"] for row in rows])
+        self.assertEqual(1, len(call("check_user_auth", tara_sub="other", token_issued_at="2026-12-10")))
+
     def test_history_is_paginated_and_omits_xml(self):
         for day in range(1, 6):
             self.consignment(stamp="2026-09-0" + str(day))
