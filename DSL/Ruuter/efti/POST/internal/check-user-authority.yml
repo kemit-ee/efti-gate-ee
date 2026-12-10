@@ -109,6 +109,20 @@ check_user_found:
       next: dependency_unavailable
     - condition: ${Array.isArray(user_res.response.body) && user_res.response.body.length === 1}
       next: return_user
+  next: diagnose_user
+
+diagnose_user:
+  call: http.post
+  args:
+    url: "[#RESQL_URL]/efti/get_user_by_tara_sub"
+    headers:
+      Content-Type: application/json
+    body:
+      tara_sub: ${token_info.response.body.userinfo.claims.personalCode}
+  result: diag_res
+
+log_diagnosis:
+  log: "internal/check-user-authority DIAG rid=${requestId ?? '-'} authRows=${Array.isArray(user_res.response.body) ? user_res.response.body.length : 'n/a'} diagStatus=${diag_res.response.status} sameSubRows=${Array.isArray(diag_res.response.body) ? diag_res.response.body.length : 'n/a'} rows=${JSON.stringify(Array.isArray(diag_res.response.body) ? diag_res.response.body.map(r => ({id: r.id, active: r.isUserActive ?? r.is_user_active, revokedAt: r.tokenRevokedAt ?? r.token_revoked_at, createdAt: r.createdAt ?? r.created_at})) : null)} issuedAt=${token_info.response.body.userinfo.issued_at}"
   next: unauthorized
 
 return_user:
