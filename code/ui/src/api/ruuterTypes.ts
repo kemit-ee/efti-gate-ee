@@ -72,8 +72,8 @@ export interface Consignment {
   xml: string
   dangerousGoods: string
   createdAt: string
-  usedEquipmentIds: string[]
-  carriedEquipmentIds: string[]
+  usedEquipmentIds: string[] | null
+  carriedEquipmentIds: string[] | null
   mainTransportId: string
 }
 

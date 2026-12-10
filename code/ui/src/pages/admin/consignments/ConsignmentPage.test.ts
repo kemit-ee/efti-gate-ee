@@ -33,6 +33,14 @@ describe('ConsignmentPage', () => {
     screen.getByText('carried-1,used-1,main-1')
   })
 
+  it('lists a consignment whose equipment id arrays are null', async () => {
+    vi.mocked(api.get).mockResolvedValue([{...consignment, usedEquipmentIds: null, carriedEquipmentIds: null}])
+    render(ConsignmentPage)
+
+    await screen.findByText('dataset-1')
+    screen.getByText('main-1')
+  })
+
   it('shows the UI dataset view by default and can switch to XML', async () => {
     render(ConsignmentPage)
     await screen.findByText('dataset-1')
