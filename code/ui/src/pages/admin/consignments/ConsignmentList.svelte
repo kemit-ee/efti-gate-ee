@@ -21,6 +21,9 @@
   let showQrCode: string | false = false
   let consignmentViewerType = 'ui'
 
+  const identifiers = (c: Consignment) =>
+    [...(c.carriedEquipmentIds ?? []), ...(c.usedEquipmentIds ?? []), c.mainTransportId]
+
   async function onDelete(c: Consignment) {
     const id = c.datasetId
     if (!confirm(t.general.deleteConfirm + ' ' + id + '?')) return
@@ -34,13 +37,13 @@
 <SortableTable items={consignments} asc={-1} labels={t.consignments} {hasMore} {onLoadMore} columns={[
                  ['platformId', c => c.platformId],
                  ['datasetId', c => c.datasetId],
-                 ['identifiers', c => [...c.carriedEquipmentIds, ...c.usedEquipmentIds, c.mainTransportId]],
+                 ['identifiers', identifiers],
                  ['createdAt', c => c.createdAt], '']}
                let:item={c}>
   <tr>
     <td>{c.platformId}</td>
     <td>{c.datasetId}</td>
-    <td>{[...c.carriedEquipmentIds, ...c.usedEquipmentIds, c.mainTransportId].join(',')}</td>
+    <td>{identifiers(c).join(',')}</td>
     <td class="text-muted">{formatDateTime(c.createdAt)}</td>
     <td>
       <Button label={t.general.view} onclick={() => showConsignment = c}/>
