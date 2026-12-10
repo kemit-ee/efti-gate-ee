@@ -17,7 +17,7 @@ jobs:
         # against — no separate tools image to build. Keep this tag in step with
         # docker/ruuter/Dockerfile.
         run: |
-          IMAGE=turnerrainer/ruuter:0.13.0-rc
+          IMAGE=turnerrainer/ruuter:0.14.0-rc
           run() { docker run --rm -v "$PWD:/workdir" -w /workdir "$IMAGE" "$@"; }
           run dsl-lint --audit --dsl DSL/Ruuter            --constants constants.ini
           run dsl-lint --audit --dsl DSL/Ruuter-xroad       --constants constants-xroad.ini

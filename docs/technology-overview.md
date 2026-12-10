@@ -8,7 +8,7 @@ Seis kirjeldab repo `dev`-i runtime-uuendust PR #153 ja PR #155 muudatusi, ning 
 
 | Tehnoloogia / komponent | Otstarve | Versioon | Versiooni allikas | Kasutusel alates | Märkused |
 |---|---|---|---|---|---|
-| Ruuter | HTTP gateway ja YAML DSL | 0.13.0-rc | `docker/ruuter/Dockerfile`, `turnerrainer/ruuter:0.13.0-rc` | 2026-12-08 | Ka standalone X-Tee mock kasutab sama runtime'i. Lisab `declaration.internal` (sisemine DSL → välisel HTTP-l 404, mitte 403), kolmeastmelise vaike-poliitika (`declarations.default_internal`), `dsl-lint --require-internal-explicit` ning admin-endpoint'i `GET /_/audit/dsl` + `dsl-lint --audit`; kõik lisanduv, olemasolevad route'id ei muutu |. 0.13.0-rc: valikuline OTLP-eksport (väljas), TLS-teekide uuendus
+| Ruuter | HTTP gateway ja YAML DSL | 0.14.0-rc | `docker/ruuter/Dockerfile`, `turnerrainer/ruuter:0.14.0-rc` | 2026-12-10 | Ka standalone X-Tee mock kasutab sama runtime'i. Lisab `declaration.internal` (sisemine DSL → välisel HTTP-l 404, mitte 403), kolmeastmelise vaike-poliitika (`declarations.default_internal`), `dsl-lint --require-internal-explicit` ning admin-endpoint'i `GET /_/audit/dsl` + `dsl-lint --audit`; kõik lisanduv, olemasolevad route'id ei muutu |. 0.14.0-rc: valikuline OTLP-eksport (väljas), TLS-teekide uuendus
 | ReSQL | SQL endpointide HTTP executor | 0.6.0-alpha | `docker/resql/Dockerfile`, `turnerrainer/resql:0.6.0-alpha` | 2026-12-08 | Distroless UID 65532; kõik päringud nõuavad bearer-tokenit (`security.inter_service_token_env`), `/health` on avatud; CLI health-probe |
 | TIM | Token & Identity Manager | 0.5.0-alpha | `docker/tim/Dockerfile`, `turnerrainer/tim:0.5.0-alpha` | 2026-12-08 | Ruuteri introspection-klient autentitakse eraldi saladusega. JWKS laetakse tundmatu `kid` korral uuesti. **Image on distroless** (UID 65532) — CA-usaldus ja JWT-võtme genereerimine kolisid eraldi `tim-init` konteinerisse (`docker/tim-init/`), mis kirjutab TARA-Mock'i self-signed CA `SSL_CERT_FILE` kaudu ja genereerib RSA-võtme jagatud volume'itesse enne `tim` teenuse käivitumist |
 | PostgreSQL | Gate'i andmebaas | 18 (patch määramata) | `compose.yml`, `postgres:18`, `748f99e` | 2026-08-03 | Muutuv major-tag; runtime app-rollil SELECT/INSERT |
@@ -31,7 +31,8 @@ Seis kirjeldab repo `dev`-i runtime-uuendust PR #153 ja PR #155 muudatusi, ning 
 | Ruuter | 0.10.0-rc | 2026-09-14 | 2026-09-21 | `c678bc5`, mõlemad Ruuteri Dockerfile'id |
 | Ruuter | 0.11.0-rc | 2026-09-21 | 2026-10-08 | Minor-bump (`parallel_http`, `detach`, `declaration.proxy`), mõlemad Ruuteri Dockerfile'id + `.github/workflows/e2e.yml` + `.gitlab-ci.yml` |
 | Ruuter | 0.12.1-rc | 2026-10-08 | 2026-12-08 | Minor-bump (`declaration.internal` + audit-endpoint), mõlemad Ruuteri Dockerfile'id + `.github/workflows/e2e.yml` + `.gitlab-ci.yml` |
-| Ruuter | 0.13.0-rc | 2026-12-08 | | OTLP-eksport (valikuline), turvaparandused |
+| Ruuter | 0.13.0-rc | 2026-12-08 | 2026-12-10 | OTLP-eksport (valikuline), TLS-teekide turvaparandused |
+| Ruuter | 0.14.0-rc | 2026-12-10 | | Konstantidena registreeritud saladused ei satu enam sammulogisse (`[#NAME]` logitakse sümboolselt), `serde_json` parandus, käivituse preflight (`APP_ENV`/`ENVIRONMENT`/`DEPLOY_ENV` = prod/staging/test) |
 | ReSQL | 0.2.0-alpha | 2026-09-07 | 2026-09-14 | `ff56a3c`; PR #153 eelne `docker/resql/Dockerfile` |
 | ReSQL | 0.4.2-alpha | 2026-09-14 | 2026-09-21 | `c678bc5` |
 | ReSQL | 0.4.3-alpha | 2026-09-21 | 2026-10-30 | Patch-bump |

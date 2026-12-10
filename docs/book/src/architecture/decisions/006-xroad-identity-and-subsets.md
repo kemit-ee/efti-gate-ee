@@ -287,7 +287,7 @@ The check reads the authority row the guard has already resolved (`${authority}`
 > (`:requested_subsets <@ a.subsets` in `check_authority_subsets.sql`), because the engine's JS array
 > support (`.every` / `.includes` / arrow functions) was unproven. It read the same `authorities` row
 > the guard had already resolved — one extra query per X-Road request. `turnerrainer/ruuter:0.10.1-rc`
-> (and all later, currently `0.13.0-rc`) support these constructs
+> (and all later, currently `0.14.0-rc`) support these constructs
 > (`DSL-xroad-tests/subset-permission.test.yml` confirms it with the current version), so the SQL file
 > was removed.
 

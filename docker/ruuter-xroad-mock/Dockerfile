@@ -1,4 +1,4 @@
-FROM turnerrainer/ruuter:0.13.0-rc
+FROM turnerrainer/ruuter:0.14.0-rc
 
 COPY ruuter-xroad-mock.yaml /app/ruuter.yaml
 COPY constants-xroad-mock.ini /app/constants.ini

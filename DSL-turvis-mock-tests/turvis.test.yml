@@ -1,5 +1,5 @@
 # Turvis mock scenarios, one block per route. Run from the repository root:
-#   docker run --rm -v "$PWD:/workdir" -w /workdir turnerrainer/ruuter:0.13.0-rc \
+#   docker run --rm -v "$PWD:/workdir" -w /workdir turnerrainer/ruuter:0.14.0-rc \
 #     dsl-test --dsl DSL/Ruuter-turvis-mock --tests DSL-turvis-mock-tests --constants constants-turvis-mock.ini
 mode: inprocess
 
