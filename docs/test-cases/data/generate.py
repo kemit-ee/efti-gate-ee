@@ -105,6 +105,100 @@ CASES_2 = {
 }
 
 
+# Third changeset (test-consignments-3): dangerous goods, goods that cross the customs border, cabotage
+# and multi-trailer / multi-container loads. Acceptance dates are 2026-12-27..2027-01-04, so the road rows
+# outlive the 14-day expiry job until 2027-01-10.
+# There is no customs column: a customs border crossing is a loading/acceptance or unloading/delivery
+# country outside the EU (UA, TR, NO, GB). Cabotage is a road consignment whose loading and unloading
+# country are the same and differ from the registration country of the truck.
+CASES_3 = {
+    # dangerous goods (ADR classes not used by the first two sets)
+    "11111111-0000-4000-8000-000000000015": dict(  # 888UUU + O2, EE -> LT, gases
+        plate="888UUU", mode="3", type_code="31", reg="EE",
+        accept=("20261231", "EE"), delivery=("20270101", "LT"),
+        loading=("20261231", "EE"), unloading=("20270101", "LT"), dangerous="2",
+        used=[("735DF", T, "EE")]),
+    "11111111-0000-4000-8000-000000000016": dict(  # 963APY + O4, EE -> FI, toxic substances
+        plate="963APY", mode="3", type_code="31", reg="EE",
+        accept=("20261231", "EE"), delivery=("20270101", "FI"),
+        loading=("20261231", "EE"), unloading=("20270101", "FI"), dangerous="6",
+        used=[("060TP", T, "EE")]),
+    "11111111-0000-4000-8000-000000000017": dict(  # 244AEH + O3, LT -> EE, miscellaneous dangerous goods
+        plate="244AEH", mode="3", type_code="31", reg="EE",
+        accept=("20270101", "LT"), delivery=("20270102", "EE"),
+        loading=("20270101", "LT"), unloading=("20270102", "EE"), dangerous="9",
+        used=[("793YKT", T, "EE")]),
+    # customs goods: the consignment crosses the EU customs border
+    "11111111-0000-4000-8000-000000000018": dict(  # 031AVH + O2, export EE -> UA
+        plate="031AVH", mode="3", type_code="31", reg="EE",
+        accept=("20261229", "EE"), delivery=("20261231", "UA"),
+        loading=("20261229", "EE"), unloading=("20261231", "UA"), dangerous="0",
+        used=[("300DK", T, "EE")]),
+    "11111111-0000-4000-8000-000000000019": dict(  # 587AXF + O4, import TR -> EE
+        plate="587AXF", mode="3", type_code="31", reg="EE",
+        accept=("20261227", "TR"), delivery=("20270102", "EE"),
+        loading=("20261227", "TR"), unloading=("20270102", "EE"), dangerous="0",
+        used=[("055YHY", T, "EE")]),
+    "11111111-0000-4000-8000-000000000020": dict(  # 587AXF + tipper, import GB -> EE, customs and flammable liquids
+        plate="587AXF", mode="3", type_code="31", reg="EE",
+        accept=("20270102", "GB"), delivery=("20270103", "EE"),
+        loading=("20270102", "GB"), unloading=("20270103", "EE"), dangerous="3",
+        used=[("611YHZ", T, "EE")]),
+    # cabotage: EE truck 244AEH + 337YLN, international trip to LV and then four domestic LV trips in a week
+    # (Reg 2024/1942 allows three; the fourth is the infringement case)
+    "11111111-0000-4000-8000-000000000021": dict(  # international EE -> LV, unloaded 2026-12-28
+        plate="244AEH", mode="3", type_code="31", reg="EE",
+        accept=("20261227", "EE"), delivery=("20261228", "LV"),
+        loading=("20261227", "EE"), unloading=("20261228", "LV"), dangerous="0",
+        used=[("337YLN", T, "EE")]),
+    "11111111-0000-4000-8000-000000000022": dict(  # cabotage 1, LV -> LV
+        plate="244AEH", mode="3", type_code="31", reg="EE",
+        accept=("20261229", "LV"), delivery=("20261229", "LV"),
+        loading=("20261229", "LV"), unloading=("20261229", "LV"), dangerous="0",
+        used=[("337YLN", T, "EE")]),
+    "11111111-0000-4000-8000-000000000023": dict(  # cabotage 2
+        plate="244AEH", mode="3", type_code="31", reg="EE",
+        accept=("20261230", "LV"), delivery=("20261230", "LV"),
+        loading=("20261230", "LV"), unloading=("20261230", "LV"), dangerous="0",
+        used=[("337YLN", T, "EE")]),
+    "11111111-0000-4000-8000-000000000024": dict(  # cabotage 3 (the last one allowed)
+        plate="244AEH", mode="3", type_code="31", reg="EE",
+        accept=("20270101", "LV"), delivery=("20270101", "LV"),
+        loading=("20270101", "LV"), unloading=("20270101", "LV"), dangerous="0",
+        used=[("337YLN", T, "EE")]),
+    "11111111-0000-4000-8000-000000000025": dict(  # cabotage 4, over the limit
+        plate="244AEH", mode="3", type_code="31", reg="EE",
+        accept=("20270103", "LV"), delivery=("20270103", "LV"),
+        loading=("20270103", "LV"), unloading=("20270103", "LV"), dangerous="0",
+        used=[("337YLN", T, "EE")]),
+    # cabotage in another country: 963APY + 060TP in FI
+    "11111111-0000-4000-8000-000000000026": dict(  # international EE -> FI
+        plate="963APY", mode="3", type_code="31", reg="EE",
+        accept=("20261229", "EE"), delivery=("20261230", "FI"),
+        loading=("20261229", "EE"), unloading=("20261230", "FI"), dangerous="0",
+        used=[("060TP", T, "EE")]),
+    "11111111-0000-4000-8000-000000000027": dict(  # cabotage FI -> FI with flammable liquids
+        plate="963APY", mode="3", type_code="31", reg="EE",
+        accept=("20270101", "FI"), delivery=("20270101", "FI"),
+        loading=("20270101", "FI"), unloading=("20270101", "FI"), dangerous="3",
+        used=[("060TP", T, "EE")]),
+    # several trailers from several countries and several containers
+    "11111111-0000-4000-8000-000000000028": dict(  # 587AXF + two O4 trailers (EE, LV), four containers, EE -> DE
+        plate="587AXF", mode="3", type_code="31", reg="EE",
+        accept=("20270101", "EE"), delivery=("20270104", "DE"),
+        loading=("20270101", "EE"), unloading=("20270104", "DE"), dangerous="0",
+        used=[("055YHY", T, "EE"), ("060TP", T, "LV")],
+        carried=[iso6346("OOLU123450"), iso6346("COSU234561"), iso6346("MSKU345672"), iso6346("TGHU456783")],
+        carried_cat="BPR"),
+    "11111111-0000-4000-8000-000000000029": dict(  # 963APY + two O2 trailers and a light one (EE, LT, PL), three containers, LV -> NL
+        plate="963APY", mode="3", type_code="31", reg="EE",
+        accept=("20270102", "LV"), delivery=("20270103", "NL"),
+        loading=("20270102", "LV"), unloading=("20270103", "NL"), dangerous="0",
+        used=[("735DF", T, "EE"), ("300DK", T, "LT"), ("337YLN", T, "PL")],
+        carried=[iso6346("CMAU567894"), iso6346("HLCU678905"), iso6346("MAEU789016")], carried_cat="BPR"),
+}
+
+
 def arr(values, cast="text"):
     if not values:
         return "NULL"
@@ -152,6 +246,7 @@ def changeset(name, cases, note):
 
 if __name__ == "__main__":
     out = pathlib.Path(__file__).resolve().parents[3] / "DSL/Liquibase/test/test-consignments.sql"
+    out.parent.mkdir(exist_ok=True)
     out.write_text("""--liquibase formatted sql
 
 -- Generated by docs/test-cases/data/generate.py - do not edit by hand.
@@ -159,5 +254,6 @@ if __name__ == "__main__":
 -- Rows and queries: docs/test-cases/data/README.md.
 
 """ + changeset("test-consignments-1", CASES, "")
-        + "\n" + changeset("test-consignments-2", CASES_2, "-- Registration plates for manual lookups: trucks with trailers, containers, dangerous goods.\n"))
+        + "\n" + changeset("test-consignments-2", CASES_2, "-- Registration plates for manual lookups: trucks with trailers, containers, dangerous goods.\n")
+        + "\n" + changeset("test-consignments-3", CASES_3, "-- Dangerous goods, customs border crossings, cabotage and multi-trailer, multi-container loads.\n"))
     print(f"wrote {out}")
