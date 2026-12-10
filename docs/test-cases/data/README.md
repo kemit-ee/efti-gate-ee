@@ -29,7 +29,7 @@ finds the consignment. Plates are upper case. Containers are carried equipment (
 | `…0014` | `557SCG` (bus) | `442DC` (light) | EE → LV | — | — |
 
 Third changeset `test-consignments-3` (`…0015`–`…0029`), the same plates in new combinations. Road rows are
-accepted 2026-12-03..10, so the expiry job leaves them until about 2026-12-17. Trailer registration
+accepted 2026-12-27..2027-01-04, so the expiry job leaves them until 2027-01-10 (the earliest row; the last ones expire 2027-01-18). Trailer registration
 countries are stored per trailer (`used_equipment_countries`).
 
 | datasetId | Truck | Trailer(s) | Route | Dangerous goods | Case |
@@ -40,11 +40,11 @@ countries are stored per trailer (`used_equipment_countries`).
 | `…0018` | `031AVH` | `300DK` | EE → UA | — | customs: export outside the EU |
 | `…0019` | `587AXF` | `055YHY` | TR → EE | — | customs: import from outside the EU |
 | `…0020` | `587AXF` | `611YHZ` (tipper) | GB → EE | `3` flammable liquids | customs and dangerous goods |
-| `…0021` | `244AEH` | `337YLN` | EE → LV | — | international trip, unloaded 2026-12-04 |
-| `…0022` | `244AEH` | `337YLN` | LV → LV | — | cabotage 1 (2026-12-05) |
-| `…0023` | `244AEH` | `337YLN` | LV → LV | — | cabotage 2 (2026-12-06) |
-| `…0024` | `244AEH` | `337YLN` | LV → LV | — | cabotage 3 (2026-12-08), the last one allowed |
-| `…0025` | `244AEH` | `337YLN` | LV → LV | — | cabotage 4 (2026-12-10), over the limit of three in seven days |
+| `…0021` | `244AEH` | `337YLN` | EE → LV | — | international trip, unloaded 2026-12-28 |
+| `…0022` | `244AEH` | `337YLN` | LV → LV | — | cabotage 1 (2026-12-29) |
+| `…0023` | `244AEH` | `337YLN` | LV → LV | — | cabotage 2 (2026-12-30) |
+| `…0024` | `244AEH` | `337YLN` | LV → LV | — | cabotage 3 (2027-01-01), the last one allowed |
+| `…0025` | `244AEH` | `337YLN` | LV → LV | — | cabotage 4 (2027-01-03), over the limit of three in seven days |
 | `…0026` | `963APY` | `060TP` | EE → FI | — | international trip |
 | `…0027` | `963APY` | `060TP` | FI → FI | `3` | cabotage in another country, with dangerous goods |
 | `…0028` | `587AXF` | `055YHY` (EE), `060TP` (LV) | EE → DE | — | two trailers, containers four containers |
