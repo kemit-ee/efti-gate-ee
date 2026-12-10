@@ -362,7 +362,10 @@ The UI API client (`code/ui/src/api/api.ts`) uses `/admin/v1/` as the default pr
 - **Gates, platforms and authorities are not seeded anywhere** — not by Liquibase (no tables exist) and
   not by a sync step. They are the committed YAML files under `registry/`, which the `registry` image
   serves as generated JSON: `registry/gates/{EU-EE,EU-MOCK}.yml` (plus `sim-lt01.yml`, the external Lithuanian test gate: it is `ONLINE`, so
-  a stack built from this repo includes it in the cross-gate search fan-out to `efti-sim.insoft.lt`),
+  a stack built from this repo includes it in the cross-gate search fan-out to `efti-sim.insoft.lt`; and `EU-AT1.yml`, the Austrian
+  (ASFINAG) test gate at `edelivery-gates-int.efti.asfinag.at`, also `ONLINE`: its `eDeliveryCert` is a GoDaddy DV certificate valid until
+  2027-05-16, after which the converter (and CI) fail until it is replaced; `tlsCert` is the ISRG Root X2 root; Austria asks that the
+  GoDaddy certificate-lookup (OCSP/CRL/AIA, hosted in the USA) be allowed through any egress firewall),
   `registry/platforms/{mock,mock-edelivery}.yml` (`mock` → `http://ruuter:8086/mock-platform`, headers
   `X-Api-Key: mock-secret-key`, `apiKey: mock-secret-key`), and 10 `registry/authorities/auth-*.yml`
   fixtures used by `tests/authority/*` and `tests/admin/consignment-summary.http`, plus the real authorities `auth-ppa` (Politsei- ja Piirivalveamet, 70008747), `auth-kliimaministeerium` (Kliimaministeerium, 70001231) and `auth-transpordiamet` (Transpordiamet, 70001490), all with subsets EU01..EU07. An image built from
