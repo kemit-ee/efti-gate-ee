@@ -488,15 +488,17 @@ class EDeliveryRoutesTest {
     every { messageGenerator.responseMessage(any()) } returns "<response/>"
     every { mockHandler.invoke(any()) } returns "<answer/>"
     every { messageHandlers.rootTags } returns mapOf("data" to mockHandler)
-    val sent = slot<UserMessageParams>()
-    every { eDeliveryClient.send(any(), capture(sent), any()) } returns ""
+    every { eDeliveryClient.send(any(), any(), any()) } returns ""
 
     routes.msh(exchange)
 
     verify { exchange.send(OK, "<response/>", soap) }
-    verify(timeout = 5000) { eDeliveryClient.send(any(), any(), "<answer/>") }
-    expect(sent.captured.conversationId).toEqual(conversation)
-    expect(sent.captured.requestKey.requestId).toEqual(java.util.UUID.nameUUIDFromBytes(conversation.toByteArray()))
+    verify(timeout = 5000) {
+      eDeliveryClient.send(any(), match {
+        it.conversationId == conversation &&
+          it.requestKey.requestId == java.util.UUID.nameUUIDFromBytes(conversation.toByteArray())
+      }, "<answer/>")
+    }
   }
 
   @Test fun `a blank or oversize ConversationId is answered with an InvalidHeader fault`() {
