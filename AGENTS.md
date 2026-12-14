@@ -359,6 +359,9 @@ The UI API client (`code/ui/src/api/api.ts`) uses `/admin/v1/` as the default pr
 
 - Users: Super Admin (60001019906) — still a Liquibase `context:dev` changeset (ADR-011 §9 keeps users on the API).
 - `20261112-superadmin-mary-ann.sql` (no context, so every environment, production included) adds the super administrator MARY ÄNN,O’CONNEŽ-ŠUSLIK, personal code 60001019906. Where the dev seed "Super Admin" already holds that code the changeset reuses its id (a rename, never two active ids for one code); elsewhere it generates an id. The name is written with `U&'…'` escapes so it does not depend on the file encoding. A user that has once been deactivated cannot be reactivated (`protect_registry_append`), so removing this account is final for its id. `20261113-remove-superadmin-mary-ann.sql` (`context:!dev`, separate PR, merge only after the add PR) deactivates it outside dev; it skips dev because the E2E suite signs in as 60001019906.
+- Test consignments `…0015`–`…0029` (`20261214-load-test-consignments-3.sql`, `context:dev,prelive`; gate `EU-EE`,
+  platform `mock`) are loaded in local development/CI, dev, test and prelive. Road rows turn `INACTIVE` from
+  2027-01-10 (expiry job). Details: `docs/test-cases/data/README.md`.
 - **Gates, platforms and authorities are not seeded anywhere** — not by Liquibase (no tables exist) and
   not by a sync step. They are the committed YAML files under `registry/`, which the `registry` image
   serves as generated JSON: `registry/gates/{EU-EE,EU-MOCK}.yml` (plus `sim-lt01.yml`, the external Lithuanian test gate: it is `ONLINE`, so
