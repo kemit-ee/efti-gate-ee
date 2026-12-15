@@ -126,3 +126,5 @@ applied changeset in place (Liquibase checksum): add a further changeset (a new 
   cases only read the denormalised columns.
 - Registry authorities used by the cases (`EE/GOV/70000093/ants` with `EU01,EU02`, `…70000099/testSubsystem`
   with `EU01`) are dev fixtures in `registry/authorities/`; confirm they exist in the target registry.
+
+The platform data behind rows `…0015`–`…0029` (what the detail view and the X-Road `dataset` call return) is generated from the same `CASES_3` by `scripts/generate-rich-mock-dataset.py`; after changing a case run `python3 scripts/sync-mock-datasets.py`.

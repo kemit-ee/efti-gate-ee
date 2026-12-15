@@ -25,6 +25,36 @@ select_dataset:
       next: respond_0012
     - condition: ${incoming.params.pathParams?.[0] == '550e8400-e29b-41d4-a716-446655440013'}
       next: respond_0013
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000015'}
+      next: respond_0015
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000016'}
+      next: respond_0016
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000017'}
+      next: respond_0017
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000018'}
+      next: respond_0018
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000019'}
+      next: respond_0019
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000020'}
+      next: respond_0020
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000021'}
+      next: respond_0021
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000022'}
+      next: respond_0022
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000023'}
+      next: respond_0023
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000024'}
+      next: respond_0024
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000025'}
+      next: respond_0025
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000026'}
+      next: respond_0026
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000027'}
+      next: respond_0027
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000028'}
+      next: respond_0028
+    - condition: ${incoming.params.pathParams?.[0] == '11111111-0000-4000-8000-000000000029'}
+      next: respond_0029
   next: respond
 
 respond_0002:
@@ -1283,6 +1313,2312 @@ respond_0013:
       </TransportLogisticsPackage>
       <NatureIdentificationTransportCargo>
         <Identification languageID="et">Bensiin (UN 1203) terasvaatides</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0015:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">18500</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">18100</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>35</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0015: 888UUU EE -&gt; LT</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0015</ID>
+        <Name>EE Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0015</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-LT-0015</ID>
+        <Name>LT Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0015</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LT-44001</PostcodeCode>
+          <StreetName>Savanorių pr. 200</StreetName>
+          <CityName>Kaunas</CityName>
+          <CountryID>LT</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0015</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261231</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">35</GoodsUnitQuantity>
+        <ApplicableTransportDangerousGoods>
+          <UNDGIdentificationCode>1965</UNDGIdentificationCode>
+          <TechnicalName languageID="eng">HYDROCARBON GAS MIXTURE, LIQUEFIED, N.O.S.</TechnicalName>
+          <GrossWeightMeasure unitCode="KGM">18500</GrossWeightMeasure>
+          <HazardClassificationID>2.1</HazardClassificationID>
+          <ProperShippingName languageID="eng">HYDROCARBON GAS MIXTURE, LIQUEFIED, N.O.S.</ProperShippingName>
+          <TunnelRestrictionCode>B/D</TunnelRestrictionCode>
+          <LabelTypeCode>2.1</LabelTypeCode>
+          <SpecifiedLogisticsPackage>
+            <ItemQuantity>35</ItemQuantity>
+            <TypeCode>PX</TypeCode>
+            <Type languageID="et">Kaubaalus</Type>
+          </SpecifiedLogisticsPackage>
+        </ApplicableTransportDangerousGoods>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">735DF</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0015</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612310600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Kaunas ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LT-44001</PostcodeCode>
+              <StreetName>Savanorių pr. 200</StreetName>
+              <CityName>Kaunas</CityName>
+              <CountryID>LT</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">888UUU</ID>
+          <Name>Mock truck 888UUU</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>735DF</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>35</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Ohtlik kaup (UN 1965): HYDROCARBON GAS MIXTURE, LIQUEFIED, N.O.S.</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0016:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">19200</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">18800</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>36</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0016: 963APY EE -&gt; FI</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0016</ID>
+        <Name>EE Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0016</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-FI-0016</ID>
+        <Name>FI Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0016</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>00100</PostcodeCode>
+          <StreetName>Mannerheimintie 5</StreetName>
+          <CityName>Helsinki</CityName>
+          <CountryID>FI</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0016</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261231</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">36</GoodsUnitQuantity>
+        <ApplicableTransportDangerousGoods>
+          <UNDGIdentificationCode>2810</UNDGIdentificationCode>
+          <TechnicalName languageID="eng">TOXIC LIQUID, ORGANIC, N.O.S.</TechnicalName>
+          <PackagingDangerLevelCode>II</PackagingDangerLevelCode>
+          <GrossWeightMeasure unitCode="KGM">19200</GrossWeightMeasure>
+          <HazardClassificationID>6.1</HazardClassificationID>
+          <ProperShippingName languageID="eng">TOXIC LIQUID, ORGANIC, N.O.S.</ProperShippingName>
+          <TunnelRestrictionCode>D/E</TunnelRestrictionCode>
+          <LabelTypeCode>6.1</LabelTypeCode>
+          <SpecifiedLogisticsPackage>
+            <ItemQuantity>36</ItemQuantity>
+            <TypeCode>PX</TypeCode>
+            <Type languageID="et">Kaubaalus</Type>
+          </SpecifiedLogisticsPackage>
+        </ApplicableTransportDangerousGoods>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">060TP</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0016</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612310600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Helsinki ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>00100</PostcodeCode>
+              <StreetName>Mannerheimintie 5</StreetName>
+              <CityName>Helsinki</CityName>
+              <CountryID>FI</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">963APY</ID>
+          <Name>Mock truck 963APY</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>060TP</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>36</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Ohtlik kaup (UN 2810): TOXIC LIQUID, ORGANIC, N.O.S.</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0017:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">19900</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">19500</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>37</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0017: 244AEH LT -&gt; EE</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-LT-0017</ID>
+        <Name>LT Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0017</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LT-44001</PostcodeCode>
+          <StreetName>Savanorių pr. 200</StreetName>
+          <CityName>Kaunas</CityName>
+          <CountryID>LT</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0017</ID>
+        <Name>EE Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0017</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0017</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">37</GoodsUnitQuantity>
+        <ApplicableTransportDangerousGoods>
+          <UNDGIdentificationCode>3082</UNDGIdentificationCode>
+          <TechnicalName languageID="eng">ENVIRONMENTALLY HAZARDOUS SUBSTANCE, LIQUID, N.O.S.</TechnicalName>
+          <PackagingDangerLevelCode>III</PackagingDangerLevelCode>
+          <GrossWeightMeasure unitCode="KGM">19900</GrossWeightMeasure>
+          <HazardClassificationID>9</HazardClassificationID>
+          <ProperShippingName languageID="eng">ENVIRONMENTALLY HAZARDOUS SUBSTANCE, LIQUID, N.O.S.</ProperShippingName>
+          <LabelTypeCode>9</LabelTypeCode>
+          <SpecifiedLogisticsPackage>
+            <ItemQuantity>37</ItemQuantity>
+            <TypeCode>PX</TypeCode>
+            <Type languageID="et">Kaubaalus</Type>
+          </SpecifiedLogisticsPackage>
+        </ApplicableTransportDangerousGoods>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">793YKT</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0017</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202701010600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Kaunas ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LT-44001</PostcodeCode>
+              <StreetName>Savanorių pr. 200</StreetName>
+              <CityName>Kaunas</CityName>
+              <CountryID>LT</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270102</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">244AEH</ID>
+          <Name>Mock truck 244AEH</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>793YKT</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>37</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Ohtlik kaup (UN 3082): ENVIRONMENTALLY HAZARDOUS SUBSTANCE, LIQUID, N.O.S.</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0018:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">20600</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">20200</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>38</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0018: 031AVH EE -&gt; UA</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0018</ID>
+        <Name>EE Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0018</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-UA-0018</ID>
+        <Name>UA Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0018</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>79000</PostcodeCode>
+          <StreetName>Shevchenka 10</StreetName>
+          <CityName>Lviv</CityName>
+          <CountryID>UA</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0018</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261229</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">38</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">300DK</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0018</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612290600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20261231</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Lviv ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>79000</PostcodeCode>
+              <StreetName>Shevchenka 10</StreetName>
+              <CityName>Lviv</CityName>
+              <CountryID>UA</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">031AVH</ID>
+          <Name>Mock truck 031AVH</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>300DK</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>38</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0019:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">21300</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">20900</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>39</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0019: 587AXF TR -&gt; EE</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-TR-0019</ID>
+        <Name>TR Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0019</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>34000</PostcodeCode>
+          <StreetName>Atatürk Cd. 12</StreetName>
+          <CityName>Istanbul</CityName>
+          <CountryID>TR</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0019</ID>
+        <Name>EE Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0019</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0019</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261227</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">39</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">055YHY</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0019</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612270600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Istanbul ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>34000</PostcodeCode>
+              <StreetName>Atatürk Cd. 12</StreetName>
+              <CityName>Istanbul</CityName>
+              <CountryID>TR</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270102</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">587AXF</ID>
+          <Name>Mock truck 587AXF</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>055YHY</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>39</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0020:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">22000</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">21600</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>40</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0020: 587AXF GB -&gt; EE</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-GB-0020</ID>
+        <Name>GB Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0020</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>NW1 6XE</PostcodeCode>
+          <StreetName>Baker Street 221</StreetName>
+          <CityName>London</CityName>
+          <CountryID>GB</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0020</ID>
+        <Name>EE Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0020</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0020</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20270102</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">40</GoodsUnitQuantity>
+        <ApplicableTransportDangerousGoods>
+          <UNDGIdentificationCode>1203</UNDGIdentificationCode>
+          <TechnicalName languageID="eng">PETROL</TechnicalName>
+          <PackagingDangerLevelCode>II</PackagingDangerLevelCode>
+          <GrossWeightMeasure unitCode="KGM">22000</GrossWeightMeasure>
+          <HazardClassificationID>3</HazardClassificationID>
+          <ProperShippingName languageID="eng">PETROL</ProperShippingName>
+          <TunnelRestrictionCode>D/E</TunnelRestrictionCode>
+          <LabelTypeCode>3</LabelTypeCode>
+          <SpecifiedLogisticsPackage>
+            <ItemQuantity>40</ItemQuantity>
+            <TypeCode>PX</TypeCode>
+            <Type languageID="et">Kaubaalus</Type>
+          </SpecifiedLogisticsPackage>
+        </ApplicableTransportDangerousGoods>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">611YHZ</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0020</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202701020600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>London ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>NW1 6XE</PostcodeCode>
+              <StreetName>Baker Street 221</StreetName>
+              <CityName>London</CityName>
+              <CountryID>GB</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270103</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">587AXF</ID>
+          <Name>Mock truck 587AXF</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>611YHZ</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>40</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Ohtlik kaup (UN 1203): PETROL</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0021:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">22700</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">22300</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>41</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0021: 244AEH EE -&gt; LV</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0021</ID>
+        <Name>EE Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0021</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0021</ID>
+        <Name>LV Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0021</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0021</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261227</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">41</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">337YLN</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0021</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612270600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20261228</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">244AEH</ID>
+          <Name>Mock truck 244AEH</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>337YLN</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>41</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0022:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">23400</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">23000</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>42</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0022: 244AEH LV -&gt; LV</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0022</ID>
+        <Name>LV Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0022</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0022</ID>
+        <Name>LV Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0022</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0022</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261229</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">42</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">337YLN</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0022</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612290600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20261229</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">244AEH</ID>
+          <Name>Mock truck 244AEH</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>337YLN</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>42</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0023:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">24100</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">23700</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>43</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0023: 244AEH LV -&gt; LV</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0023</ID>
+        <Name>LV Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0023</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0023</ID>
+        <Name>LV Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0023</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0023</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261230</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">43</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">337YLN</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0023</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612300600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20261230</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">244AEH</ID>
+          <Name>Mock truck 244AEH</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>337YLN</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>43</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0024:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">24800</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">24400</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>44</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0024: 244AEH LV -&gt; LV</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0024</ID>
+        <Name>LV Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0024</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0024</ID>
+        <Name>LV Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0024</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0024</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">44</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">337YLN</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0024</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202701010600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">244AEH</ID>
+          <Name>Mock truck 244AEH</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>337YLN</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>44</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0025:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">25500</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">25100</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>45</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0025: 244AEH LV -&gt; LV</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0025</ID>
+        <Name>LV Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0025</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0025</ID>
+        <Name>LV Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0025</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0025</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20270103</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">45</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">337YLN</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0025</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202701030600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270103</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">244AEH</ID>
+          <Name>Mock truck 244AEH</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>337YLN</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>45</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0026:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">26200</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">25800</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>46</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0026: 963APY EE -&gt; FI</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0026</ID>
+        <Name>EE Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0026</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-FI-0026</ID>
+        <Name>FI Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0026</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>00100</PostcodeCode>
+          <StreetName>Mannerheimintie 5</StreetName>
+          <CityName>Helsinki</CityName>
+          <CountryID>FI</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0026</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20261229</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">46</GoodsUnitQuantity>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">060TP</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0026</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202612290600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20261230</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Helsinki ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>00100</PostcodeCode>
+              <StreetName>Mannerheimintie 5</StreetName>
+              <CityName>Helsinki</CityName>
+              <CountryID>FI</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">963APY</ID>
+          <Name>Mock truck 963APY</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>060TP</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>46</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0027:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">26900</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">26500</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>47</PackageQuantity>
+      <TransportEquipmentQuantity>1</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0027: 963APY FI -&gt; FI</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-FI-0027</ID>
+        <Name>FI Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0027</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>00100</PostcodeCode>
+          <StreetName>Mannerheimintie 5</StreetName>
+          <CityName>Helsinki</CityName>
+          <CountryID>FI</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-FI-0027</ID>
+        <Name>FI Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0027</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>00100</PostcodeCode>
+          <StreetName>Mannerheimintie 5</StreetName>
+          <CityName>Helsinki</CityName>
+          <CountryID>FI</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0027</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">47</GoodsUnitQuantity>
+        <ApplicableTransportDangerousGoods>
+          <UNDGIdentificationCode>1203</UNDGIdentificationCode>
+          <TechnicalName languageID="eng">PETROL</TechnicalName>
+          <PackagingDangerLevelCode>II</PackagingDangerLevelCode>
+          <GrossWeightMeasure unitCode="KGM">26900</GrossWeightMeasure>
+          <HazardClassificationID>3</HazardClassificationID>
+          <ProperShippingName languageID="eng">PETROL</ProperShippingName>
+          <TunnelRestrictionCode>D/E</TunnelRestrictionCode>
+          <LabelTypeCode>3</LabelTypeCode>
+          <SpecifiedLogisticsPackage>
+            <ItemQuantity>47</ItemQuantity>
+            <TypeCode>PX</TypeCode>
+            <Type languageID="et">Kaubaalus</Type>
+          </SpecifiedLogisticsPackage>
+        </ApplicableTransportDangerousGoods>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">060TP</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0027</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202701010600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Helsinki ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>00100</PostcodeCode>
+              <StreetName>Mannerheimintie 5</StreetName>
+              <CityName>Helsinki</CityName>
+              <CountryID>FI</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Helsinki ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>00100</PostcodeCode>
+              <StreetName>Mannerheimintie 5</StreetName>
+              <CityName>Helsinki</CityName>
+              <CountryID>FI</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">963APY</ID>
+          <Name>Mock truck 963APY</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>060TP</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>47</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Ohtlik kaup (UN 1203): PETROL</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0028:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">27600</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">27200</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>48</PackageQuantity>
+      <TransportEquipmentQuantity>6</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0028: 587AXF EE -&gt; DE</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-EE-0028</ID>
+        <Name>EE Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0028</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-DE-0028</ID>
+        <Name>DE Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0028</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>20457</PostcodeCode>
+          <StreetName>Hafenstrasse 12</StreetName>
+          <CityName>Hamburg</CityName>
+          <CountryID>DE</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0028</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20270101</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">48</GoodsUnitQuantity>
+        <AssociatedReferencedLogisticsTransportEquipment>
+          <ID schemeAgencyID="12">OOLU1234504</ID>
+        </AssociatedReferencedLogisticsTransportEquipment>
+      </IncludedSupplyChainConsignmentItem>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">48</GoodsUnitQuantity>
+        <AssociatedReferencedLogisticsTransportEquipment>
+          <ID schemeAgencyID="12">COSU2345614</ID>
+        </AssociatedReferencedLogisticsTransportEquipment>
+      </IncludedSupplyChainConsignmentItem>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">48</GoodsUnitQuantity>
+        <AssociatedReferencedLogisticsTransportEquipment>
+          <ID schemeAgencyID="12">MSKU3456725</ID>
+        </AssociatedReferencedLogisticsTransportEquipment>
+      </IncludedSupplyChainConsignmentItem>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">48</GoodsUnitQuantity>
+        <AssociatedReferencedLogisticsTransportEquipment>
+          <ID schemeAgencyID="12">TGHU4567833</ID>
+        </AssociatedReferencedLogisticsTransportEquipment>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">055YHY</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <CarriedAssociatedTransportEquipment>
+          <ID schemeAgencyID="12">OOLU1234504</ID>
+          <CategoryCode>CN</CategoryCode>
+          <SequenceNumeric>1</SequenceNumeric>
+          <AffixedLogisticsSeal>
+            <ID>MOCK-SEAL-4504</ID>
+          </AffixedLogisticsSeal>
+        </CarriedAssociatedTransportEquipment>
+        <CarriedAssociatedTransportEquipment>
+          <ID schemeAgencyID="12">MSKU3456725</ID>
+          <CategoryCode>CN</CategoryCode>
+          <SequenceNumeric>2</SequenceNumeric>
+          <AffixedLogisticsSeal>
+            <ID>MOCK-SEAL-6725</ID>
+          </AffixedLogisticsSeal>
+        </CarriedAssociatedTransportEquipment>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">060TP</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>2</SequenceNumeric>
+        <CarriedAssociatedTransportEquipment>
+          <ID schemeAgencyID="12">COSU2345614</ID>
+          <CategoryCode>CN</CategoryCode>
+          <SequenceNumeric>1</SequenceNumeric>
+          <AffixedLogisticsSeal>
+            <ID>MOCK-SEAL-5614</ID>
+          </AffixedLogisticsSeal>
+        </CarriedAssociatedTransportEquipment>
+        <CarriedAssociatedTransportEquipment>
+          <ID schemeAgencyID="12">TGHU4567833</ID>
+          <CategoryCode>CN</CategoryCode>
+          <SequenceNumeric>2</SequenceNumeric>
+          <AffixedLogisticsSeal>
+            <ID>MOCK-SEAL-7833</ID>
+          </AffixedLogisticsSeal>
+        </CarriedAssociatedTransportEquipment>
+        <RegistrationTradeCountry>
+          <ID>LV</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0028</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202701010600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Tallinn ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>11415</PostcodeCode>
+              <StreetName>Peterburi tee 10</StreetName>
+              <CityName>Tallinn</CityName>
+              <CountryID>EE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270104</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Hamburg ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>20457</PostcodeCode>
+              <StreetName>Hafenstrasse 12</StreetName>
+              <CityName>Hamburg</CityName>
+              <CountryID>DE</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">587AXF</ID>
+          <Name>Mock truck 587AXF</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>055YHY</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+          <OperationalAttachedTransportEquipment>
+            <ID>060TP</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>48</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
+      </NatureIdentificationTransportCargo>
+    </rsm:SpecifiedSupplyChainConsignment>
+  headers:
+    Content-Type: "text/xml"
+  wrapper: false
+  status: 200
+  next: end
+
+respond_0029:
+  return: |
+    <rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+      <GrossWeightMeasure unitCode="KGM">28300</GrossWeightMeasure>
+      <NetWeightMeasure unitCode="KGM">27900</NetWeightMeasure>
+      <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+      <PackageQuantity>49</PackageQuantity>
+      <TransportEquipmentQuantity>6</TransportEquipmentQuantity>
+      <Information>Testsaadetis 0029: 963APY LV -&gt; NL</Information>
+      <ConsignorTradeParty>
+        <ID schemeAgencyID="87">MOCK-LV-0029</ID>
+        <Name>LV Mock Supplier</Name>
+        <DefinedTradeContact>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5551 0029</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1050</PostcodeCode>
+          <StreetName>Brīvības iela 40</StreetName>
+          <CityName>Riga</CityName>
+          <CountryID>LV</CountryID>
+        </PostalTradeAddress>
+      </ConsignorTradeParty>
+      <ConsigneeTradeParty>
+        <ID schemeAgencyID="87">MOCK-NL-0029</ID>
+        <Name>NL Mock Distribution Centre</Name>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5552 0029</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>3011</PostcodeCode>
+          <StreetName>Maasboulevard 3</StreetName>
+          <CityName>Rotterdam</CityName>
+          <CountryID>NL</CountryID>
+        </PostalTradeAddress>
+      </ConsigneeTradeParty>
+      <CarrierTradeParty>
+        <ID schemeAgencyID="12">MOCK-EE-3000</ID>
+        <Name>Mock Road Carrier</Name>
+        <RoleCode>EV</RoleCode>
+        <DefinedTradeContact>
+          <PersonName>Mari Mock</PersonName>
+          <TelephoneUniversalCommunication>
+            <CompleteNumber>+372 5550 3000</CompleteNumber>
+          </TelephoneUniversalCommunication>
+        </DefinedTradeContact>
+        <PostalTradeAddress>
+          <PostcodeCode>11415</PostcodeCode>
+          <StreetName>Peterburi tee 10</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+        </PostalTradeAddress>
+      </CarrierTradeParty>
+      <TransportContractReferencedDocument>
+        <TypeCode>730</TypeCode>
+        <ID>MOCK-CMR-0029</ID>
+        <FormattedIssueDateTime>
+          <udt:DateTimeString format="102">20270102</udt:DateTimeString>
+        </FormattedIssueDateTime>
+      </TransportContractReferencedDocument>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">49</GoodsUnitQuantity>
+        <AssociatedReferencedLogisticsTransportEquipment>
+          <ID schemeAgencyID="12">CMAU5678947</ID>
+        </AssociatedReferencedLogisticsTransportEquipment>
+      </IncludedSupplyChainConsignmentItem>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">49</GoodsUnitQuantity>
+        <AssociatedReferencedLogisticsTransportEquipment>
+          <ID schemeAgencyID="12">HLCU6789050</ID>
+        </AssociatedReferencedLogisticsTransportEquipment>
+      </IncludedSupplyChainConsignmentItem>
+      <IncludedSupplyChainConsignmentItem>
+        <GrossVolumeMeasure unitCode="MTQ">33.0</GrossVolumeMeasure>
+        <GoodsUnitQuantity unitCode="C62">49</GoodsUnitQuantity>
+        <AssociatedReferencedLogisticsTransportEquipment>
+          <ID schemeAgencyID="12">MAEU7890161</ID>
+        </AssociatedReferencedLogisticsTransportEquipment>
+      </IncludedSupplyChainConsignmentItem>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">735DF</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>1</SequenceNumeric>
+        <CarriedAssociatedTransportEquipment>
+          <ID schemeAgencyID="12">CMAU5678947</ID>
+          <CategoryCode>CN</CategoryCode>
+          <SequenceNumeric>1</SequenceNumeric>
+          <AffixedLogisticsSeal>
+            <ID>MOCK-SEAL-8947</ID>
+          </AffixedLogisticsSeal>
+        </CarriedAssociatedTransportEquipment>
+        <RegistrationTradeCountry>
+          <ID>EE</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">300DK</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>2</SequenceNumeric>
+        <CarriedAssociatedTransportEquipment>
+          <ID schemeAgencyID="12">HLCU6789050</ID>
+          <CategoryCode>CN</CategoryCode>
+          <SequenceNumeric>1</SequenceNumeric>
+          <AffixedLogisticsSeal>
+            <ID>MOCK-SEAL-9050</ID>
+          </AffixedLogisticsSeal>
+        </CarriedAssociatedTransportEquipment>
+        <RegistrationTradeCountry>
+          <ID>LT</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <UtilizedLogisticsTransportEquipment>
+        <ID schemeAgencyID="12">337YLN</ID>
+        <CategoryCode>TE</CategoryCode>
+        <SequenceNumeric>3</SequenceNumeric>
+        <CarriedAssociatedTransportEquipment>
+          <ID schemeAgencyID="12">MAEU7890161</ID>
+          <CategoryCode>CN</CategoryCode>
+          <SequenceNumeric>1</SequenceNumeric>
+          <AffixedLogisticsSeal>
+            <ID>MOCK-SEAL-0161</ID>
+          </AffixedLogisticsSeal>
+        </CarriedAssociatedTransportEquipment>
+        <RegistrationTradeCountry>
+          <ID>PL</ID>
+        </RegistrationTradeCountry>
+      </UtilizedLogisticsTransportEquipment>
+      <MainCarriageLogisticsTransportMovement>
+        <ModeCode>3</ModeCode>
+        <ID>MOCK-TRIP-0029</ID>
+        <SequenceNumeric>1</SequenceNumeric>
+        <MasterResponsibleTransportPerson>
+          <GivenName>Mati</GivenName>
+          <FamilyName>Mock</FamilyName>
+        </MasterResponsibleTransportPerson>
+        <LoadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="205">202701020600+0000</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Riga ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>LV-1050</PostcodeCode>
+              <StreetName>Brīvības iela 40</StreetName>
+              <CityName>Riga</CityName>
+              <CountryID>LV</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </LoadingTransportEvent>
+        <UnloadingTransportEvent>
+          <ActualOccurrenceDateTime>
+            <udt:DateTimeString format="102">20270103</udt:DateTimeString>
+          </ActualOccurrenceDateTime>
+          <OccurrenceLogisticsLocation>
+            <Name>Rotterdam ladu</Name>
+            <PostalTradeAddress>
+              <PostcodeCode>3011</PostcodeCode>
+              <StreetName>Maasboulevard 3</StreetName>
+              <CityName>Rotterdam</CityName>
+              <CountryID>NL</CountryID>
+            </PostalTradeAddress>
+          </OccurrenceLogisticsLocation>
+        </UnloadingTransportEvent>
+        <UsedLogisticsTransportMeans>
+          <TypeCode>1522</TypeCode>
+          <ID schemeAgencyID="5">963APY</ID>
+          <Name>Mock truck 963APY</Name>
+          <RegistrationTradeCountry>
+            <ID>EE</ID>
+          </RegistrationTradeCountry>
+          <OperationalAttachedTransportEquipment>
+            <ID>735DF</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+          <OperationalAttachedTransportEquipment>
+            <ID>300DK</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+          <OperationalAttachedTransportEquipment>
+            <ID>337YLN</ID>
+            <CategoryCode listAgencyID="6">TE</CategoryCode>
+          </OperationalAttachedTransportEquipment>
+        </UsedLogisticsTransportMeans>
+      </MainCarriageLogisticsTransportMovement>
+      <TransportLogisticsPackage>
+        <ItemQuantity>49</ItemQuantity>
+        <TypeCode>PX</TypeCode>
+        <Type languageID="et">Kaubaalus</Type>
+      </TransportLogisticsPackage>
+      <NatureIdentificationTransportCargo>
+        <Identification languageID="et">Üldkaup (testandmed)</Identification>
       </NatureIdentificationTransportCargo>
     </rsm:SpecifiedSupplyChainConsignment>
   headers:
