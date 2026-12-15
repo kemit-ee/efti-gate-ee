@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rsm:FTI019SearchIdentifierRequest
+  xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI019SearchIdentifierRequest:1"
+  xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34"
+  xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+
+  <rsm:ExchangedDocumentContext>
+    <MessageStandardSpecifiedDocumentContextParameter>
+      <ID>eFTI</ID>
+      <SpecifiedDocumentVersion>
+        <ID>1.0</ID>
+      </SpecifiedDocumentVersion>
+    </MessageStandardSpecifiedDocumentContextParameter>
+  </rsm:ExchangedDocumentContext>
+
+  <rsm:ExchangedDocument>
+    <ID schemeID="RFC 9562-4">226a1804-0a89-4c5e-b62e-ad5d24cbfa70</ID>
+    <TypeCode>019</TypeCode>
+    <IssueDateTime>
+      <udt:DateTimeString format="207">202109240850+0000</udt:DateTimeString>
+    </IssueDateTime>
+    <RequestedSpecifiedQuery>
+      <ID schemeID="RFC 9562-4">89f483b4-6a84-4251-a9a4-2a5690582afe</ID>
+    </RequestedSpecifiedQuery>
+    <RequesterTradeParty>
+      <PostalTradeAddress>
+        <CountryID>DE</CountryID>
+      </PostalTradeAddress>
+    </RequesterTradeParty>
+  </rsm:ExchangedDocument>
+
+  <rsm:EFTIIDInformation>
+    <ParameterSearchCriteria>
+      <MainCarriageTransportMeansIDParameterScope>
+        <SubtypeCode>EQ</SubtypeCode>
+        <ID>031AVH</ID>
+      </MainCarriageTransportMeansIDParameterScope>
+    </ParameterSearchCriteria>
+  </rsm:EFTIIDInformation>
+
+</rsm:FTI019SearchIdentifierRequest>

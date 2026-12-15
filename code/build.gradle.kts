@@ -55,6 +55,16 @@ subprojects {
     }
   }
 
+  if (project.name == "edelivery") {
+    tasks.register<JavaExec>("as4Message") {
+      group = "verification"
+      description = "Builds a signed, encrypted AS4 request from OWN_GATE_ID/KEYSTORE_*/RECEIVER_*/PAYLOAD_FILE (manual interop testing)"
+      classpath = sourceSets["test"].runtimeClasspath
+      mainClass.set("edelivery.tools.As4MessageToolKt")
+      workingDir = System.getenv("INIT_CWD")?.let { file(it) } ?: rootDir
+    }
+  }
+
   tasks.test {
     workingDir(projectDir)
     useJUnitPlatform()
