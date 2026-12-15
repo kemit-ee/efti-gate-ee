@@ -3,6 +3,7 @@
 from pathlib import Path
 import base64
 import copy
+import importlib.util
 import re
 import sys
 import xml.etree.ElementTree as ET
@@ -772,9 +773,161 @@ def generate_scenario(number):
     return ET.tostring(root, encoding="unicode") + "\n"
 
 
+def _load_cases():
+    spec = importlib.util.spec_from_file_location("test_data", ROOT / "docs/test-cases/data/generate.py")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module.CASES_3
+
+
+PLACES = {
+    "EE": ("Tallinn", "Peterburi tee 10", "11415"), "LT": ("Kaunas", "Savanorių pr. 200", "LT-44001"),
+    "LV": ("Riga", "Brīvības iela 40", "LV-1050"), "FI": ("Helsinki", "Mannerheimintie 5", "00100"),
+    "UA": ("Lviv", "Shevchenka 10", "79000"), "TR": ("Istanbul", "Atatürk Cd. 12", "34000"),
+    "GB": ("London", "Baker Street 221", "NW1 6XE"), "DE": ("Hamburg", "Hafenstrasse 12", "20457"),
+    "NL": ("Rotterdam", "Maasboulevard 3", "3011"), "PL": ("Warsaw", "Marszałkowska 10", "00-001"),
+}
+HAZARDS = {
+    "2": {"un": "1965", "name": "HYDROCARBON GAS MIXTURE, LIQUEFIED, N.O.S.", "group": None, "class": "2.1", "label": "2.1", "tunnel": "B/D"},
+    "3": {"un": "1203", "name": "PETROL", "group": "II", "class": "3", "label": "3", "tunnel": "D/E"},
+    "6": {"un": "2810", "name": "TOXIC LIQUID, ORGANIC, N.O.S.", "group": "II", "class": "6.1", "label": "6.1", "tunnel": "D/E"},
+    "9": {"un": "3082", "name": "ENVIRONMENTALLY HAZARDOUS SUBSTANCE, LIQUID, N.O.S.", "group": "III", "class": "9", "label": "9", "tunnel": None},
+}
+
+
+def generate_case(dataset_id):
+    """The platform dataset behind one row of docs/test-cases/data/generate.py CASES_3: the row's truck, trailers
+    (with their registration countries), containers, loading and unloading country and dates, and dangerous goods."""
+    k = CASES[dataset_id]
+    number = dataset_id[-4:]
+    ram, udt = PREFIXES["ram"], PREFIXES["udt"]
+    ET.register_namespace("rsm", PREFIXES["rsm"])
+    ET.register_namespace("", ram)
+    ET.register_namespace("udt", udt)
+    root = ET.Element("{" + PREFIXES["rsm"] + "}SpecifiedSupplyChainConsignment")
+    trailers, containers = k.get("used", []), k.get("carried", [])
+    load_country, unload_country = k["loading"][1], k["unloading"][1]
+    hazard = HAZARDS.get(k["dangerous"])
+    weight = str(8000 + 700 * int(number[-2:]))
+    volume = "33.0"
+    packages = str(20 + int(number[-2:]))
+
+    def add(parent, name, text=None, **attrs):
+        node = ET.SubElement(parent, "{" + ram + "}" + name, attrs)
+        node.text = text
+        return node
+
+    def date(parent, name, text, fmt):
+        ET.SubElement(add(parent, name), "{" + udt + "}DateTimeString", {"format": fmt}).text = text
+
+    def address(parent, country):
+        town, road, postcode = PLACES[country]
+        node = add(parent, "PostalTradeAddress")
+        add(node, "PostcodeCode", postcode)
+        add(node, "StreetName", road)
+        add(node, "CityName", town)
+        add(node, "CountryID", country)
+
+    def party(name, title, code, country, phone):
+        node = add(root, name)
+        add(node, "ID", code, schemeAgencyID="87" if name != "CarrierTradeParty" else "12")
+        add(node, "Name", title)
+        if name == "CarrierTradeParty":
+            add(node, "RoleCode", "EV")
+        contact = add(node, "DefinedTradeContact")
+        if name != "ConsignorTradeParty":
+            add(contact, "PersonName", "Mari Mock")
+        add(add(contact, "TelephoneUniversalCommunication"), "CompleteNumber", phone)
+        address(node, country)
+
+    def event(parent, name, country, day, fmt, suffix):
+        node = add(parent, name)
+        date(node, "ActualOccurrenceDateTime", day + suffix, fmt)
+        location = add(node, "OccurrenceLogisticsLocation")
+        add(location, "Name", PLACES[country][0] + " ladu")
+        address(location, country)
+
+    add(root, "GrossWeightMeasure", weight, unitCode="KGM")
+    add(root, "NetWeightMeasure", str(int(weight) - 400), unitCode="KGM")
+    add(root, "GrossVolumeMeasure", volume, unitCode="MTQ")
+    add(root, "PackageQuantity", packages)
+    add(root, "TransportEquipmentQuantity", str(len(trailers) + len(containers)))
+    add(root, "Information", "Testsaadetis " + number + ": " + k["plate"] + " " + load_country + " -> " + unload_country)
+    party("ConsignorTradeParty", load_country + " Mock Supplier", "MOCK-" + load_country + "-" + number, load_country, "+372 5551 " + number)
+    party("ConsigneeTradeParty", unload_country + " Mock Distribution Centre", "MOCK-" + unload_country + "-" + number, unload_country, "+372 5552 " + number)
+    party("CarrierTradeParty", "Mock Road Carrier", "MOCK-EE-3000", "EE", "+372 5550 3000")
+    document = add(root, "TransportContractReferencedDocument")
+    add(document, "TypeCode", "730")
+    add(document, "ID", "MOCK-CMR-" + number)
+    date(document, "FormattedIssueDateTime", k["accept"][0], "102")
+    for position, container_id in enumerate(containers or [None]):
+        item = add(root, "IncludedSupplyChainConsignmentItem")
+        add(item, "GrossVolumeMeasure", volume, unitCode="MTQ")
+        add(item, "GoodsUnitQuantity", packages, unitCode="C62")
+        if hazard and position == 0:
+            node = add(item, "ApplicableTransportDangerousGoods")
+            add(node, "UNDGIdentificationCode", hazard["un"])
+            add(node, "TechnicalName", hazard["name"], languageID="eng")
+            if hazard["group"]:
+                add(node, "PackagingDangerLevelCode", hazard["group"])
+            add(node, "GrossWeightMeasure", weight, unitCode="KGM")
+            add(node, "HazardClassificationID", hazard["class"])
+            add(node, "ProperShippingName", hazard["name"], languageID="eng")
+            if hazard["tunnel"]:
+                add(node, "TunnelRestrictionCode", hazard["tunnel"])
+            add(node, "LabelTypeCode", hazard["label"])
+            package = add(node, "SpecifiedLogisticsPackage")
+            add(package, "ItemQuantity", packages)
+            add(package, "TypeCode", "PX")
+            add(package, "Type", "Kaubaalus", languageID="et")
+        if container_id:
+            add(add(item, "AssociatedReferencedLogisticsTransportEquipment"), "ID", container_id, schemeAgencyID="12")
+    for index, (trailer_id, _category, trailer_country) in enumerate(trailers):
+        trailer = add(root, "UtilizedLogisticsTransportEquipment")
+        add(trailer, "ID", trailer_id, schemeAgencyID="12")
+        add(trailer, "CategoryCode", "TE")
+        add(trailer, "SequenceNumeric", str(index + 1))
+        for sequence, container_id in enumerate(containers[index::len(trailers)], 1):
+            container = add(trailer, "CarriedAssociatedTransportEquipment")
+            add(container, "ID", container_id, schemeAgencyID="12")
+            add(container, "CategoryCode", "CN")
+            add(container, "SequenceNumeric", str(sequence))
+            add(add(container, "AffixedLogisticsSeal"), "ID", "MOCK-SEAL-" + container_id[-4:])
+        add(add(trailer, "RegistrationTradeCountry"), "ID", trailer_country)
+    movement = add(root, "MainCarriageLogisticsTransportMovement")
+    add(movement, "ModeCode", k["mode"])
+    add(movement, "ID", "MOCK-TRIP-" + number)
+    add(movement, "SequenceNumeric", "1")
+    driver = add(movement, "MasterResponsibleTransportPerson")
+    add(driver, "GivenName", "Mati")
+    add(driver, "FamilyName", "Mock")
+    event(movement, "LoadingTransportEvent", load_country, k["loading"][0], "205", "0600+0000")
+    event(movement, "UnloadingTransportEvent", unload_country, k["unloading"][0], "102", "")
+    vehicle = add(movement, "UsedLogisticsTransportMeans")
+    add(vehicle, "TypeCode", "1522")
+    add(vehicle, "ID", k["plate"], schemeAgencyID="5")
+    add(vehicle, "Name", "Mock truck " + k["plate"])
+    add(add(vehicle, "RegistrationTradeCountry"), "ID", k["reg"])
+    for trailer_id, _category, _country in trailers:
+        attached = add(vehicle, "OperationalAttachedTransportEquipment")
+        add(attached, "ID", trailer_id)
+        add(attached, "CategoryCode", "TE", listAgencyID="6")
+    transport_package = add(root, "TransportLogisticsPackage")
+    add(transport_package, "ItemQuantity", packages)
+    add(transport_package, "TypeCode", "PX")
+    add(transport_package, "Type", "Kaubaalus", languageID="et")
+    goods = "Ohtlik kaup (UN " + hazard["un"] + "): " + hazard["name"] if hazard else "Üldkaup (testandmed)"
+    add(add(root, "NatureIdentificationTransportCargo"), "Identification", goods, languageID="et")
+    ET.indent(root, space="  ")
+    return ET.tostring(root, encoding="unicode") + "\n"
+
+
+CASES = _load_cases()
+
 DATASETS = {
     "550e8400-e29b-41d4-a716-446655440002": generate,
     **{s["dataset"]: (lambda n: lambda: generate_scenario(n))(n) for n, s in enumerate(SCENARIOS, 1)},
+    **{dataset_id: (lambda d: lambda: generate_case(d))(dataset_id) for dataset_id in CASES},
 }
 
 
