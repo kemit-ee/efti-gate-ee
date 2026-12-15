@@ -86,6 +86,19 @@ OWN_GATE_ID=<your id> KEYSTORE_DIR=<dir with own.p12> KEYSTORE_PASSWORD=<passwor
 Then post `message.bin` with `--data-binary @message.bin` and the printed `Content-Type`. The sender must be `ONLINE`
 in the target registry with its certificate, otherwise the answer is 500 `OTHER` (case 2.1).
 
+### Reading the answer
+
+The gate sends the answer (for an identifier search an `FTI021SearchIdentifierResponse`) as a new AS4 message to your
+registry `eDeliveryUrl`, encrypted to your certificate. If that URL is a capture service such as webhook.site, save the
+request's **raw body byte for byte** (a text copy of a binary body is corrupted) and decrypt it locally:
+
+```bash
+cd code
+KEYSTORE_DIR=<dir with own.p12> KEYSTORE_PASSWORD='<password>' OWN_GATE_ID=<your id> IN_FILE=<raw body file> INIT_CWD=$PWD ./gradlew edelivery:as4Decrypt -q
+```
+
+It prints the payload XML (and writes it to `OUT_FILE` when set). The private key stays on your machine.
+
 ## 3. What a partner can ask for
 
 Over AS4 the gate answers three request types from a peer (`EftiMessageHandlers`); each answer is a

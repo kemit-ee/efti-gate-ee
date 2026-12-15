@@ -63,6 +63,13 @@ subprojects {
       mainClass.set("edelivery.tools.As4MessageToolKt")
       workingDir = System.getenv("INIT_CWD")?.let { file(it) } ?: rootDir
     }
+    tasks.register<JavaExec>("as4Decrypt") {
+      group = "verification"
+      description = "Decrypts a captured AS4 message addressed to your gate with KEYSTORE_DIR/own.p12 (manual interop testing)"
+      classpath = sourceSets["test"].runtimeClasspath
+      mainClass.set("edelivery.tools.As4DecryptToolKt")
+      workingDir = System.getenv("INIT_CWD")?.let { file(it) } ?: rootDir
+    }
   }
 
   tasks.test {
