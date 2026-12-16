@@ -283,7 +283,9 @@ secret_detection:
   tags: ["arm64"]
   interruptible: true
   allow_failure: true
-  needs: ["backend:test"]
+  needs:
+    - job: "backend:test"
+      optional: true
   cache:
     key: gradle-$CI_COMMIT_REF_SLUG
     paths: [code/.gradle/, code/*/build/]
