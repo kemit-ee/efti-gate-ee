@@ -91,8 +91,9 @@ columns (**derived**).
 ## Loading
 
 The third set (`…0015`–`…0029`) is loaded by the migration again:
-`changelog/20261214-load-test-consignments-3.sql` (`context:dev,prelive`; local development, dev, test and
-prelive). The first two sets (`…0001`–`…0014`) are not loaded. They were a `context:dev,prelive` Liquibase
+`changelog/20261214-load-test-consignments-3.sql` (`context:dev,prelive`; local development, dev and
+prelive) and, for an environment that runs the Liquibase context `test`, by
+`changelog/20261215-load-test-consignments-3-test.sql` (`context:test`, the same rows). The first two sets (`…0001`–`…0014`) are not loaded. They were a `context:dev,prelive` Liquibase
 changeset for a short time; `changelog/20261116-deactivate-test-consignments.sql` then appended an `INACTIVE`
 row per dataset in every environment that had loaded them, so they no longer match `ACTIVE` lookups and stay
 in the history. The test cases that depend on them (cases 4.5–4.9, 6.2–6.6 and section 7 of
