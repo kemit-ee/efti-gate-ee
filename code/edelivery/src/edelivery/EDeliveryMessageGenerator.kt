@@ -257,7 +257,7 @@ class EDeliveryMessageGenerator(
   <eb:UserMessage>
     <eb:MessageInfo>
       <eb:Timestamp>${timestamp()}</eb:Timestamp>
-      <eb:MessageId>${params.requestKey.requestId}@${keyManager.partyId}</eb:MessageId>
+      <eb:MessageId>${randomUUID()}@${keyManager.partyId}</eb:MessageId>
     </eb:MessageInfo>
     <eb:PartyInfo>
       <eb:From>

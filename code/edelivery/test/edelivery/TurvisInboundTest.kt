@@ -169,9 +169,9 @@ class TurvisInboundTest {
   }
 
   @Test fun `malformed multipart never reaches Turvis`() {
-    expect { inbound().process("not multipart".toByteArray()) }.toThrow<IllegalArgumentException>()
-    expect { inbound().process("--b1\r\nX: 1\r\n\r\nonly one\r\n--b1--\r\n".toByteArray()) }.toThrow<IllegalArgumentException>()
-    expect { inbound().process("--b1\r\n\r\na\r\n--b1\r\n\r\nb\r\n--b1\r\n\r\nc\r\n--b1--\r\n".toByteArray()) }.toThrow<IllegalArgumentException>()
+    expect { inbound().process("not multipart".toByteArray()) }.toThrow<MalformedMultipartException>()
+    expect { inbound().process("--b1\r\nX: 1\r\n\r\nonly one\r\n--b1--\r\n".toByteArray()) }.toThrow<MalformedMultipartException>()
+    expect { inbound().process("--b1\r\n\r\na\r\n--b1\r\n\r\nb\r\n--b1\r\n\r\nc\r\n--b1--\r\n".toByteArray()) }.toThrow<MalformedMultipartException>()
 
     verify(exactly = 0) { client.decrypt(any(), any(), any(), any()) }
   }
@@ -179,7 +179,7 @@ class TurvisInboundTest {
   @Test fun `an attachment with another Content-ID is refused before Turvis is called`() {
     val other = "--b1\r\n\r\n<s/>\r\n--b1\r\nContent-ID: <other>\r\n\r\nAB\r\n--b1--".toByteArray()
 
-    expect { inbound().process(other) }.toThrow<IllegalArgumentException>()
+    expect { inbound().process(other) }.toThrow<MalformedMultipartException>()
 
     verify(exactly = 0) { client.decrypt(any(), any(), any(), any()) }
   }
