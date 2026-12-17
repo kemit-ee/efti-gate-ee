@@ -924,10 +924,17 @@ def generate_case(dataset_id):
 
 CASES = _load_cases()
 
+# Hand-written air consignments, served verbatim: datasetId ...0030-0034 = air-1..air-5.
+AIR_DATASETS = {
+    "11111111-0000-4000-8000-0000000000" + str(29 + n): ROOT / f"docs/test-cases/data/air/air-{n}-dataset.xml"
+    for n in range(1, 6)
+}
+
 DATASETS = {
     "550e8400-e29b-41d4-a716-446655440002": generate,
     **{s["dataset"]: (lambda n: lambda: generate_scenario(n))(n) for n, s in enumerate(SCENARIOS, 1)},
     **{dataset_id: (lambda d: lambda: generate_case(d))(dataset_id) for dataset_id in CASES},
+    **{dataset_id: (lambda f: lambda: f.read_text())(f) for dataset_id, f in AIR_DATASETS.items()},
 }
 
 

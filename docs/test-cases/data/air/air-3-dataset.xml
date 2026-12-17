@@ -1,0 +1,240 @@
+<rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+  <CarrierAcceptanceDateTime>
+    <udt:DateTimeString format="205">202612172250+0100</udt:DateTimeString>
+  </CarrierAcceptanceDateTime>
+  <GrossWeightMeasure unitCode="KGM">640</GrossWeightMeasure>
+  <NetWeightMeasure unitCode="KGM">585</NetWeightMeasure>
+  <GrossVolumeMeasure unitCode="MTQ">4.1</GrossVolumeMeasure>
+  <PackageQuantity>85</PackageQuantity>
+  <Information>Kiirsaadetised: 85 pakki e-poe kaupa, sh liitiumioonakud (UN 3480), Leipzig (LEJ) - Tallinn (TLL). Näidisandmed testkeskkonna jaoks.</Information>
+  <DeclaredValueForCarriageAmount currencyID="EUR">38600.00</DeclaredValueForCarriageAmount>
+  <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+  <DeliveryInformation>Kättetoimetamine kulleriga järgmisel tööpäeval.</DeliveryInformation>
+  <CargoInsuranceInstructionsInformation>Kaup kindlustatud saatja poolt summas 38 600 EUR.</CargoInsuranceInstructionsInformation>
+  <TransshipmentPermissionIndicator>false</TransshipmentPermissionIndicator>
+  <ConsignorProvidedInformation>Akude pakid paigutada eraldi konteinerisse; mitte virnastada üle 1,5 m.</ConsignorProvidedInformation>
+  <ContractTermsInformation>Montreali konventsiooni tingimused; Incoterms 2020 DAP Tallinn.</ContractTermsInformation>
+  <ConsignorTradeParty>
+    <ID schemeAgencyID="87">MOCK-DE-1301</ID>
+    <Name>Mock Versand GmbH</Name>
+    <DefinedTradeContact>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+49 341 0000 1301</CompleteNumber>
+      </TelephoneUniversalCommunication>
+      <EmailURIUniversalCommunication>
+        <URIID>versand@mock-versand.example</URIID>
+      </EmailURIUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>04129</PostcodeCode>
+      <StreetName>Messe-Allee</StreetName>
+      <CityName>Leipzig</CityName>
+      <CountryID>DE</CountryID>
+      <CountrySubDivisionName>Sachsen</CountrySubDivisionName>
+      <BuildingNumber>1</BuildingNumber>
+    </PostalTradeAddress>
+    <SpecifiedTaxRegistration>
+      <ID schemeAgencyID="97">MOCK-VAT-DE-1301</ID>
+    </SpecifiedTaxRegistration>
+  </ConsignorTradeParty>
+  <ConsigneeTradeParty>
+    <ID schemeAgencyID="87">MOCK-EE-2301</ID>
+    <Name>Mock E-pood OÜ</Name>
+    <DefinedTradeContact>
+      <PersonName>Kadri Kask</PersonName>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+372 5550 2301</CompleteNumber>
+      </TelephoneUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>11415</PostcodeCode>
+      <StreetName>Peterburi tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>90</BuildingNumber>
+    </PostalTradeAddress>
+  </ConsigneeTradeParty>
+  <CarrierTradeParty>
+    <Name>European Air Transport Leipzig GmbH</Name>
+    <RoleCode>EV</RoleCode>
+    <PostalTradeAddress>
+      <PostcodeCode>04435</PostcodeCode>
+      <CityName>Schkeuditz</CityName>
+      <CountryID>DE</CountryID>
+      <CountrySubDivisionName>Sachsen</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </CarrierTradeParty>
+  <CarrierAcceptanceLogisticsLocation>
+    <ID schemeAgencyID="6">DELEJ</ID>
+    <Name>Leipzig/Halle lennujaam (LEJ)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>51.432400</LatitudeMeasure>
+      <LongitudeMeasure>12.241600</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>04435</PostcodeCode>
+      <CityName>Schkeuditz</CityName>
+      <CountryID>DE</CountryID>
+      <CountrySubDivisionName>Sachsen</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </CarrierAcceptanceLogisticsLocation>
+  <ConsigneeReceiptLogisticsLocation>
+    <ID schemeAgencyID="6">EETLL</ID>
+    <Name>Tallinna lennujaam (TLL)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>59.413300</LatitudeMeasure>
+      <LongitudeMeasure>24.832800</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>11101</PostcodeCode>
+      <StreetName>Lennujaama tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>2</BuildingNumber>
+    </PostalTradeAddress>
+  </ConsigneeReceiptLogisticsLocation>
+  <TransportContractReferencedDocument>
+    <TypeCode>740</TypeCode>
+    <ID>MOCK-AWB-32345672</ID>
+    <FormattedIssueDateTime>
+      <udt:DateTimeString format="205">202612172200+0100</udt:DateTimeString>
+    </FormattedIssueDateTime>
+    <IssueLogisticsLocation>
+      <Name>Leipzig</Name>
+    </IssueLogisticsLocation>
+    <ContractualDocumentClause>
+      <Content>Vedaja vastutus Montreali konventsiooni alusel (22 SDR/kg).</Content>
+    </ContractualDocumentClause>
+  </TransportContractReferencedDocument>
+  <AssociatedReferencedDocument>
+    <TypeCode>380</TypeCode>
+    <ID>MOCK-INV-1317</ID>
+    <ReferenceTypeCode>IV</ReferenceTypeCode>
+    <IssuerTradeParty>
+      <Name>Mock Versand GmbH</Name>
+    </IssuerTradeParty>
+  </AssociatedReferencedDocument>
+  <DeliveryTransportEvent>
+    <ScheduledOccurrenceDateTime>
+      <udt:DateTimeString format="102">20261218</udt:DateTimeString>
+    </ScheduledOccurrenceDateTime>
+    <OccurrenceLogisticsLocation>
+      <ID schemeAgencyID="6">EETLL</ID>
+      <Name>Tallinna lennujaam (TLL)</Name>
+    </OccurrenceLogisticsLocation>
+  </DeliveryTransportEvent>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">0.4</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">5</GoodsUnitQuantity>
+    <ApplicableTransportDangerousGoods>
+      <UNDGIdentificationCode>3480</UNDGIdentificationCode>
+      <GrossWeightMeasure unitCode="KGM">62</GrossWeightMeasure>
+      <HazardClassificationID>9</HazardClassificationID>
+      <NetWeightMeasure unitCode="KGM">48</NetWeightMeasure>
+      <ProperShippingName languageID="en">LITHIUM ION BATTERIES</ProperShippingName>
+      <LabelTypeCode>9A</LabelTypeCode>
+      <SpecifiedLogisticsPackage>
+        <ItemQuantity>5</ItemQuantity>
+        <TypeCode>4G</TypeCode>
+        <Type languageID="et">Kiudplaatkast</Type>
+        <PhysicalLogisticsShippingMarks>
+          <Marking languageID="et">UN 3480, 9 - Mock Versand GmbH</Marking>
+        </PhysicalLogisticsShippingMarks>
+      </SpecifiedLogisticsPackage>
+    </ApplicableTransportDangerousGoods>
+  </IncludedSupplyChainConsignmentItem>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">3.7</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">80</GoodsUnitQuantity>
+  </IncludedSupplyChainConsignmentItem>
+  <MainCarriageLogisticsTransportMovement>
+    <ModeCode>4</ModeCode>
+    <ID>QY1972</ID>
+    <SequenceNumeric>1</SequenceNumeric>
+    <LoadingTransportEvent>
+      <ActualOccurrenceDateTime>
+        <udt:DateTimeString format="205">202612172330+0100</udt:DateTimeString>
+      </ActualOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">DELEJ</ID>
+        <Name>Leipzig/Halle lennujaam (LEJ)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>04435</PostcodeCode>
+          <CityName>Schkeuditz</CityName>
+          <CountryID>DE</CountryID>
+          <CountrySubDivisionName>Sachsen</CountrySubDivisionName>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </LoadingTransportEvent>
+    <UnloadingTransportEvent>
+      <EstimatedOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261218</udt:DateTimeString>
+      </EstimatedOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261218</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">EETLL</ID>
+        <Name>Tallinna lennujaam (TLL)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>11101</PostcodeCode>
+          <StreetName>Lennujaama tee</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+          <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+          <BuildingNumber>2</BuildingNumber>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </UnloadingTransportEvent>
+    <DepartureTransportEvent>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+    </DepartureTransportEvent>
+    <UsedLogisticsTransportMeans>
+      <TypeCode>4000</TypeCode>
+      <ID schemeAgencyID="5">D-ALEI</ID>
+      <Name>DHL kaubalennuk, lend QY 1972</Name>
+      <RegistrationTradeCountry>
+        <ID>DE</ID>
+      </RegistrationTradeCountry>
+      <OwnerTradeParty>
+        <Name>EAT Leipzig</Name>
+      </OwnerTradeParty>
+    </UsedLogisticsTransportMeans>
+    <ItineraryTransportRoute>
+      <Description>Leipzig (LEJ) - Tallinn (TLL), öine kaubalend</Description>
+    </ItineraryTransportRoute>
+  </MainCarriageLogisticsTransportMovement>
+  <TransportService>
+    <Description>Kiirsaadetiste lennuveos, ohtlik kaup IATA DGR kohaselt</Description>
+  </TransportService>
+  <ApplicableLogisticsServiceCharge>
+    <ID>FC</ID>
+    <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+    <AppliedAmount currencyID="EUR">1120.00</AppliedAmount>
+    <PayingPartyRoleCode>CZ</PayingPartyRoleCode>
+  </ApplicableLogisticsServiceCharge>
+  <TransportLogisticsPackage>
+    <ItemQuantity>85</ItemQuantity>
+    <TypeCode>CT</TypeCode>
+    <Type languageID="et">Papikast</Type>
+    <Information>80 pakki ja 5 akukasti</Information>
+    <PhysicalLogisticsShippingMarks>
+      <Marking languageID="et">MOCK-AWB-32345672 / Mock E-pood OÜ</Marking>
+    </PhysicalLogisticsShippingMarks>
+  </TransportLogisticsPackage>
+  <NatureIdentificationTransportCargo>
+    <TypeCode>DGM</TypeCode>
+    <Identification languageID="et">E-poe kaubad (rõivad, elektroonika) ja liitiumioonakud UN 3480 (9)</Identification>
+    <OperationalCategoryCode>GEN</OperationalCategoryCode>
+  </NatureIdentificationTransportCargo>
+  <ApplicableTransportDangerousGoods>
+    <Information languageID="et">Saatja deklaratsioon ohtliku kauba kohta IATA DGR kohaselt</Information>
+  </ApplicableTransportDangerousGoods>
+</rsm:SpecifiedSupplyChainConsignment>

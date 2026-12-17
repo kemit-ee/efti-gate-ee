@@ -1,0 +1,255 @@
+<rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+  <CarrierAcceptanceDateTime>
+    <udt:DateTimeString format="205">202612191045+0200</udt:DateTimeString>
+  </CarrierAcceptanceDateTime>
+  <GrossWeightMeasure unitCode="KGM">96</GrossWeightMeasure>
+  <NetWeightMeasure unitCode="KGM">62</NetWeightMeasure>
+  <GrossVolumeMeasure unitCode="MTQ">0.48</GrossVolumeMeasure>
+  <PackageQuantity>8</PackageQuantity>
+  <Information>Laboriproovid kuivjääga: bioloogiline aine kategooria B (UN 3373) ja kuivjää (UN 1845), Riia (RIX) - Tallinn (TLL). Näidisandmed testkeskkonna jaoks.</Information>
+  <DeclaredValueForCarriageAmount currencyID="EUR">2400.00</DeclaredValueForCarriageAmount>
+  <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+  <DeliveryInformation>Kiire kättetoimetamine laborisse samal päeval; kuivjää ventileeritud ruumis.</DeliveryInformation>
+  <CargoInsuranceInstructionsInformation>Kaup kindlustatud saatja poolt summas 2 400 EUR.</CargoInsuranceInstructionsInformation>
+  <TransshipmentPermissionIndicator>false</TransshipmentPermissionIndicator>
+  <ConsignorProvidedInformation>Proovid hoida külmas; pakendeid mitte avada; kuivjää eraldab CO2-te.</ConsignorProvidedInformation>
+  <ContractTermsInformation>Montreali konventsiooni tingimused; Incoterms 2020 DAP Tallinn.</ContractTermsInformation>
+  <ConsignorTradeParty>
+    <ID schemeAgencyID="87">MOCK-LV-1401</ID>
+    <Name>Mock Labor SIA</Name>
+    <DefinedTradeContact>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+371 2000 1401</CompleteNumber>
+      </TelephoneUniversalCommunication>
+      <EmailURIUniversalCommunication>
+        <URIID>paraugi@mock-labor.example</URIID>
+      </EmailURIUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>LV-1006</PostcodeCode>
+      <StreetName>Ratsupītes iela</StreetName>
+      <CityName>Rīga</CityName>
+      <CountryID>LV</CountryID>
+      <CountrySubDivisionName>Rīga</CountrySubDivisionName>
+      <BuildingNumber>1</BuildingNumber>
+    </PostalTradeAddress>
+    <SpecifiedTaxRegistration>
+      <ID schemeAgencyID="97">MOCK-VAT-LV-1401</ID>
+    </SpecifiedTaxRegistration>
+  </ConsignorTradeParty>
+  <ConsigneeTradeParty>
+    <ID schemeAgencyID="87">MOCK-EE-2401</ID>
+    <Name>Mock Kliinik AS</Name>
+    <DefinedTradeContact>
+      <PersonName>Mari Mets</PersonName>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+372 5550 2401</CompleteNumber>
+      </TelephoneUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>13419</PostcodeCode>
+      <StreetName>Sütiste tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>19</BuildingNumber>
+    </PostalTradeAddress>
+  </ConsigneeTradeParty>
+  <CarrierTradeParty>
+    <Name>Air Baltic Corporation AS</Name>
+    <RoleCode>EV</RoleCode>
+    <PostalTradeAddress>
+      <PostcodeCode>LV-1053</PostcodeCode>
+      <StreetName>Tehnikas iela</StreetName>
+      <CityName>Mārupe</CityName>
+      <CountryID>LV</CountryID>
+      <CountrySubDivisionName>Mārupes novads</CountrySubDivisionName>
+      <BuildingNumber>3</BuildingNumber>
+    </PostalTradeAddress>
+  </CarrierTradeParty>
+  <CarrierAcceptanceLogisticsLocation>
+    <ID schemeAgencyID="6">LVRIX</ID>
+    <Name>Riia lennujaam (RIX)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>56.923600</LatitudeMeasure>
+      <LongitudeMeasure>23.971100</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>LV-1053</PostcodeCode>
+      <CityName>Mārupe</CityName>
+      <CountryID>LV</CountryID>
+      <CountrySubDivisionName>Mārupes novads</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </CarrierAcceptanceLogisticsLocation>
+  <ConsigneeReceiptLogisticsLocation>
+    <ID schemeAgencyID="6">EETLL</ID>
+    <Name>Mock Kliinik, Tallinn</Name>
+  </ConsigneeReceiptLogisticsLocation>
+  <TransportContractReferencedDocument>
+    <TypeCode>740</TypeCode>
+    <ID>MOCK-AWB-42345673</ID>
+    <FormattedIssueDateTime>
+      <udt:DateTimeString format="205">202612191000+0200</udt:DateTimeString>
+    </FormattedIssueDateTime>
+    <IssueLogisticsLocation>
+      <Name>Rīga</Name>
+    </IssueLogisticsLocation>
+    <ContractualDocumentClause>
+      <Content>Vedaja vastutus Montreali konventsiooni alusel (22 SDR/kg).</Content>
+    </ContractualDocumentClause>
+  </TransportContractReferencedDocument>
+  <AssociatedReferencedDocument>
+    <TypeCode>380</TypeCode>
+    <ID>MOCK-INV-1419</ID>
+    <ReferenceTypeCode>IV</ReferenceTypeCode>
+    <IssuerTradeParty>
+      <Name>Mock Labor SIA</Name>
+    </IssuerTradeParty>
+  </AssociatedReferencedDocument>
+  <DeliveryTransportEvent>
+    <ScheduledOccurrenceDateTime>
+      <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+    </ScheduledOccurrenceDateTime>
+    <OccurrenceLogisticsLocation>
+      <ID schemeAgencyID="6">EETLL</ID>
+      <Name>Mock Kliinik, Tallinn</Name>
+    </OccurrenceLogisticsLocation>
+  </DeliveryTransportEvent>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">0.32</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">6</GoodsUnitQuantity>
+    <ApplicableTransportDangerousGoods>
+      <UNDGIdentificationCode>3373</UNDGIdentificationCode>
+      <GrossWeightMeasure unitCode="KGM">54</GrossWeightMeasure>
+      <HazardClassificationID>6.2</HazardClassificationID>
+      <NetWeightMeasure unitCode="KGM">24</NetWeightMeasure>
+      <ProperShippingName languageID="en">BIOLOGICAL SUBSTANCE, CATEGORY B</ProperShippingName>
+      <LabelTypeCode>6.2</LabelTypeCode>
+      <SpecifiedLogisticsPackage>
+        <ItemQuantity>6</ItemQuantity>
+        <TypeCode>4G</TypeCode>
+        <Type languageID="et">Kiudplaatkast</Type>
+        <PhysicalLogisticsShippingMarks>
+          <Marking languageID="et">UN 3373 - Mock Labor SIA</Marking>
+        </PhysicalLogisticsShippingMarks>
+      </SpecifiedLogisticsPackage>
+    </ApplicableTransportDangerousGoods>
+  </IncludedSupplyChainConsignmentItem>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">0.16</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">2</GoodsUnitQuantity>
+    <ApplicableTransportDangerousGoods>
+      <UNDGIdentificationCode>1845</UNDGIdentificationCode>
+      <GrossWeightMeasure unitCode="KGM">42</GrossWeightMeasure>
+      <HazardClassificationID>9</HazardClassificationID>
+      <NetWeightMeasure unitCode="KGM">38</NetWeightMeasure>
+      <ProperShippingName languageID="en">DRY ICE</ProperShippingName>
+      <LabelTypeCode>9</LabelTypeCode>
+      <SpecifiedLogisticsPackage>
+        <ItemQuantity>2</ItemQuantity>
+        <TypeCode>4H</TypeCode>
+        <Type languageID="et">Vahtplastkast</Type>
+        <PhysicalLogisticsShippingMarks>
+          <Marking languageID="et">UN 1845, Dry ice, 19 kg - Mock Labor SIA</Marking>
+        </PhysicalLogisticsShippingMarks>
+      </SpecifiedLogisticsPackage>
+    </ApplicableTransportDangerousGoods>
+  </IncludedSupplyChainConsignmentItem>
+  <MainCarriageLogisticsTransportMovement>
+    <ModeCode>4</ModeCode>
+    <ID>BT311</ID>
+    <SequenceNumeric>1</SequenceNumeric>
+    <LoadingTransportEvent>
+      <ActualOccurrenceDateTime>
+        <udt:DateTimeString format="205">202612191120+0200</udt:DateTimeString>
+      </ActualOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">LVRIX</ID>
+        <Name>Riia lennujaam (RIX)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>LV-1053</PostcodeCode>
+          <CityName>Mārupe</CityName>
+          <CountryID>LV</CountryID>
+          <CountrySubDivisionName>Mārupes novads</CountrySubDivisionName>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </LoadingTransportEvent>
+    <UnloadingTransportEvent>
+      <EstimatedOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+      </EstimatedOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">EETLL</ID>
+        <Name>Tallinna lennujaam (TLL)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>11101</PostcodeCode>
+          <StreetName>Lennujaama tee</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+          <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+          <BuildingNumber>2</BuildingNumber>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </UnloadingTransportEvent>
+    <DepartureTransportEvent>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+    </DepartureTransportEvent>
+    <UsedLogisticsTransportMeans>
+      <TypeCode>4000</TypeCode>
+      <ID schemeAgencyID="5">YL-CSL</ID>
+      <Name>airBaltic, lend BT 311</Name>
+      <RegistrationTradeCountry>
+        <ID>LV</ID>
+      </RegistrationTradeCountry>
+      <OwnerTradeParty>
+        <Name>airBaltic</Name>
+      </OwnerTradeParty>
+    </UsedLogisticsTransportMeans>
+    <ItineraryTransportRoute>
+      <Description>Riia (RIX) - Tallinn (TLL), reisilennu pagasiruumis</Description>
+    </ItineraryTransportRoute>
+  </MainCarriageLogisticsTransportMovement>
+  <OnCarriageLogisticsTransportMovement>
+    <ModeCode>3</ModeCode>
+    <UnloadingTransportEvent>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">EETLL</ID>
+        <Name>Tallinn</Name>
+      </OccurrenceLogisticsLocation>
+    </UnloadingTransportEvent>
+  </OnCarriageLogisticsTransportMovement>
+  <TransportService>
+    <Description>Lennuveos reisilennu pagasiruumis, ohtlik kaup IATA DGR kohaselt</Description>
+  </TransportService>
+  <ApplicableLogisticsServiceCharge>
+    <ID>FC</ID>
+    <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+    <AppliedAmount currencyID="EUR">185.00</AppliedAmount>
+    <PayingPartyRoleCode>CZ</PayingPartyRoleCode>
+  </ApplicableLogisticsServiceCharge>
+  <TransportLogisticsPackage>
+    <ItemQuantity>8</ItemQuantity>
+    <TypeCode>4G</TypeCode>
+    <Type languageID="et">Ohtliku kauba pakend</Type>
+    <Information>6 proovikasti, 2 kuivjääkasti</Information>
+    <PhysicalLogisticsShippingMarks>
+      <Marking languageID="et">MOCK-AWB-42345673 / Mock Kliinik AS</Marking>
+    </PhysicalLogisticsShippingMarks>
+  </TransportLogisticsPackage>
+  <NatureIdentificationTransportCargo>
+    <TypeCode>DGM</TypeCode>
+    <Identification languageID="et">Laboriproovid UN 3373 (6.2) ja kuivjää UN 1845 (9)</Identification>
+    <OperationalCategoryCode>GEN</OperationalCategoryCode>
+  </NatureIdentificationTransportCargo>
+  <ApplicableTransportDangerousGoods>
+    <Information languageID="et">Saatja deklaratsioon ohtliku kauba kohta IATA DGR kohaselt</Information>
+  </ApplicableTransportDangerousGoods>
+</rsm:SpecifiedSupplyChainConsignment>

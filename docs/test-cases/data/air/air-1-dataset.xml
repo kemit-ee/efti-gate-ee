@@ -1,0 +1,336 @@
+<rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+  <CarrierAcceptanceDateTime>
+    <udt:DateTimeString format="205">202612171430+0200</udt:DateTimeString>
+  </CarrierAcceptanceDateTime>
+  <GrossWeightMeasure unitCode="KGM">27</GrossWeightMeasure>
+  <NetWeightMeasure unitCode="KGM">17.9</NetWeightMeasure>
+  <GrossVolumeMeasure unitCode="MTQ">0.14</GrossVolumeMeasure>
+  <PackageQuantity>4</PackageQuantity>
+  <Information>Lennuveos: neli ohtliku kauba pakendit (klassid 3, 6.1 ja 4.3; lisaohud 8 ja 3), Tallinn (TLL) - Frankfurt (FRA), lend LH 760. Näidisandmed testkeskkonna jaoks.</Information>
+  <DeclaredValueForCarriageAmount currencyID="EUR">4200.00</DeclaredValueForCarriageAmount>
+  <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+  <DeliveryInformation>Vastuvõtt kaubaterminalis 24/7; vastuvõtjat teavitada saabumisel.</DeliveryInformation>
+  <CargoInsuranceInstructionsInformation>Kaup kindlustatud saatja poolt summas 4 200 EUR.</CargoInsuranceInstructionsInformation>
+  <TransshipmentPermissionIndicator>false</TransshipmentPermissionIndicator>
+  <ConsignorProvidedInformation>Ohtlik kaup IATA DGR kohaselt; UN 1390 pakend hoida kuivana, eraldada klassi 3 ja 6.1 pakenditest.</ConsignorProvidedInformation>
+  <ContractTermsInformation>Montreali konventsiooni tingimused; Incoterms 2020 CPT Frankfurt.</ContractTermsInformation>
+  <ConsignorTradeParty>
+    <ID schemeAgencyID="87">MOCK-EE-1101</ID>
+    <Name>Mock Keemia AS</Name>
+    <DefinedTradeContact>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+372 5550 1101</CompleteNumber>
+      </TelephoneUniversalCommunication>
+      <EmailURIUniversalCommunication>
+        <URIID>logistika@mock-keemia.example</URIID>
+      </EmailURIUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>11415</PostcodeCode>
+      <StreetName>Betooni</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>12</BuildingNumber>
+    </PostalTradeAddress>
+    <SpecifiedTaxRegistration>
+      <ID schemeAgencyID="97">MOCK-VAT-EE-1101</ID>
+    </SpecifiedTaxRegistration>
+    <SpecifiedContactPerson>
+      <GivenName>Liis</GivenName>
+      <FamilyName>Lepik</FamilyName>
+    </SpecifiedContactPerson>
+  </ConsignorTradeParty>
+  <ConsigneeTradeParty>
+    <ID schemeAgencyID="87">MOCK-DE-2101</ID>
+    <Name>Mock Labor GmbH</Name>
+    <DefinedTradeContact>
+      <PersonName>Anna Schmidt</PersonName>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+49 69 0000 2101</CompleteNumber>
+      </TelephoneUniversalCommunication>
+      <EmailURIUniversalCommunication>
+        <URIID>wareneingang@mock-labor.example</URIID>
+      </EmailURIUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>60549</PostcodeCode>
+      <StreetName>Cargo City Süd</StreetName>
+      <CityName>Frankfurt am Main</CityName>
+      <CountryID>DE</CountryID>
+      <CountrySubDivisionName>Hessen</CountrySubDivisionName>
+      <BuildingNumber>570</BuildingNumber>
+    </PostalTradeAddress>
+    <SpecifiedTaxRegistration>
+      <ID schemeAgencyID="T4">MOCK-VAT-DE-2101</ID>
+    </SpecifiedTaxRegistration>
+  </ConsigneeTradeParty>
+  <CarrierTradeParty>
+    <Name>Deutsche Lufthansa AG</Name>
+    <RoleCode>EV</RoleCode>
+    <PostalTradeAddress>
+      <PostcodeCode>50679</PostcodeCode>
+      <StreetName>Venloer Straße</StreetName>
+      <CityName>Köln</CityName>
+      <CountryID>DE</CountryID>
+      <CountrySubDivisionName>Nordrhein-Westfalen</CountrySubDivisionName>
+      <BuildingNumber>151</BuildingNumber>
+    </PostalTradeAddress>
+  </CarrierTradeParty>
+  <FreightForwarderTradeParty>
+    <Name>Mock Lennuekspedeerimine OÜ</Name>
+    <PostalTradeAddress>
+      <PostcodeCode>11101</PostcodeCode>
+      <StreetName>Kargo tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>4</BuildingNumber>
+    </PostalTradeAddress>
+  </FreightForwarderTradeParty>
+  <CarrierAcceptanceLogisticsLocation>
+    <ID schemeAgencyID="6">EETLL</ID>
+    <Name>Tallinna lennujaam (TLL)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>59.413300</LatitudeMeasure>
+      <LongitudeMeasure>24.832800</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>11101</PostcodeCode>
+      <StreetName>Lennujaama tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>2</BuildingNumber>
+    </PostalTradeAddress>
+  </CarrierAcceptanceLogisticsLocation>
+  <ConsigneeReceiptLogisticsLocation>
+    <ID schemeAgencyID="6">DEFRA</ID>
+    <Name>Frankfurdi lennujaam (FRA)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>50.037900</LatitudeMeasure>
+      <LongitudeMeasure>8.562200</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>60549</PostcodeCode>
+      <StreetName>Cargo City Süd</StreetName>
+      <CityName>Frankfurt am Main</CityName>
+      <CountryID>DE</CountryID>
+      <CountrySubDivisionName>Hessen</CountrySubDivisionName>
+      <BuildingNumber>570</BuildingNumber>
+    </PostalTradeAddress>
+  </ConsigneeReceiptLogisticsLocation>
+  <TransportContractReferencedDocument>
+    <URIID>https://docs.mock-efti.example/awb/MOCK-AWB-12345675</URIID>
+    <TypeCode>740</TypeCode>
+    <ID>MOCK-AWB-12345675</ID>
+    <FormattedIssueDateTime>
+      <udt:DateTimeString format="205">202612171400+0200</udt:DateTimeString>
+    </FormattedIssueDateTime>
+    <IssueLogisticsLocation>
+      <Name>Tallinn</Name>
+    </IssueLogisticsLocation>
+    <ContractualDocumentClause>
+      <Content>Vedaja vastutus Montreali konventsiooni alusel (22 SDR/kg).</Content>
+    </ContractualDocumentClause>
+  </TransportContractReferencedDocument>
+  <AssociatedReferencedDocument>
+    <TypeCode>380</TypeCode>
+    <ID>MOCK-INV-1217</ID>
+    <ReferenceTypeCode>IV</ReferenceTypeCode>
+    <IssuerTradeParty>
+      <Name>Mock Keemia AS</Name>
+    </IssuerTradeParty>
+  </AssociatedReferencedDocument>
+  <DeliveryTransportEvent>
+    <ScheduledOccurrenceDateTime>
+      <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+    </ScheduledOccurrenceDateTime>
+    <RequestedOccurrenceDateTime>
+      <udt:DateTimeString format="102">20261218</udt:DateTimeString>
+    </RequestedOccurrenceDateTime>
+    <OccurrenceLogisticsLocation>
+      <ID schemeAgencyID="6">DEFRA</ID>
+      <Name>Frankfurdi lennujaam (FRA)</Name>
+    </OccurrenceLogisticsLocation>
+  </DeliveryTransportEvent>
+  <TransportEvent>
+    <CertifyingTradeParty>
+      <ID schemeAgencyID="87">MOCK-EE-1101</ID>
+      <SpecifiedAuthoritativeSignatoryPerson>
+        <Name>Liis Lepik</Name>
+        <ID>MOCK-SIG-1101</ID>
+      </SpecifiedAuthoritativeSignatoryPerson>
+      <ConfirmedDocumentAuthentication>
+        <ActualDateTime>
+          <udt:DateTimeString format="205">202612171405+0200</udt:DateTimeString>
+        </ActualDateTime>
+      </ConfirmedDocumentAuthentication>
+    </CertifyingTradeParty>
+  </TransportEvent>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">0.06</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">2</GoodsUnitQuantity>
+    <ApplicableTransportDangerousGoods>
+      <UNDGIdentificationCode>2924</UNDGIdentificationCode>
+      <TechnicalName languageID="en">ETHANOL, ETHYLENEDIAMINE</TechnicalName>
+      <PackagingDangerLevelCode>II</PackagingDangerLevelCode>
+      <GrossWeightMeasure unitCode="KGM">6</GrossWeightMeasure>
+      <HazardClassificationID>3</HazardClassificationID>
+      <NetWeightMeasure unitCode="KGM">1.8</NetWeightMeasure>
+      <ProperShippingName languageID="en">FLAMMABLE LIQUID, CORROSIVE, N.O.S.</ProperShippingName>
+      <LabelTypeCode>3</LabelTypeCode>
+      <LabelTypeCode>8</LabelTypeCode>
+      <SpecifiedLogisticsPackage>
+        <ItemQuantity>2</ItemQuantity>
+        <TypeCode>4G</TypeCode>
+        <Type languageID="et">Kiudplaatkast</Type>
+        <PhysicalLogisticsShippingMarks>
+          <Marking languageID="et">UN 2924, 3 (8), II - Mock Keemia AS</Marking>
+        </PhysicalLogisticsShippingMarks>
+      </SpecifiedLogisticsPackage>
+    </ApplicableTransportDangerousGoods>
+  </IncludedSupplyChainConsignmentItem>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">0.03</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">1</GoodsUnitQuantity>
+    <ApplicableTransportDangerousGoods>
+      <UNDGIdentificationCode>2929</UNDGIdentificationCode>
+      <TechnicalName languageID="en">PHENOL, METHANOL</TechnicalName>
+      <PackagingDangerLevelCode>II</PackagingDangerLevelCode>
+      <GrossWeightMeasure unitCode="KGM">3</GrossWeightMeasure>
+      <HazardClassificationID>6.1</HazardClassificationID>
+      <NetWeightMeasure unitCode="KGM">1.1</NetWeightMeasure>
+      <ProperShippingName languageID="en">TOXIC LIQUID, FLAMMABLE, ORGANIC, N.O.S.</ProperShippingName>
+      <LabelTypeCode>6.1</LabelTypeCode>
+      <LabelTypeCode>3</LabelTypeCode>
+      <SpecifiedLogisticsPackage>
+        <ItemQuantity>1</ItemQuantity>
+        <TypeCode>4G</TypeCode>
+        <Type languageID="et">Kiudplaatkast</Type>
+        <PhysicalLogisticsShippingMarks>
+          <Marking languageID="et">UN 2929, 6.1 (3), II - Mock Keemia AS</Marking>
+        </PhysicalLogisticsShippingMarks>
+      </SpecifiedLogisticsPackage>
+    </ApplicableTransportDangerousGoods>
+  </IncludedSupplyChainConsignmentItem>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">0.05</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">1</GoodsUnitQuantity>
+    <ApplicableTransportDangerousGoods>
+      <UNDGIdentificationCode>1390</UNDGIdentificationCode>
+      <PackagingDangerLevelCode>II</PackagingDangerLevelCode>
+      <GrossWeightMeasure unitCode="KGM">18</GrossWeightMeasure>
+      <HazardClassificationID>4.3</HazardClassificationID>
+      <NetWeightMeasure unitCode="KGM">15</NetWeightMeasure>
+      <ProperShippingName languageID="en">ALKALI METAL AMIDES</ProperShippingName>
+      <LabelTypeCode>4.3</LabelTypeCode>
+      <SpecifiedLogisticsPackage>
+        <ItemQuantity>1</ItemQuantity>
+        <TypeCode>1A2</TypeCode>
+        <Type languageID="et">Terasvaat</Type>
+        <PhysicalLogisticsShippingMarks>
+          <Marking languageID="et">UN 1390, 4.3, II - Mock Keemia AS</Marking>
+        </PhysicalLogisticsShippingMarks>
+      </SpecifiedLogisticsPackage>
+    </ApplicableTransportDangerousGoods>
+  </IncludedSupplyChainConsignmentItem>
+  <MainCarriageLogisticsTransportMovement>
+    <ModeCode>4</ModeCode>
+    <ID>LH760</ID>
+    <SequenceNumeric>1</SequenceNumeric>
+    <LoadingTransportEvent>
+      <ActualOccurrenceDateTime>
+        <udt:DateTimeString format="205">202612171610+0200</udt:DateTimeString>
+      </ActualOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">EETLL</ID>
+        <Name>Tallinna lennujaam (TLL)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>11101</PostcodeCode>
+          <StreetName>Lennujaama tee</StreetName>
+          <CityName>Tallinn</CityName>
+          <CountryID>EE</CountryID>
+          <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+          <BuildingNumber>2</BuildingNumber>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </LoadingTransportEvent>
+    <UnloadingTransportEvent>
+      <EstimatedOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </EstimatedOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">DEFRA</ID>
+        <Name>Frankfurdi lennujaam (FRA)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>60549</PostcodeCode>
+          <StreetName>Cargo City Süd</StreetName>
+          <CityName>Frankfurt am Main</CityName>
+          <CountryID>DE</CountryID>
+          <CountrySubDivisionName>Hessen</CountrySubDivisionName>
+          <BuildingNumber>570</BuildingNumber>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </UnloadingTransportEvent>
+    <DepartureTransportEvent>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+    </DepartureTransportEvent>
+    <UsedLogisticsTransportMeans>
+      <TypeCode>4000</TypeCode>
+      <ID schemeAgencyID="5">D-ABTL</ID>
+      <Name>Lufthansa, lend LH 760</Name>
+      <RegistrationTradeCountry>
+        <ID>DE</ID>
+      </RegistrationTradeCountry>
+      <OwnerTradeParty>
+        <Name>Lufthansa</Name>
+      </OwnerTradeParty>
+    </UsedLogisticsTransportMeans>
+    <ItineraryTransportRoute>
+      <Description>Tallinn (TLL) - Frankfurt (FRA), lend LH 760</Description>
+    </ItineraryTransportRoute>
+  </MainCarriageLogisticsTransportMovement>
+  <PreCarriageLogisticsTransportMovement>
+    <ModeCode>3</ModeCode>
+    <ArrivalTransportEvent>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+    </ArrivalTransportEvent>
+  </PreCarriageLogisticsTransportMovement>
+  <TransportService>
+    <Description>Lennuveos lennujaamast lennujaama, ohtlik kaup IATA DGR kohaselt</Description>
+  </TransportService>
+  <ApplicableLogisticsServiceCharge>
+    <ID>FC</ID>
+    <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+    <AppliedAmount currencyID="EUR">310.00</AppliedAmount>
+    <PayingPartyRoleCode>CZ</PayingPartyRoleCode>
+  </ApplicableLogisticsServiceCharge>
+  <TransportLogisticsPackage>
+    <ItemQuantity>4</ItemQuantity>
+    <TypeCode>4G</TypeCode>
+    <Type languageID="et">Ohtliku kauba pakend</Type>
+    <Information>3 kasti ja 1 vaat</Information>
+    <PhysicalLogisticsShippingMarks>
+      <Marking languageID="et">MOCK-AWB-12345675 / Mock Labor GmbH</Marking>
+    </PhysicalLogisticsShippingMarks>
+  </TransportLogisticsPackage>
+  <NatureIdentificationTransportCargo>
+    <TypeCode>DGM</TypeCode>
+    <Identification languageID="et">Laborikemikaalid: UN 2924 (3, 8), UN 2929 (6.1, 3), UN 1390 (4.3)</Identification>
+    <OperationalCategoryCode>GEN</OperationalCategoryCode>
+  </NatureIdentificationTransportCargo>
+  <ApplicableTransportDangerousGoods>
+    <Information languageID="et">Saatja deklaratsioon ohtliku kauba kohta IATA DGR kohaselt</Information>
+  </ApplicableTransportDangerousGoods>
+</rsm:SpecifiedSupplyChainConsignment>
