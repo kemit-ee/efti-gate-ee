@@ -1,0 +1,237 @@
+<rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+  <CarrierAcceptanceDateTime>
+    <udt:DateTimeString format="205">202612180915+0200</udt:DateTimeString>
+  </CarrierAcceptanceDateTime>
+  <GrossWeightMeasure unitCode="KGM">1450</GrossWeightMeasure>
+  <NetWeightMeasure unitCode="KGM">1200</NetWeightMeasure>
+  <GrossVolumeMeasure unitCode="MTQ">9.6</GrossVolumeMeasure>
+  <PackageQuantity>6</PackageQuantity>
+  <Information>Lennuveos: ravimid temperatuuril 2-8 °C (ei ole ohtlik kaup), maanteel Tallinnast Helsingisse, lennuga Helsingist Tokyosse. Näidisandmed testkeskkonna jaoks.</Information>
+  <DeclaredValueForCarriageAmount currencyID="EUR">312000.00</DeclaredValueForCarriageAmount>
+  <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+  <DeliveryInformation>Hoida temperatuuril 2-8 °C; vastuvõtjat teavitada kohe saabumisel.</DeliveryInformation>
+  <CargoInsuranceInstructionsInformation>Kaup kindlustatud saatja poolt summas 312 000 EUR.</CargoInsuranceInstructionsInformation>
+  <TransshipmentPermissionIndicator>false</TransshipmentPermissionIndicator>
+  <ConsignorProvidedInformation>Temperatuuritundlik kaup, andurid igal kaubaalusel; mitte külmutada.</ConsignorProvidedInformation>
+  <ContractTermsInformation>Montreali konventsiooni tingimused; Incoterms 2020 CIP Tokyo.</ContractTermsInformation>
+  <ConsignorTradeParty>
+    <ID schemeAgencyID="87">MOCK-EE-1201</ID>
+    <Name>Mock Farmaatsia AS</Name>
+    <DefinedTradeContact>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+372 5550 1201</CompleteNumber>
+      </TelephoneUniversalCommunication>
+      <EmailURIUniversalCommunication>
+        <URIID>logistika@mock-farmaatsia.example</URIID>
+      </EmailURIUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>10621</PostcodeCode>
+      <StreetName>Akadeemia tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>21</BuildingNumber>
+    </PostalTradeAddress>
+    <SpecifiedTaxRegistration>
+      <ID schemeAgencyID="97">MOCK-VAT-EE-1201</ID>
+    </SpecifiedTaxRegistration>
+  </ConsignorTradeParty>
+  <ConsigneeTradeParty>
+    <ID schemeAgencyID="87">MOCK-JP-2201</ID>
+    <Name>Mock Pharma K.K.</Name>
+    <DefinedTradeContact>
+      <PersonName>Yuki Tanaka</PersonName>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+81 3 0000 2201</CompleteNumber>
+      </TelephoneUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>103-0023</PostcodeCode>
+      <CityName>Tokyo</CityName>
+      <CountryID>JP</CountryID>
+      <CountrySubDivisionName>Tokyo</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </ConsigneeTradeParty>
+  <CarrierTradeParty>
+    <Name>Finnair Oyj</Name>
+    <RoleCode>EV</RoleCode>
+    <PostalTradeAddress>
+      <PostcodeCode>01530</PostcodeCode>
+      <StreetName>Tietotie</StreetName>
+      <CityName>Vantaa</CityName>
+      <CountryID>FI</CountryID>
+      <CountrySubDivisionName>Uusimaa</CountrySubDivisionName>
+      <BuildingNumber>9</BuildingNumber>
+    </PostalTradeAddress>
+  </CarrierTradeParty>
+  <FreightForwarderTradeParty>
+    <Name>Mock Lennuekspedeerimine OÜ</Name>
+    <PostalTradeAddress>
+      <PostcodeCode>11101</PostcodeCode>
+      <StreetName>Kargo tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>4</BuildingNumber>
+    </PostalTradeAddress>
+  </FreightForwarderTradeParty>
+  <CarrierAcceptanceLogisticsLocation>
+    <ID schemeAgencyID="6">FIHEL</ID>
+    <Name>Helsinki-Vantaa lennujaam (HEL)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>60.317200</LatitudeMeasure>
+      <LongitudeMeasure>24.963300</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>01530</PostcodeCode>
+      <CityName>Vantaa</CityName>
+      <CountryID>FI</CountryID>
+      <CountrySubDivisionName>Uusimaa</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </CarrierAcceptanceLogisticsLocation>
+  <ConsigneeReceiptLogisticsLocation>
+    <ID schemeAgencyID="6">JPTYO</ID>
+    <Name>Tokyo Haneda lennujaam (HND)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>35.549400</LatitudeMeasure>
+      <LongitudeMeasure>139.779800</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>144-0041</PostcodeCode>
+      <CityName>Tokyo</CityName>
+      <CountryID>JP</CountryID>
+      <CountrySubDivisionName>Tokyo</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </ConsigneeReceiptLogisticsLocation>
+  <TransportContractReferencedDocument>
+    <TypeCode>740</TypeCode>
+    <ID>MOCK-AWB-22345671</ID>
+    <FormattedIssueDateTime>
+      <udt:DateTimeString format="205">202612180830+0200</udt:DateTimeString>
+    </FormattedIssueDateTime>
+    <IssueLogisticsLocation>
+      <Name>Tallinn</Name>
+    </IssueLogisticsLocation>
+    <ContractualDocumentClause>
+      <Content>Vedaja vastutus Montreali konventsiooni alusel (22 SDR/kg).</Content>
+    </ContractualDocumentClause>
+  </TransportContractReferencedDocument>
+  <AssociatedReferencedDocument>
+    <TypeCode>380</TypeCode>
+    <ID>MOCK-INV-1218</ID>
+    <ReferenceTypeCode>IV</ReferenceTypeCode>
+    <IssuerTradeParty>
+      <Name>Mock Farmaatsia AS</Name>
+    </IssuerTradeParty>
+  </AssociatedReferencedDocument>
+  <DeliveryTransportEvent>
+    <ScheduledOccurrenceDateTime>
+      <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+    </ScheduledOccurrenceDateTime>
+    <OccurrenceLogisticsLocation>
+      <ID schemeAgencyID="6">JPTYO</ID>
+      <Name>Tokyo Haneda lennujaam (HND)</Name>
+    </OccurrenceLogisticsLocation>
+  </DeliveryTransportEvent>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">9.6</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">6</GoodsUnitQuantity>
+    <LinearSpatialDimension>
+      <WidthMeasure unitCode="MTR">1.20</WidthMeasure>
+      <LengthMeasure unitCode="MTR">0.80</LengthMeasure>
+      <HeightMeasure unitCode="MTR">1.65</HeightMeasure>
+    </LinearSpatialDimension>
+  </IncludedSupplyChainConsignmentItem>
+  <MainCarriageLogisticsTransportMovement>
+    <ModeCode>4</ModeCode>
+    <ID>AY073</ID>
+    <SequenceNumeric>1</SequenceNumeric>
+    <LoadingTransportEvent>
+      <ActualOccurrenceDateTime>
+        <udt:DateTimeString format="205">202612181540+0200</udt:DateTimeString>
+      </ActualOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261218</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">FIHEL</ID>
+        <Name>Helsinki-Vantaa lennujaam (HEL)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>01530</PostcodeCode>
+          <CityName>Vantaa</CityName>
+          <CountryID>FI</CountryID>
+          <CountrySubDivisionName>Uusimaa</CountrySubDivisionName>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </LoadingTransportEvent>
+    <UnloadingTransportEvent>
+      <EstimatedOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+      </EstimatedOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">JPTYO</ID>
+        <Name>Tokyo Haneda lennujaam (HND)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>144-0041</PostcodeCode>
+          <CityName>Tokyo</CityName>
+          <CountryID>JP</CountryID>
+          <CountrySubDivisionName>Tokyo</CountrySubDivisionName>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </UnloadingTransportEvent>
+    <DepartureTransportEvent>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261218</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+    </DepartureTransportEvent>
+    <UsedLogisticsTransportMeans>
+      <TypeCode>4000</TypeCode>
+      <ID schemeAgencyID="5">OH-LWA</ID>
+      <Name>Finnair, lend AY 073</Name>
+      <RegistrationTradeCountry>
+        <ID>FI</ID>
+      </RegistrationTradeCountry>
+      <OwnerTradeParty>
+        <Name>Finnair Oyj</Name>
+      </OwnerTradeParty>
+    </UsedLogisticsTransportMeans>
+    <ItineraryTransportRoute>
+      <Description>Helsinki (HEL) - Tokyo (HND), lend AY 073</Description>
+    </ItineraryTransportRoute>
+  </MainCarriageLogisticsTransportMovement>
+  <PreCarriageLogisticsTransportMovement>
+    <ModeCode>3</ModeCode>
+    <ArrivalTransportEvent>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261218</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+    </ArrivalTransportEvent>
+  </PreCarriageLogisticsTransportMovement>
+  <TransportService>
+    <Description>Temperatuurikontrolliga lennuveos (2-8 °C)</Description>
+  </TransportService>
+  <ApplicableLogisticsServiceCharge>
+    <ID>FC</ID>
+    <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+    <AppliedAmount currencyID="EUR">4850.00</AppliedAmount>
+    <PayingPartyRoleCode>CZ</PayingPartyRoleCode>
+  </ApplicableLogisticsServiceCharge>
+  <TransportLogisticsPackage>
+    <ItemQuantity>6</ItemQuantity>
+    <TypeCode>PX</TypeCode>
+    <Type languageID="et">Termokattega kaubaalus</Type>
+    <Information>6 termokattega kaubaalust</Information>
+    <PhysicalLogisticsShippingMarks>
+      <Marking languageID="et">MOCK-AWB-22345671 / Mock Pharma K.K.</Marking>
+    </PhysicalLogisticsShippingMarks>
+  </TransportLogisticsPackage>
+  <NatureIdentificationTransportCargo>
+    <TypeCode>GEN</TypeCode>
+    <Identification languageID="et">Ravimid (retseptiravimid), temperatuurivahemik 2-8 °C</Identification>
+    <OperationalCategoryCode>GEN</OperationalCategoryCode>
+  </NatureIdentificationTransportCargo>
+</rsm:SpecifiedSupplyChainConsignment>

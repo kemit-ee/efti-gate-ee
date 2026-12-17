@@ -1,0 +1,259 @@
+<rsm:SpecifiedSupplyChainConsignment xmlns="urn:eu:move:eFTI:data:standard:ReusableAggregateBusinessInformationEntity:34" xmlns:rsm="urn:eu:move:eFTI:data:standard:FTI010GetCmdsResponse:1" xmlns:udt="urn:eu:move:eFTI:data:standard:UnqualifiedDataType:34">
+  <CarrierAcceptanceDateTime>
+    <udt:DateTimeString format="205">202612161830-0600</udt:DateTimeString>
+  </CarrierAcceptanceDateTime>
+  <GrossWeightMeasure unitCode="KGM">2860</GrossWeightMeasure>
+  <NetWeightMeasure unitCode="KGM">2540</NetWeightMeasure>
+  <GrossVolumeMeasure unitCode="MTQ">8.4</GrossVolumeMeasure>
+  <PackageQuantity>4</PackageQuantity>
+  <Information>Kaubalennuk: masinaosad ja söövitav vedelik (UN 1760), Chicago (ORD) - Frankfurt (FRA), edasi maanteel Tallinna. Näidisandmed testkeskkonna jaoks.</Information>
+  <DeclaredValueForCarriageAmount currencyID="EUR">146000.00</DeclaredValueForCarriageAmount>
+  <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+  <DeliveryInformation>Edasivedu Frankfurdist Tallinna maanteel; vastuvõtt tööpäeviti 8-16.</DeliveryInformation>
+  <CargoInsuranceInstructionsInformation>Kaup kindlustatud saatja poolt summas 146 000 EUR.</CargoInsuranceInstructionsInformation>
+  <TransshipmentPermissionIndicator>true</TransshipmentPermissionIndicator>
+  <ConsignorProvidedInformation>Söövitava vedeliku vaadid hoida püstiasendis, eraldi masinaosadest.</ConsignorProvidedInformation>
+  <ContractTermsInformation>Montreali konventsiooni tingimused; Incoterms 2020 CPT Tallinn.</ContractTermsInformation>
+  <ConsignorTradeParty>
+    <ID schemeAgencyID="87">MOCK-US-1501</ID>
+    <Name>Mock Machinery Inc.</Name>
+    <DefinedTradeContact>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+1 312 000 1501</CompleteNumber>
+      </TelephoneUniversalCommunication>
+      <EmailURIUniversalCommunication>
+        <URIID>shipping@mock-machinery.example</URIID>
+      </EmailURIUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>60607</PostcodeCode>
+      <StreetName>W Roosevelt Rd</StreetName>
+      <CityName>Chicago</CityName>
+      <CountryID>US</CountryID>
+      <CountrySubDivisionName>Illinois</CountrySubDivisionName>
+      <BuildingNumber>1200</BuildingNumber>
+    </PostalTradeAddress>
+    <SpecifiedTaxRegistration>
+      <ID schemeAgencyID="97">MOCK-TAX-US-1501</ID>
+    </SpecifiedTaxRegistration>
+  </ConsignorTradeParty>
+  <ConsigneeTradeParty>
+    <ID schemeAgencyID="87">MOCK-EE-2501</ID>
+    <Name>Mock Tööstus AS</Name>
+    <DefinedTradeContact>
+      <PersonName>Rein Raud</PersonName>
+      <TelephoneUniversalCommunication>
+        <CompleteNumber>+372 5550 2501</CompleteNumber>
+      </TelephoneUniversalCommunication>
+    </DefinedTradeContact>
+    <PostalTradeAddress>
+      <PostcodeCode>75312</PostcodeCode>
+      <StreetName>Põrguvälja tee</StreetName>
+      <CityName>Jüri</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>7</BuildingNumber>
+    </PostalTradeAddress>
+  </ConsigneeTradeParty>
+  <CarrierTradeParty>
+    <Name>Lufthansa Cargo AG</Name>
+    <RoleCode>EV</RoleCode>
+    <PostalTradeAddress>
+      <PostcodeCode>60546</PostcodeCode>
+      <CityName>Frankfurt am Main</CityName>
+      <CountryID>DE</CountryID>
+      <CountrySubDivisionName>Hessen</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </CarrierTradeParty>
+  <FreightForwarderTradeParty>
+    <Name>Mock Lennuekspedeerimine OÜ</Name>
+    <PostalTradeAddress>
+      <PostcodeCode>11101</PostcodeCode>
+      <StreetName>Kargo tee</StreetName>
+      <CityName>Tallinn</CityName>
+      <CountryID>EE</CountryID>
+      <CountrySubDivisionName>Harju maakond</CountrySubDivisionName>
+      <BuildingNumber>4</BuildingNumber>
+    </PostalTradeAddress>
+  </FreightForwarderTradeParty>
+  <CarrierAcceptanceLogisticsLocation>
+    <ID schemeAgencyID="6">USCHI</ID>
+    <Name>Chicago O'Hare lennujaam (ORD)</Name>
+    <PhysicalGeographicalCoordinate>
+      <LatitudeMeasure>41.978600</LatitudeMeasure>
+      <LongitudeMeasure>-87.904800</LongitudeMeasure>
+    </PhysicalGeographicalCoordinate>
+    <PostalTradeAddress>
+      <PostcodeCode>60666</PostcodeCode>
+      <CityName>Chicago</CityName>
+      <CountryID>US</CountryID>
+      <CountrySubDivisionName>Illinois</CountrySubDivisionName>
+    </PostalTradeAddress>
+  </CarrierAcceptanceLogisticsLocation>
+  <TransshipmentLogisticsLocation>
+    <ID schemeAgencyID="6">DEFRA</ID>
+    <Name>Frankfurdi lennujaam (FRA)</Name>
+  </TransshipmentLogisticsLocation>
+  <ConsigneeReceiptLogisticsLocation>
+    <ID schemeAgencyID="6">EEJUR</ID>
+    <Name>Mock Tööstus, Jüri</Name>
+  </ConsigneeReceiptLogisticsLocation>
+  <TransportContractReferencedDocument>
+    <TypeCode>740</TypeCode>
+    <ID>MOCK-AWB-52345674</ID>
+    <FormattedIssueDateTime>
+      <udt:DateTimeString format="205">202612161700-0600</udt:DateTimeString>
+    </FormattedIssueDateTime>
+    <IssueLogisticsLocation>
+      <Name>Chicago</Name>
+    </IssueLogisticsLocation>
+    <ContractualDocumentClause>
+      <Content>Vedaja vastutus Montreali konventsiooni alusel (22 SDR/kg).</Content>
+    </ContractualDocumentClause>
+  </TransportContractReferencedDocument>
+  <AssociatedReferencedDocument>
+    <TypeCode>380</TypeCode>
+    <ID>MOCK-INV-1516</ID>
+    <ReferenceTypeCode>IV</ReferenceTypeCode>
+    <IssuerTradeParty>
+      <Name>Mock Machinery Inc.</Name>
+    </IssuerTradeParty>
+  </AssociatedReferencedDocument>
+  <DeliveryTransportEvent>
+    <ScheduledOccurrenceDateTime>
+      <udt:DateTimeString format="102">20261219</udt:DateTimeString>
+    </ScheduledOccurrenceDateTime>
+    <OccurrenceLogisticsLocation>
+      <ID schemeAgencyID="6">EEJUR</ID>
+      <Name>Mock Tööstus, Jüri</Name>
+    </OccurrenceLogisticsLocation>
+  </DeliveryTransportEvent>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">7.6</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">2</GoodsUnitQuantity>
+    <LinearSpatialDimension>
+      <WidthMeasure unitCode="MTR">1.20</WidthMeasure>
+      <LengthMeasure unitCode="MTR">2.40</LengthMeasure>
+      <HeightMeasure unitCode="MTR">1.30</HeightMeasure>
+    </LinearSpatialDimension>
+  </IncludedSupplyChainConsignmentItem>
+  <IncludedSupplyChainConsignmentItem>
+    <GrossVolumeMeasure unitCode="MTQ">0.8</GrossVolumeMeasure>
+    <GoodsUnitQuantity unitCode="C62">2</GoodsUnitQuantity>
+    <ApplicableTransportDangerousGoods>
+      <UNDGIdentificationCode>1760</UNDGIdentificationCode>
+      <TechnicalName languageID="en">SODIUM HYDROXIDE, POTASSIUM HYDROXIDE</TechnicalName>
+      <PackagingDangerLevelCode>III</PackagingDangerLevelCode>
+      <GrossWeightMeasure unitCode="KGM">420</GrossWeightMeasure>
+      <HazardClassificationID>8</HazardClassificationID>
+      <NetWeightMeasure unitCode="KGM">400</NetWeightMeasure>
+      <ProperShippingName languageID="en">CORROSIVE LIQUID, N.O.S.</ProperShippingName>
+      <LabelTypeCode>8</LabelTypeCode>
+      <SpecifiedLogisticsPackage>
+        <ItemQuantity>2</ItemQuantity>
+        <TypeCode>1A1</TypeCode>
+        <Type languageID="et">Terasvaat</Type>
+        <PhysicalLogisticsShippingMarks>
+          <Marking languageID="et">UN 1760, 8, III - Mock Machinery Inc.</Marking>
+        </PhysicalLogisticsShippingMarks>
+      </SpecifiedLogisticsPackage>
+    </ApplicableTransportDangerousGoods>
+  </IncludedSupplyChainConsignmentItem>
+  <MainCarriageLogisticsTransportMovement>
+    <ModeCode>4</ModeCode>
+    <ID>LH8401</ID>
+    <SequenceNumeric>1</SequenceNumeric>
+    <LoadingTransportEvent>
+      <ActualOccurrenceDateTime>
+        <udt:DateTimeString format="205">202612162010-0600</udt:DateTimeString>
+      </ActualOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261216</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">USCHI</ID>
+        <Name>Chicago O'Hare lennujaam (ORD)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>60666</PostcodeCode>
+          <CityName>Chicago</CityName>
+          <CountryID>US</CountryID>
+          <CountrySubDivisionName>Illinois</CountrySubDivisionName>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </LoadingTransportEvent>
+    <UnloadingTransportEvent>
+      <EstimatedOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </EstimatedOccurrenceDateTime>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261217</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">DEFRA</ID>
+        <Name>Frankfurdi lennujaam (FRA)</Name>
+        <PostalTradeAddress>
+          <PostcodeCode>60549</PostcodeCode>
+          <StreetName>Cargo City Süd</StreetName>
+          <CityName>Frankfurt am Main</CityName>
+          <CountryID>DE</CountryID>
+          <CountrySubDivisionName>Hessen</CountrySubDivisionName>
+          <BuildingNumber>570</BuildingNumber>
+        </PostalTradeAddress>
+      </OccurrenceLogisticsLocation>
+    </UnloadingTransportEvent>
+    <DepartureTransportEvent>
+      <ScheduledOccurrenceDateTime>
+        <udt:DateTimeString format="102">20261216</udt:DateTimeString>
+      </ScheduledOccurrenceDateTime>
+    </DepartureTransportEvent>
+    <UsedLogisticsTransportMeans>
+      <TypeCode>4000</TypeCode>
+      <ID schemeAgencyID="5">D-ALFA</ID>
+      <Name>Lufthansa Cargo, lend LH 8401</Name>
+      <RegistrationTradeCountry>
+        <ID>DE</ID>
+      </RegistrationTradeCountry>
+      <OwnerTradeParty>
+        <Name>Lufthansa Cargo</Name>
+      </OwnerTradeParty>
+    </UsedLogisticsTransportMeans>
+    <ItineraryTransportRoute>
+      <Description>Chicago (ORD) - Frankfurt (FRA), kaubalend</Description>
+    </ItineraryTransportRoute>
+  </MainCarriageLogisticsTransportMovement>
+  <OnCarriageLogisticsTransportMovement>
+    <ModeCode>3</ModeCode>
+    <UnloadingTransportEvent>
+      <OccurrenceLogisticsLocation>
+        <ID schemeAgencyID="6">EETLL</ID>
+        <Name>Tallinn</Name>
+      </OccurrenceLogisticsLocation>
+    </UnloadingTransportEvent>
+  </OnCarriageLogisticsTransportMovement>
+  <TransportService>
+    <Description>Kaubalennuveos ja edasivedu maanteel, ohtlik kaup IATA DGR kohaselt</Description>
+  </TransportService>
+  <ApplicableLogisticsServiceCharge>
+    <ID>FC</ID>
+    <PaymentArrangementCode listAgencyID="6">P</PaymentArrangementCode>
+    <AppliedAmount currencyID="EUR">9650.00</AppliedAmount>
+    <PayingPartyRoleCode>CZ</PayingPartyRoleCode>
+  </ApplicableLogisticsServiceCharge>
+  <TransportLogisticsPackage>
+    <ItemQuantity>4</ItemQuantity>
+    <TypeCode>PX</TypeCode>
+    <Type languageID="et">Kaubaalus</Type>
+    <Information>2 kaubaalust, 2 vaati</Information>
+    <PhysicalLogisticsShippingMarks>
+      <Marking languageID="et">MOCK-AWB-52345674 / Mock Tööstus AS</Marking>
+    </PhysicalLogisticsShippingMarks>
+  </TransportLogisticsPackage>
+  <NatureIdentificationTransportCargo>
+    <TypeCode>DGM</TypeCode>
+    <Identification languageID="et">Masinaosad ja söövitav vedelik UN 1760 (8)</Identification>
+    <OperationalCategoryCode>GEN</OperationalCategoryCode>
+  </NatureIdentificationTransportCargo>
+  <ApplicableTransportDangerousGoods>
+    <Information languageID="et">Saatja deklaratsioon ohtliku kauba kohta IATA DGR kohaselt</Information>
+  </ApplicableTransportDangerousGoods>
+</rsm:SpecifiedSupplyChainConsignment>

@@ -61,6 +61,25 @@ Road rows are accepted 2026-11-05..09, so the expiry job leaves them until about
 
 All rows: gate `EU-EE`, platform `mock`, status `ACTIVE`.
 
+## Air consignments (`…0030`–`…0034`)
+
+Loaded by `changelog/20261217-load-air-consignments.sql` (`context:dev,prelive,test`). The full FTI010 datasets
+are hand-written in [`air/`](air/) (`air-1`…`air-5` = `…0030`…`…0034`); the mock platform and the developer
+mock serve those files verbatim. After editing one run `python3 scripts/sync-mock-datasets.py`; the search
+columns in the database do not follow, a change to them needs a further changeset.
+
+| datasetId | Aircraft | Flight | Route | Dangerous goods column | Contents |
+|---|---|---|---|---|---|
+| `…0030` | `D-ABTL` | LH760 | TLL → FRA | `3` (also 6.1, 4.3) | four dangerous goods packages |
+| `…0031` | `OH-LWA` | AY073 | HEL → HND | `0` | medicines 2–8 °C |
+| `…0032` | `D-ALEI` | QY1972 | LEJ → TLL | `9` | parcels with lithium batteries |
+| `…0033` | `YL-CSL` | BT311 | RIX → TLL | `6` (also 9) | lab samples and dry ice |
+| `…0034` | `D-ALFA` | LH8401 | ORD → FRA, then road to Jüri | `8` | machine parts and a corrosive liquid |
+
+Each row holds one dangerous goods class (the first one in the dataset, whole-number part), so a search by
+another class of the same consignment does not find it. Find one with `transport-means`
+`{"identifier":"D-ABTL","scope":"local"}`.
+
 ## Finding each dataset
 
 `UIL` of every row is `{"gateId":"EU-EE","platformId":"mock","datasetId":"<id above>"}`. Calls are the

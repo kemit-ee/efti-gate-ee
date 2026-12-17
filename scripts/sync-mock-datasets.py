@@ -46,7 +46,8 @@ def mock_route():
   description: "Developer mock - imitates POST /xroad/v1/dataset. Returns the same canned FTI010
     dataset the live gate's mock platform serves, plus the `consignment` object xml-mapper derives
     from it. EU-EE/mock datasets ...0002 (full-field fixture) and ...0011-...0013 (MOCK-PLATE-3
-    shipments) have their own XML; every other UIL gets the minimal MOCK-PLATE-1 fixture.
+    shipments), ...0015-...0029 (road test cases) and ...0030-...0034 (air) have their own XML; every
+    other UIL gets the minimal MOCK-PLATE-1 fixture.
     Member code 70000000 is entitled to nothing -> 403 FORBIDDEN_SUBSET, so the error path is
     exercisable."
   internal: false
