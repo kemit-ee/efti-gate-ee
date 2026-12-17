@@ -5,6 +5,7 @@ import ch.tutteli.atrium.api.verbs.expect
 import io.mockk.*
 import klite.HttpExchange
 import klite.base64Encode
+import klite.StatusCode.Companion.BadRequest
 import klite.StatusCode.Companion.InternalServerError
 import klite.StatusCode.Companion.OK
 import klite.StatusCode.Companion.ServiceUnavailable
@@ -229,13 +230,23 @@ class EDeliveryRoutesTurvisModeTest {
     verify(exactly = 0) { handler.invoke(any()) }
   }
 
-  @Test fun `a malformed multipart body is a parse fault and never dispatches`() {
-    every { turvis.process(any()) } throws IllegalArgumentException("Multipart body has no closing boundary")
+  @Test fun `a malformed multipart body is a 400 parse fault and never dispatches`() {
+    every { turvis.process(any()) } throws MalformedMultipartException()
     every { generator.soapFault(any()) } returns "<fault/>"
 
     routes.msh(exchange)
 
     verify { generator.soapFault(FaultReason.XML_PARSE_FAIL) }
+    verify { exchange.send(BadRequest, "<fault/>", soap) }
+    verify(exactly = 0) { handler.invoke(any()) }
+  }
+
+  @Test fun `another illegal argument after the MIME split stays a 500`() {
+    every { turvis.process(any()) } throws PayloadTooLargeException("over the limit")
+    every { generator.soapFault(any()) } returns "<fault/>"
+
+    routes.msh(exchange)
+
     verify { exchange.send(InternalServerError, "<fault/>", soap) }
   }
 

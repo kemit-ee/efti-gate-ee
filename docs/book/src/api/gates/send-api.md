@@ -15,7 +15,7 @@ repository.
 | Header | Required | Value |
 |---|---|---|
 | `X-Internal-Service-Token` | yes | Must equal `INTERNAL_SERVICE_TOKEN` (constant-time compare). |
-| `X-Request-Id` | no | A UUID. Becomes the ebMS `ConversationId`, the `MessageId` (`<id>@<own gate>`) and the key the answer is matched on. Without it edelivery generates one. A value that is not a UUID → `400`. |
+| `X-Request-Id` | no | A UUID. Becomes the ebMS `ConversationId`, the key the answer is matched on. Without it edelivery generates one. A value that is not a UUID → `400`. |
 | `Content-Type` | yes | `text/xml` |
 
 | Path parameter | Required | Type | Meaning |

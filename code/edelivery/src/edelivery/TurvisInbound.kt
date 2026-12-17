@@ -38,12 +38,13 @@ class TurvisInbound(private val config: TurvisConfig, private val client: Turvis
   val authoritative get() = config.mode == TurvisIntegrationMode.TURVIS
 
   fun process(body: ByteArray): VerifiedInbound {
-    val parts = MimeSplitter.split(body)
+    // Broken framing is the same refusal as on the legacy path (HTTP 400), not an internal error.
+    val parts = try { MimeSplitter.split(body) } catch (_: IllegalArgumentException) { throw MalformedMultipartException() }
     // Exactly two parts: a third one (the legacy detached key part) never reaches Turvis, so it is refused instead of dropped silently.
-    require(parts.size == 2) { "AS4 message needs exactly a SOAP part and an attachment part" }
+    if (parts.size != 2) throw MalformedMultipartException()
     val soap = parts.first().bytes
     val attachmentPart = parts.last()
-    require(attachmentPart.contentId.let { it == null || it == ATTACHMENT_CID.removePrefix("cid:") }) { "AS4 attachment part is not cid:message" }
+    if (attachmentPart.contentId.let { it != null && it != ATTACHMENT_CID.removePrefix("cid:") }) throw MalformedMultipartException()
     val attachment = attachmentPart.bytes
 
     // The answers of decrypt and verify are trusted without re-verification: only safe once the mesh (#309) authenticates Turvis and limits egress (docs/architecture/security-and-compliance/perimeter-trust-model.md, path 3).

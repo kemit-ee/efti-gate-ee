@@ -212,7 +212,7 @@ class EDeliveryRoutes(
       log.error("Error when processing message via turvis: audit_ref=$auditRef reason=$reason turvis_audit_ref=$turvisAuditRef " +
         "body_sha256=${bodyBytes.sha256Hex()} body_size_bytes=${bodyBytes.size} content_type=${e.header("Content-Type")}", ex.withoutMessages())
       if (noFault) e.send(ServiceUnavailable, "", soap)
-      else e.send(InternalServerError, eDeliveryMessageGenerator.soapFault(FaultReason.of(ex)), soap)
+      else e.send(if (ex is MalformedMultipartException) BadRequest else InternalServerError, eDeliveryMessageGenerator.soapFault(FaultReason.of(ex)), soap)
     }
   }
 
