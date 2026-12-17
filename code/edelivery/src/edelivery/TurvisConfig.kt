@@ -6,23 +6,36 @@ import java.net.URISyntaxException
 
 /**
  * How edelivery uses Turvis for XML signature/encryption (docs/specs/turvis/SPEC.md section 13.0).
- * The default is [LEGACY]: in-process crypto only, Turvis is never called.
+ *
+ * As of 2026-12-09 (S13), the gate runs in **Turvis-authoritative mode only**.
+ * `parse` rejects `legacy` and `shadow` at boot with a clear error; the enum
+ * variants remain only so historical call sites (`mode == LEGACY` /
+ * `mode == SHADOW`) compile and evaluate to `false`. The in-process crypto
+ * code behind those branches is unreachable from here on; a follow-up PR
+ * deletes it (see docs/architecture/security-and-compliance/perimeter-trust-model.md audit sheet).
  */
 enum class TurvisIntegrationMode {
-  /** In-process crypto only (default). Turvis is not called. */
+  /** DEPRECATED (S13, 2026-12-09): no longer parseable. Boot rejects the config. */
+  @Deprecated("Removed by S13; the enum variant lingers only so historical `mode == LEGACY` call sites still compile")
   LEGACY,
-  /** In-process crypto is authoritative; Turvis is called off the critical path and compared. */
+  /** DEPRECATED (S13, 2026-12-09): no longer parseable. Boot rejects the config. */
+  @Deprecated("Removed by S13; the enum variant lingers only so historical `mode == SHADOW` call sites still compile")
   SHADOW,
-  /** Turvis is authoritative; the legacy path is not invoked (its code is still present). */
+  /** Turvis is the only authority for AS4 signing, verification, encryption and decryption. */
   TURVIS;
 
   val wire get() = name.lowercase()
 
   companion object {
     fun parse(value: String?): TurvisIntegrationMode = when (val v = value?.trim()?.lowercase()) {
-      null, "" -> LEGACY
-      else -> entries.firstOrNull { it.wire == v }
-        ?: throw IllegalStateException("TURVIS_INTEGRATION_MODE must be one of ${entries.map { it.wire }}, got '$value'")
+      null, "" -> TURVIS
+      "turvis" -> TURVIS
+      "legacy", "shadow" -> throw IllegalStateException(
+        "TURVIS_INTEGRATION_MODE=$v is no longer supported. The gate runs on Turvis exclusively " +
+          "since 2026-12-09 (known-issue S13). Set TURVIS_INTEGRATION_MODE=turvis (or leave it unset) " +
+          "and provide TURVIS_URL + TURVIS_INTERNAL_TOKEN."
+      )
+      else -> throw IllegalStateException("TURVIS_INTEGRATION_MODE must be 'turvis' or unset, got '$value'")
     }
   }
 }
@@ -31,29 +44,34 @@ enum class TurvisIntegrationMode {
  * Turvis settings of this gate, read once at start-up. Invalid or unsafe combinations stop the service
  * ([TurvisConfig.load] throws) instead of being discovered at the first message.
  *
- * - `TURVIS_INTEGRATION_MODE` = legacy | shadow | turvis (default legacy).
- * - `TURVIS_URL` = base URL of Turvis, e.g. `http://turvis:8080`; required unless the mode is legacy.
- * - `TURVIS_INTERNAL_TOKEN` = the credential edelivery presents in `Authorization: Bearer`; required unless
- *   the mode is legacy. It is **dedicated** to Turvis (SPEC section 11.2): it must not equal the fleet-wide
+ * - `TURVIS_INTEGRATION_MODE` = `turvis` or unset (default `turvis`). `legacy` and `shadow` are
+ *   rejected since 2026-12-09 (S13) — the gate runs on Turvis exclusively.
+ * - `TURVIS_URL` = base URL of Turvis, e.g. `http://turvis:8080`; required.
+ * - `TURVIS_INTERNAL_TOKEN` = the credential edelivery presents in `Authorization: Bearer`; required.
+ *   It is **dedicated** to Turvis (SPEC section 11.2): it must not equal the fleet-wide
  *   `INTERNAL_SERVICE_TOKEN`.
- * - `TURVIS_SHADOW_MAX_INFLIGHT` = concurrent shadow comparisons, 1 to 64 (default 8); only used in shadow mode.
  * - `TURVIS_MAX_PAYLOAD_MIB` = largest business payload of the Turvis path, 1 to 256 (default 40, SPEC 13.8); bounds
  *   the decompressed inbound payload, the outbound payload and, derived from it, the largest Turvis answer read.
- *   The HTTP cap of `POST /services/msh` follows it in `turvis` mode ([maxMshBodyBytes], never below `BODY_LIMIT_MB`);
- *   in legacy and shadow mode it stays `BODY_LIMIT_MB` (default 10), because the legacy path decides there.
+ *   The HTTP cap of `POST /services/msh` follows it ([maxMshBodyBytes], never below `BODY_LIMIT_MB`).
  * - The key handle sent to Turvis is the own gate id (`OWN_GATE_ID`, SPEC section 7.1).
  *
  * Start-up guard (SPEC section 13.0): the service refuses to start when `TURVIS_URL` points at the `turvis-mock`
- * host and `ENVIRONMENT`/`APP_ENV`/`DEPLOY_ENV` is `prod` or `staging`, in any mode, so a mock configuration
- * can never reach a production-like environment by being switched on later. Hostname based on purpose
- * (tightening it to the mesh identity is #309 work).
+ * host and `ENVIRONMENT`/`APP_ENV`/`DEPLOY_ENV` is `prod` or `staging`, so a mock configuration can never reach
+ * a production-like environment. Hostname based on purpose (tightening it to the mesh identity is #309 work).
+ *
+ * `shadowMaxInflight` stays on the struct for binary compatibility with any downstream wiring that
+ * reads it, but it is no longer honoured (there is no shadow path to limit).
  */
+// The Kotlin-level default stays LEGACY so direct `TurvisConfig(keyHandle=...)` construction in
+// tests keeps the same semantics it had before S13. Production goes through `load()` + `parse()`,
+// which refuses a `TURVIS_INTEGRATION_MODE=legacy|shadow` env and defaults an unset value to TURVIS.
+@Suppress("DEPRECATION") // LEGACY / SHADOW variants referenced only to satisfy historical call sites
 data class TurvisConfig(
   val mode: TurvisIntegrationMode = TurvisIntegrationMode.LEGACY,
   val url: URI? = null,
   val token: String? = null,
   val keyHandle: String,
-  /** Shadow mode only: how many Turvis comparisons may run at once; a message over the limit is dropped and counted, never queued. */
+  /** Vestigial (S13): no shadow path to limit any more. Field kept for binary compatibility. */
   val shadowMaxInflight: Int = DEFAULT_SHADOW_MAX_INFLIGHT,
   /** Largest business payload, in MiB, the Turvis path accepts (inbound after decompression, outbound before it): SPEC 13.8. */
   val maxPayloadMib: Int = DEFAULT_MAX_PAYLOAD_MIB,
@@ -88,13 +106,11 @@ data class TurvisConfig(
 
     fun load(get: (String) -> String? = { Config.optional(it) }): TurvisConfig {
       val mode = TurvisIntegrationMode.parse(get("TURVIS_INTEGRATION_MODE"))
-      // An unparseable URL is only a start-up error when it would be used; legacy needs nothing from Turvis.
-      // The message never repeats the value: a URL may carry credentials.
-      // "Unusable" covers a syntax error, a non-http(s) scheme and a missing host.
+      // "Unusable" covers a syntax error, a non-http(s) scheme and a missing host. The message
+      // never repeats the value: a URL may carry credentials.
       val url = get("TURVIS_URL")?.trim()?.takeIf { it.isNotEmpty() }?.let {
         val parsed = try { URI(it) } catch (e: URISyntaxException) { null }
         if (parsed != null && parsed.scheme?.lowercase() in setOf("http", "https") && !parsed.host.isNullOrEmpty()) parsed
-        else if (mode == TurvisIntegrationMode.LEGACY) null
         else throw IllegalArgumentException("TURVIS_URL must be an absolute http(s) URL")
       }
       val token = get("TURVIS_INTERNAL_TOKEN")?.takeIf { it.isNotEmpty() }
@@ -106,12 +122,11 @@ data class TurvisConfig(
           "TURVIS_URL points at the turvis-mock host in a ${restricted.first()} environment: refusing to start"
         }
       }
-      if (mode != TurvisIntegrationMode.LEGACY) {
-        checkNotNull(url) { "TURVIS_URL is required when TURVIS_INTEGRATION_MODE=${mode.wire}" }
-        checkNotNull(token) { "TURVIS_INTERNAL_TOKEN is required when TURVIS_INTEGRATION_MODE=${mode.wire}" }
-        check(token != get("INTERNAL_SERVICE_TOKEN")) {
-          "TURVIS_INTERNAL_TOKEN must be a dedicated credential, not the fleet's INTERNAL_SERVICE_TOKEN"
-        }
+      // S13: all crypto goes through Turvis. URL and token are no longer optional.
+      checkNotNull(url) { "TURVIS_URL is required (S13: Turvis is the only crypto path)" }
+      checkNotNull(token) { "TURVIS_INTERNAL_TOKEN is required (S13: Turvis is the only crypto path)" }
+      check(token != get("INTERNAL_SERVICE_TOKEN")) {
+        "TURVIS_INTERNAL_TOKEN must be a dedicated credential, not the fleet's INTERNAL_SERVICE_TOKEN"
       }
       val maxInflight = get("TURVIS_SHADOW_MAX_INFLIGHT")?.trim()?.takeIf { it.isNotEmpty() }?.let {
         requireNotNull(it.toIntOrNull()?.takeIf { n -> n in 1..64 }) { "TURVIS_SHADOW_MAX_INFLIGHT must be an integer from 1 to 64" }

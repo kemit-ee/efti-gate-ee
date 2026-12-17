@@ -53,15 +53,10 @@ class ServicesBodyLimitTest {
     assertRefused(status(config, (config.maxMshBodyBytes + 1).toInt()))
   }
 
-  @Test fun `in legacy and shadow mode the cap stays the klite default`() {
-    assumeTrue(System.getenv("BODY_LIMIT_MB") == null, "BODY_LIMIT_MB is set")
-    for (mode in listOf("legacy", "shadow")) {
-      assertEquals(200, status(turvis(mode), 9 * mib), mode)
-      server?.stop(0)
-      assertRefused(status(turvis(mode), 11 * mib), mode)
-      server?.stop(0)
-    }
-  }
+  // Removed by S13 (2026-12-09): `TURVIS_INTEGRATION_MODE=legacy|shadow` is refused at
+  // boot, so there is no such configuration to test the body cap against. The turvis-mode
+  // test above covers the only wired mode; the klite-default behaviour is unchanged for
+  // callers that don't opt into the larger Turvis cap (BODY_LIMIT_MB stays authoritative).
 
   @Test fun `the Ruuter edge cap of POST services msh is never above the legacy service cap`() {
     val msh = generateSequence(Path.of("").toAbsolutePath()) { it.parent }.map { it.resolve("DSL/Ruuter/services/POST/msh.yml") }.firstOrNull { Files.exists(it) }
