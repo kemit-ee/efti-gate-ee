@@ -69,6 +69,36 @@ In `legacy` mode the gate does not de-duplicate, so the same file can be posted 
   sender's `eDeliveryUrl`. The HTTP 200 only proves the message was accepted.
 - Source: observed (prelive, 2026-11-04).
 
+## Building a message with your own keystore
+
+`./gradlew edelivery:as4Message` (from `code/`) writes `message.bin`, a signed and encrypted request built with the
+sender's keystore, and prints the `Content-Type` header to use. The private key stays on your machine. Inputs
+(environment variables): `OWN_GATE_ID` (your gate id, the keystore alias), `KEYSTORE_DIR` (a directory with `own.p12`),
+`KEYSTORE_PASSWORD`, `RECEIVER_ID` (`EU-EE`), `RECEIVER_CERT_FILE` (PEM of the receiver's eDelivery certificate, the
+one in that environment's registry), `PAYLOAD_FILE`, `OUT_FILE`.
+[data/fti019-031avh.xml](data/fti019-031avh.xml) is an identifier search for plate `031AVH`.
+
+```bash
+cd code
+OWN_GATE_ID=<your id> KEYSTORE_DIR=<dir with own.p12> KEYSTORE_PASSWORD=<password> RECEIVER_ID=EU-EE RECEIVER_CERT_FILE=<eu-ee.pem> PAYLOAD_FILE=../docs/test-cases/data/fti019-031avh.xml OUT_FILE=$PWD/message.bin INIT_CWD=$PWD ./gradlew edelivery:as4Message -q
+```
+
+Then post `message.bin` with `--data-binary @message.bin` and the printed `Content-Type`. The sender must be `ONLINE`
+in the target registry with its certificate, otherwise the answer is 500 `OTHER` (case 2.1).
+
+### Reading the answer
+
+The gate sends the answer (for an identifier search an `FTI021SearchIdentifierResponse`) as a new AS4 message to your
+registry `eDeliveryUrl`, encrypted to your certificate. If that URL is a capture service such as webhook.site, save the
+request's **raw body byte for byte** (a text copy of a binary body is corrupted) and decrypt it locally:
+
+```bash
+cd code
+KEYSTORE_DIR=<dir with own.p12> KEYSTORE_PASSWORD='<password>' OWN_GATE_ID=<your id> IN_FILE=<raw body file> INIT_CWD=$PWD ./gradlew edelivery:as4Decrypt -q
+```
+
+It prints the payload XML (and writes it to `OUT_FILE` when set). The private key stays on your machine.
+
 ## 3. What a partner can ask for
 
 Over AS4 the gate answers three request types from a peer (`EftiMessageHandlers`); each answer is a
