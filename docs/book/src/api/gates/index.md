@@ -228,5 +228,5 @@ The full run with real requests, answers and log lines is in
   public in the repository. They are for the local stack only.
 - The receipt a peer returns is not verified by the sender: `EDeliveryClient.send` treats any 2xx
   as delivered and does not check the receipt's signature or references.
-- The ebMS `MessageId` of a request is `<ConversationId>@<own id>`, so it is the same for every
-  peer of one fan-out and is reused if a caller repeats the same `X-Request-Id`.
+- The ebMS `MessageId` of a request is `<random UUID>@<own id>`, new for every send, also for the
+  peers of one fan-out or a repeated `X-Request-Id`. The request is correlated by `ConversationId`.

@@ -4,6 +4,7 @@ import io.mockk.every
 import io.mockk.mockk
 import klite.xml.XmlParser
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 import kotlin.test.assertFailsWith
@@ -32,6 +33,21 @@ class EDeliveryMessageGeneratorTest {
   @Test fun requestMessage() {
     val req = generator.requestMessage(UserMessageParams(RequestKey(partyId)), "<payload/>")
     validateXsd(req.first)
+  }
+
+  @Test fun `two messages of one request get different MessageIds and the same ConversationId`() {
+    // Duplicate elimination keys on (sender, MessageId): a repeated request id must not make two messages one.
+    val params = UserMessageParams(RequestKey(partyId))
+    // Both builders: the in-process path (legacy, shadow) and the envelope Turvis signs.
+    val inProcess = listOf("<a/>", "<b/>").map { generator.requestMessage(params, it).first }
+    val unsigned = List(2) { generator.unsignedRequestEnvelope(params, "") }
+    fun value(xml: String, name: String) = xml.substringAfter("<eb:$name>").substringBefore("</eb:$name>")
+
+    for ((first, second) in listOf(inProcess, unsigned)) {
+      assertNotEquals(value(first, "MessageId"), value(second, "MessageId"))
+      assertEquals(params.requestKey.requestId.toString(), value(first, "ConversationId"))
+      assertEquals(value(first, "ConversationId"), value(second, "ConversationId"))
+    }
   }
 
   @Test fun responseMessage() {
